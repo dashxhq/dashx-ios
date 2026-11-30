@@ -41,6 +41,7 @@
 		3569109B954E91180069D820 /* AssetUploadStatus.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = A159C65CFB8AC4892DBBC44D /* AssetUploadStatus.graphql.swift */; };
 		37393808A1CD0C422AA3BB62 /* Contact.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29763997318D7EDF3BADD1F9 /* Contact.graphql.swift */; };
 		3B3846B691EE3572114C2C65 /* SystemContextNetworkInput.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B23E780F9C7292213A5100F /* SystemContextNetworkInput.graphql.swift */; };
+		3E1F56F70762930738A19850 /* CampaignSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EC5E73BD272829414B31D9D /* CampaignSession.swift */; };
 		3FB64BA414E5243AF5B78FD8 /* SmokeHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F33AB789FB4E213C60674A /* SmokeHost.swift */; };
 		4012E674315C4E62BAC86707 /* FetchInAppChatConversationsQuery.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98C8A4FDDE81282CEE8F6D64 /* FetchInAppChatConversationsQuery.graphql.swift */; };
 		4277CF31FE0B56CC85E7EEA0 /* DashX.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 61E1D214DE07D7230206B1C6 /* DashX.framework */; };
@@ -57,6 +58,7 @@
 		56F8F3BA3C0DD669F890A0E0 /* DashXDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 204A2D14249C25871E9BBBBA /* DashXDataTests.swift */; };
 		5CA87646291E857DDB460A3D /* AuthRetryInterceptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D2609F6ACA8F03720F20C9 /* AuthRetryInterceptor.swift */; };
 		5DF7C36E1BCAB4A56E191778 /* SendInAppChatMessageMutation.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD75A8A531DEC809767C8171 /* SendInAppChatMessageMutation.graphql.swift */; };
+		6118685C67B08DDA0BFA748F /* CampaignSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DB538D8596E9C6D849B1553 /* CampaignSessionTests.swift */; };
 		67901E0B60E5B04A1396A3D0 /* ContactKind.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01267ED6350A0CC2A9347B25 /* ContactKind.graphql.swift */; };
 		68AAD26EDC5F980F01F5C535 /* SDKTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 172694CD65974B612FAEB2B1 /* SDKTests.swift */; };
 		6937B3027B73969FE8AEA3AB /* SaveStoredPreferencesMutation.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AD7448B3775046745DC4B56 /* SaveStoredPreferencesMutation.graphql.swift */; };
@@ -235,6 +237,7 @@
 		198672558793BBCEF70BF1C1 /* Asset.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Asset.graphql.swift; sourceTree = "<group>"; };
 		1B6EF2FB40EEF016AFFA10CB /* SummarizeInAppChatMessagesResponse.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummarizeInAppChatMessagesResponse.graphql.swift; sourceTree = "<group>"; };
 		1BE80A398F424FA7FC72FDE9 /* FetchStoredPreferencesInput.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FetchStoredPreferencesInput.graphql.swift; sourceTree = "<group>"; };
+		1DB538D8596E9C6D849B1553 /* CampaignSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CampaignSessionTests.swift; sourceTree = "<group>"; };
 		1F48667A23AAFF65BC1594E4 /* TokenProviderRecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenProviderRecoveryTests.swift; sourceTree = "<group>"; };
 		201875DED5AA8BAAE1B54E7C /* Mutation.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mutation.graphql.swift; sourceTree = "<group>"; };
 		204A2D14249C25871E9BBBBA /* DashXDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashXDataTests.swift; sourceTree = "<group>"; };
@@ -269,6 +272,7 @@
 		4B61DB55AD04B42081872D28 /* FetchStoredPreferencesQuery.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FetchStoredPreferencesQuery.graphql.swift; sourceTree = "<group>"; };
 		4BE36AF47F28934B30640115 /* DashXDateFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashXDateFormatter.swift; sourceTree = "<group>"; };
 		4C29723CC258DF1A4D7394A3 /* MessageTrackingEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageTrackingEvent.swift; sourceTree = "<group>"; };
+		4EC5E73BD272829414B31D9D /* CampaignSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CampaignSession.swift; sourceTree = "<group>"; };
 		4F25C0C0876C7A0EC68CB4D9 /* SearchRecordsInput.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchRecordsInput.graphql.swift; sourceTree = "<group>"; };
 		4FE1EE084834640BB914A1F2 /* DashXNotificationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashXNotificationModels.swift; sourceTree = "<group>"; };
 		57068999E218B8C123B47AE5 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
@@ -450,6 +454,7 @@
 			children = (
 				079E3711AA369781B4B9B5A7 /* AuthRetryInterceptorTests.swift */,
 				8DDE90B35D89749D0CA19C86 /* AuthRetryPolicyTests.swift */,
+				1DB538D8596E9C6D849B1553 /* CampaignSessionTests.swift */,
 				7C476C862D474E6BAE4C08C2 /* ChatSessionGuardTests.swift */,
 				5F521BAB32990E4425790BDA /* ChatTestSupport.swift */,
 				0ACE1C9781E686D91B2D8B97 /* ConversationSessionTests.swift */,
@@ -584,6 +589,7 @@
 				390729E6BB75C83067C34FA5 /* Resources */,
 				EF37A7FD8F4CEA4820C01CC9 /* AdvertisingMonitor.swift */,
 				C1D2609F6ACA8F03720F20C9 /* AuthRetryInterceptor.swift */,
+				4EC5E73BD272829414B31D9D /* CampaignSession.swift */,
 				2B16FDB2C8F9591DC0317688 /* Constants.swift */,
 				2D74B7C3FF07E7A8713C0933 /* DashXApplicationLifecycleCallbacks.swift */,
 				E31471304B5E32062770726F /* DashXBrowser.swift */,
@@ -940,6 +946,7 @@
 				3569109B954E91180069D820 /* AssetUploadStatus.graphql.swift in Sources */,
 				23E86E16AF464776F36D8042 /* AssignedGroupSummary.graphql.swift in Sources */,
 				5CA87646291E857DDB460A3D /* AuthRetryInterceptor.swift in Sources */,
+				3E1F56F70762930738A19850 /* CampaignSession.swift in Sources */,
 				13F639E1548AB93D06996923 /* ChatConversationContext.graphql.swift in Sources */,
 				44FA355C4F341BCCDC7145A0 /* ChatConversationSummary.graphql.swift in Sources */,
 				86E4D02D097CE71D310A500D /* ChatConversationSummaryFragment.graphql.swift in Sources */,
@@ -1077,6 +1084,7 @@
 			files = (
 				B13E8C61D8379966AB94FB40 /* AuthRetryInterceptorTests.swift in Sources */,
 				03EDC782F35382F63B78200B /* AuthRetryPolicyTests.swift in Sources */,
+				6118685C67B08DDA0BFA748F /* CampaignSessionTests.swift in Sources */,
 				80AEBB98683AA8426950E683 /* ChatSessionGuardTests.swift in Sources */,
 				00C444A47673E856FE7DFE3D /* ChatTestSupport.swift in Sources */,
 				F062502CDE32A9341C7F0E58 /* ConversationSessionTests.swift in Sources */,

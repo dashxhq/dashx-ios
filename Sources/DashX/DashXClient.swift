@@ -156,6 +156,7 @@ public class DashXClient {
     /// Background queue for asset readiness polling (avoids tying retries to the main run loop).
     private static let assetPollQueue = DispatchQueue(label: "com.dashx.ios.assetPoll")
     private let trackQueue = DispatchQueue(label: "com.dashx.ios.track", qos: .utility)
+    let campaignSession = CampaignSession()
     private static let trackTimestampFormatter = ISO8601DateFormatter()
 
     // Single lock protecting all mutable identity / token / realtime state below.
@@ -586,6 +587,7 @@ public class DashXClient {
         preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_SUBSCRIBED_AD_INFO_VERSION)
 
         let anonymousUid = self.generateAnonymousUid(withRegenerate: true)
+        campaignSession.end()
         // The unsubscribe above captured the outgoing account identifiers and FCM token.
         identityTransition { afterwards in
             endIdentitySession(afterwards: &afterwards) {
@@ -611,6 +613,7 @@ public class DashXClient {
             withData: withData,
             queuedIdentity: nil,
             queuedTimestamp: nil,
+            campaign: campaignSession.touch(Date()),
             completion: nil
         )
     }
@@ -632,12 +635,14 @@ public class DashXClient {
     /// - Parameters:
     ///   - queuedIdentity: Set when replaying a queued event; nil for a new call, which uses the current identity.
     ///   - queuedTimestamp: Wall-clock time when the event was originally enqueued. Preserves the historical timestamp when the queue flushes later.
+    ///   - campaign: The session's campaign when the event was tracked; a replayed event keeps the one it was queued with.
     ///   - completion: Called on the main queue with `true` when the server accepted the mutation (no GraphQL errors, non-nil data).
     internal func track(
         _ event: String,
         withData: [String: Any]?,
         queuedIdentity: QueuedIdentity?,
         queuedTimestamp: Date?,
+        campaign: DashXCampaign?,
         completion: ((Bool) -> Void)?
     ) {
         // One snapshot read, so the uid and anonymous uid come from the same identity.
@@ -659,6 +664,7 @@ public class DashXClient {
                 accountUid: effectiveAccountUid,
                 accountAnonymousUid: effectiveAnonymousUid,
                 occurredAt: occurredAt,
+                campaign: campaign,
                 completion: completion
             )
         }
@@ -670,6 +676,7 @@ public class DashXClient {
         accountUid effectiveAccountUid: String?,
         accountAnonymousUid effectiveAnonymousUid: String?,
         occurredAt: Date,
+        campaign: DashXCampaign?,
         completion: ((Bool) -> Void)?
     ) {
         guard case .online = NetworkMonitor.shared.connection else {
@@ -681,7 +688,8 @@ public class DashXClient {
                     data: withData,
                     accountUid: effectiveAccountUid,
                     accountAnonymousUid: effectiveAnonymousUid,
-                    occurredAt: occurredAt
+                    occurredAt: occurredAt,
+                    campaign: campaign
                 )
             }
             if let completion {
@@ -690,7 +698,7 @@ public class DashXClient {
             return
         }
 
-        let systemContext = SystemContext.shared.getSystemContextInput()
+        let systemContext = SystemContext.shared.getSystemContextInput(campaign: campaign)
         let dataJSON: GraphQLNullable<DashXGql.JSON>
         if let dict = withData {
             dataJSON = .some(Self.toJSONScalar(dict))
@@ -724,6 +732,7 @@ public class DashXClient {
                         accountUid: effectiveAccountUid,
                         accountAnonymousUid: effectiveAnonymousUid,
                         occurredAt: occurredAt,
+                        campaign: campaign,
                         completion: completion
                     )
                     return
@@ -736,6 +745,7 @@ public class DashXClient {
                         accountUid: effectiveAccountUid,
                         accountAnonymousUid: effectiveAnonymousUid,
                         occurredAt: occurredAt,
+                        campaign: campaign,
                         completion: completion
                     )
                     return
@@ -752,6 +762,7 @@ public class DashXClient {
                     accountUid: effectiveAccountUid,
                     accountAnonymousUid: effectiveAnonymousUid,
                     occurredAt: occurredAt,
+                    campaign: campaign,
                     completion: completion
                 )
             }
@@ -764,6 +775,7 @@ public class DashXClient {
         accountUid: String?,
         accountAnonymousUid: String?,
         occurredAt: Date,
+        campaign: DashXCampaign?,
         completion: ((Bool) -> Void)?
     ) {
         if let completion {
@@ -774,7 +786,8 @@ public class DashXClient {
                 data: withData,
                 accountUid: accountUid,
                 accountAnonymousUid: accountAnonymousUid,
-                occurredAt: occurredAt
+                occurredAt: occurredAt,
+                campaign: campaign
             )
         }
     }
@@ -830,6 +843,32 @@ public class DashXClient {
                 }
             }
         }
+    }
+
+    /// Attributes this session's events to a campaign, as the web SDK does with a landing page's utm_*
+    /// parameters. The campaign replaces any earlier one and is sent as the event context's `campaign`
+    /// until the session ends: 30 minutes without an event, 24 hours after it started, or ``reset()``.
+    /// Does nothing when every value is empty.
+    public func setCampaign(source: String? = nil, medium: String? = nil, name: String? = nil, term: String? = nil, content: String? = nil) {
+        let campaign = DashXCampaign(name: name, source: source, medium: medium, term: term, content: content)
+        if !campaign.isEmpty {
+            campaignSession.set(campaign, at: Date())
+        }
+    }
+
+    /// Sets the campaign from `url`'s utm_source, utm_medium, utm_campaign, utm_term and utm_content query
+    /// parameters, as ``setCampaign(source:medium:name:term:content:)`` does. Returns `false`, keeping the
+    /// current campaign, when the URL has none of them. ``processURL(_:source:forwardToLinkHandler:)`` calls this itself.
+    @discardableResult
+    public func setCampaign(from url: URL) -> Bool {
+        guard let campaign = DashXCampaign(url: url) else { return false }
+        campaignSession.set(campaign, at: Date())
+        return true
+    }
+
+    /// Stops attributing events to the campaign set by ``setCampaign(source:medium:name:term:content:)`` or ``setCampaign(from:)``.
+    public func clearCampaign() {
+        campaignSession.clear()
     }
 
     public func screen(_ screenName: String, withData: [String: Any]? = nil) {
@@ -1636,6 +1675,7 @@ public class DashXClient {
     public var linkHandler: ((URL) -> Void)?
 
     /// Records a `Deep Link Opened` analytics event and optionally forwards the URL to ``linkHandler``.
+    /// A link with utm_* parameters also sets the campaign, as ``setCampaign(from:)`` does.
     /// - Parameters:
     ///   - url: The opened deep link.
     ///   - source: Optional attribution (e.g. `universal_link`, `scene_url`, `notification`).
@@ -1648,6 +1688,7 @@ public class DashXClient {
         if let source {
             data["source"] = source
         }
+        setCampaign(from: url)
         track(Constants.EVENT_DEEP_LINK_OPENED, withData: data)
         if forwardToLinkHandler {
             linkHandler?(url)

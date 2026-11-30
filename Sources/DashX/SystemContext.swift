@@ -80,7 +80,7 @@ class SystemContext: NSObject {
         self.libraryInfo = libraryInfo
     }
 
-    func getSystemContextInput() -> DashXGql.SystemContextInput? {
+    func getSystemContextInput(campaign: DashXCampaign? = nil) -> DashXGql.SystemContextInput? {
         let ipAddresses = getIPAddress()
         if let ipV4 = ipAddresses.ipV4,
            let locale = environment.locale.regionCode
@@ -99,7 +99,15 @@ class SystemContext: NSObject {
                 library: .some(getSystemContextLibraryInput()),
                 network: getSystemContextNetworkInput().map { .some($0) } ?? .null,
                 screen: .some(getSystemContextScreenInput()),
-                campaign: .null,
+                campaign: campaign.map {
+                    .some(DashXGql.SystemContextCampaignInput(
+                        name: $0.name,
+                        source: $0.source,
+                        medium: $0.medium,
+                        term: $0.term,
+                        content: $0.content
+                    ))
+                } ?? .null,
                 location: .null
             )
         }
