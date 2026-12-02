@@ -6,7 +6,20 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
 
 ### Added
 
-- **Campaign attribution.** `setCampaign(source:medium:name:term:content:)`, `setCampaign(from:)` and `clearCampaign()` attribute the session's events to a campaign, sent as the event context's `campaign` as the web SDK does with a landing page's utm_* parameters. The campaign lasts until the session ends (30 minutes without an event, 24 hours after it started, or `reset()`), a new one replaces it, and it is kept across relaunches inside the session. `processURL` sets it from a link's utm_* parameters, and a queued event keeps the campaign it was tracked with.
+- **Campaign attribution.** `setCampaign(source:medium:name:term:content:)`, `setCampaign(from:)` and `clearCampaign()` attribute the session's events to a campaign, sent as the event context's `campaign` as the web SDK does with a landing page's utm_* parameters. The campaign lasts until the session ends (30 minutes without an event, 24 hours after it started, the clock falls more than a minute behind the session's timestamps, or `reset()`), a new one replaces it, and it is kept across relaunches inside the session. `processURL` and `trackNotificationNavigation` set it from a link's utm_* parameters before tracking their event, so a notification tap is attributed to its campaign even when `onNotificationClicked` handles navigation, and a queued event keeps the campaign it was tracked with.
+
+### Fixed
+
+- **A `UserDefaults.didChangeNotification` observer no longer deadlocks the SDK.** The SDK
+  saved the uid and identity token to `UserDefaults` while holding its state lock, and a write
+  posts that notification synchronously, so an observer that read `connectionState`,
+  `hasIdentityToken` or `isAdTrackingRequested`, or called `track()`, hung the thread calling
+  `setIdentity`, `setIdentityTokenProvider`, `reset()` or a token load. The identity is now saved
+  after the lock is released, and still ends at the latest one.
+- **A first launch under such an observer no longer crashes.** Creating the client saved a new
+  anonymous uid inside its initializer, so an observer that touched `DashX` re-entered that
+  initializer and trapped. The anonymous uid is now saved after the client is created, with the
+  rest of the identity.
 
 ## [1.7.2] — 2026-11-19
 

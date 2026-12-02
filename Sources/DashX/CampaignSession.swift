@@ -52,11 +52,15 @@ public struct DashXCampaign: Codable, Equatable {
 
 /// Keeps a campaign for the rest of the session it was set in, with the web SDK's rules: a session ends
 /// after 30 minutes without an event or 24 hours after it started, and a new campaign replaces the old
-/// one. Saved to `UserDefaults`, as the web SDK saves it to localStorage, so relaunching the app inside
+/// one. A clock that falls more than ``clockSkewTolerance`` behind the session's timestamps also ends
+/// it; a smaller step back during inactivity cannot be told apart from elapsed time. Saved to `UserDefaults`, as the web SDK saves it to localStorage, so relaunching the app inside
 /// the session keeps it.
 final class CampaignSession {
     static let idleTimeout: TimeInterval = 30 * 60
     static let maxLength: TimeInterval = 24 * 60 * 60
+    /// How far `now` may fall behind the session's timestamps, as with an NTP correction or events
+    /// stamped concurrently, before a backward clock jump ends the session.
+    static let clockSkewTolerance: TimeInterval = 60
 
     private static let startedAtKey = "\(Constants.PACKAGE_NAME).session_started_at"
     private static let lastActivityAtKey = "\(Constants.PACKAGE_NAME).session_last_activity_at"
@@ -67,6 +71,8 @@ final class CampaignSession {
     private var startedAt: Date?
     private var lastActivityAt: Date?
     private var campaign: DashXCampaign?
+    private var isDirty = false
+    private var isPersisting = false
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -76,42 +82,75 @@ final class CampaignSession {
     }
 
     /// Records activity at `now` and returns the campaign of the session that is active afterwards.
+    /// Pass `persist: false` while holding another lock, then call ``persistPending()`` once it is released.
     @discardableResult
-    func touch(_ now: Date) -> DashXCampaign? {
-        lock.lock()
-        defer { lock.unlock() }
-        return touchLocked(now)
+    func touch(_ now: Date, persist: Bool = true) -> DashXCampaign? {
+        mutate(persist: persist) { touchLocked(now) }
     }
 
-    func set(_ campaign: DashXCampaign, at now: Date) {
-        lock.lock()
-        defer { lock.unlock() }
-        touchLocked(now)
-        self.campaign = campaign
-        save()
+    func set(_ campaign: DashXCampaign, at now: Date, persist: Bool = true) {
+        mutate(persist: persist) {
+            touchLocked(now)
+            self.campaign = campaign
+        }
     }
 
     func clear() {
-        lock.lock()
-        defer { lock.unlock() }
-        campaign = nil
-        save()
+        mutate(persist: true) { campaign = nil }
     }
 
     /// Ends the session, as the web SDK does on reset().
-    func end() {
+    func end(persist: Bool = true) {
+        mutate(persist: persist) {
+            startedAt = nil
+            lastActivityAt = nil
+            campaign = nil
+        }
+    }
+
+    /// Writes the latest state to `UserDefaults` with no lock held: a write posts
+    /// `UserDefaults.didChangeNotification` synchronously, and an observer may call back into the SDK.
+    /// One caller writes at a time and writes again when a mutation landed during its write, so the
+    /// disk ends at the latest state. A caller that finds a write under way leaves its state to it.
+    func persistPending() {
+        while true {
+            lock.lock()
+            guard isDirty, !isPersisting else {
+                lock.unlock()
+                return
+            }
+            isDirty = false
+            isPersisting = true
+            let startedAt = startedAt
+            let lastActivityAt = lastActivityAt
+            let campaign = campaign
+            lock.unlock()
+
+            defaults.set(startedAt, forKey: Self.startedAtKey)
+            defaults.set(lastActivityAt, forKey: Self.lastActivityAtKey)
+            defaults.set(campaign.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.campaignKey)
+
+            lock.lock()
+            isPersisting = false
+            lock.unlock()
+        }
+    }
+
+    private func mutate<T>(persist: Bool, _ body: () -> T) -> T {
         lock.lock()
-        defer { lock.unlock() }
-        startedAt = nil
-        lastActivityAt = nil
-        campaign = nil
-        save()
+        let result = body()
+        isDirty = true
+        lock.unlock()
+        if persist {
+            persistPending()
+        }
+        return result
     }
 
     @discardableResult
     private func touchLocked(_ now: Date) -> DashXCampaign? {
-        let isActive = startedAt.map { now.timeIntervalSince($0) < Self.maxLength } == true
-            && lastActivityAt.map { now.timeIntervalSince($0) < Self.idleTimeout } == true
+        let isActive = startedAt.map { Self.isWithin(Self.maxLength, from: $0, to: now) } == true
+            && lastActivityAt.map { Self.isWithin(Self.idleTimeout, from: $0, to: now) } == true
         if !isActive {
             startedAt = now
             campaign = nil
@@ -122,13 +161,12 @@ final class CampaignSession {
         } else {
             lastActivityAt = now
         }
-        save()
         return campaign
     }
 
-    private func save() {
-        defaults.set(startedAt, forKey: Self.startedAtKey)
-        defaults.set(lastActivityAt, forKey: Self.lastActivityAtKey)
-        defaults.set(campaign.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.campaignKey)
+    /// Whether `now` is less than `limit` after `start`, and no more than ``clockSkewTolerance`` before it.
+    private static func isWithin(_ limit: TimeInterval, from start: Date, to now: Date) -> Bool {
+        let elapsed = now.timeIntervalSince(start)
+        return elapsed >= -clockSkewTolerance && elapsed < limit
     }
 }

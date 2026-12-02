@@ -28,9 +28,11 @@ final class CampaignSessionTests: XCTestCase {
         session.set(spring, at: at(0))
         XCTAssertEqual(session.touch(at(29 * minute)), spring)
         // A relaunch inside the session keeps it.
-        XCTAssertEqual(CampaignSession(defaults: defaults).touch(at(58 * minute)), spring)
+        let relaunched = CampaignSession(defaults: defaults)
+        XCTAssertEqual(relaunched.touch(at(58 * minute)), spring)
+        XCTAssertEqual(relaunched.touch(at(87 * minute)), spring)
         // 30 minutes without an event end the session and its campaign.
-        XCTAssertNil(session.touch(at(88 * minute)))
+        XCTAssertNil(relaunched.touch(at(117 * minute)))
 
         // A new campaign replaces the old one; a session ends 24 hours after it started however active.
         let day = CampaignSession.maxLength
@@ -53,6 +55,29 @@ final class CampaignSessionTests: XCTestCase {
         XCTAssertNil(CampaignSession(defaults: defaults).touch(at(day + minute)))
     }
 
+    func testClearDropsTheCampaignForThisAndLaterLaunches() {
+        let session = CampaignSession(defaults: defaults)
+        session.set(spring, at: at(0))
+
+        session.clear()
+
+        XCTAssertNil(session.touch(at(minute)))
+        XCTAssertNil(CampaignSession(defaults: defaults).touch(at(2 * minute)))
+    }
+
+    func testClockSetBackBeyondTheSkewToleranceEndsTheSession() {
+        let tolerance = CampaignSession.clockSkewTolerance
+        let session = CampaignSession(defaults: defaults)
+
+        session.set(spring, at: at(10 * minute))
+        XCTAssertEqual(session.touch(at(10 * minute - tolerance)), spring)
+        XCTAssertNil(session.touch(at(10 * minute - tolerance - 1)))
+
+        // Hours back no longer keeps the campaign past the idle timeout.
+        session.set(spring, at: at(10 * 60 * minute))
+        XCTAssertNil(session.touch(at(7 * 60 * minute)))
+    }
+
     func testCampaignFromURLReadsUtmParameters() {
         let url = URL(string: "cnh://doctors?utm_source=newsletter&utm_medium=email&utm_campaign=spring+sale"
             + "&utm_content=a%26b&utm_source=second&utm_term=#utm_term=fragment")!
@@ -62,5 +87,85 @@ final class CampaignSessionTests: XCTestCase {
         )
         XCTAssertNil(DashXCampaign(url: URL(string: "https://example.com/path?ref=home#utm_source=x")!))
         XCTAssertNil(DashXCampaign(url: URL(string: "https://example.com/path")!))
+    }
+}
+
+/// Drives campaign attribution through the client's public surface, capturing new events instead of
+/// sending them.
+final class CampaignAttributionTests: XCTestCase {
+    private var client: DashXClient { DashXClient.instance }
+    private let sent = Atomic<[DashXClient.LiveEvent]>([])
+    private let springURL = URL(string: "cnh://doctors?utm_source=newsletter&utm_medium=email&utm_campaign=spring")!
+    private let spring = DashXCampaign(name: "spring", source: "newsletter", medium: "email")
+    private let ads = DashXCampaign(source: "ads")
+
+    override func setUp() {
+        super.setUp()
+        client.campaignSession.end()
+        let sent = self.sent
+        client.stateLock.lock()
+        client._liveEventSender = { event in sent.mutate { $0.append(event) } }
+        client.stateLock.unlock()
+    }
+
+    override func tearDown() {
+        client.stateLock.lock()
+        client._liveEventSender = nil
+        client.stateLock.unlock()
+        client.campaignSession.end()
+        super.tearDown()
+    }
+
+    func testAUserDefaultsObserverCanReadTheClientWhileTheCampaignIsSaved() {
+        let springURL = springURL
+        assertUserDefaultsObserverCanReadClient(client) { client in
+            client.track("Event")
+            client.processURL(springURL, forwardToLinkHandler: false)
+            client.setCampaign(source: "ads")
+            client.clearCampaign()
+        }
+    }
+
+    func testANotificationTapIsAttributedToTheCampaignOfItsLink() {
+        client.setCampaign(source: "ads")
+
+        client.trackNotificationNavigation(.deepLink(url: springURL), notificationId: "notification-1")
+        client.processURL(springURL, source: "notification", forwardToLinkHandler: false)
+
+        XCTAssertEqual(sent.value.map(\.name), [Constants.EVENT_NOTIFICATION_NAVIGATED, Constants.EVENT_DEEP_LINK_OPENED])
+        XCTAssertEqual(sent.value.map(\.campaign), [spring, spring])
+    }
+
+    func testARichLandingTapSetsTheCampaignWhenTheAppHandlesNavigation() {
+        client.trackNotificationNavigation(.richLanding(url: springURL), notificationId: nil)
+        client.track("Checkout")
+
+        XCTAssertEqual(sent.value.map(\.campaign), [spring, spring])
+    }
+
+    func testATapOrLinkWithoutUtmParametersKeepsTheSessionCampaign() {
+        client.setCampaign(source: "ads")
+
+        client.trackNotificationNavigation(.screen(name: "Home", data: nil), notificationId: nil)
+        client.trackNotificationNavigation(.deepLink(url: URL(string: "cnh://doctors")!), notificationId: nil)
+        client.trackNotificationNavigation(nil, notificationId: nil)
+        client.processURL(URL(string: "https://example.com/path")!, forwardToLinkHandler: false)
+
+        XCTAssertEqual(sent.value.map(\.campaign), [ads, ads, ads, ads])
+    }
+
+    func testResetEndsTheCampaignWithTheIdentity() {
+        client.setCampaign(from: springURL)
+        client.track("Before Reset")
+
+        client.reset()
+        client.track("After Reset")
+
+        XCTAssertEqual(sent.value.first?.campaign, spring)
+        let afterReset = sent.value.last
+        XCTAssertNil(afterReset?.campaign)
+        XCTAssertNil(afterReset?.accountUid)
+        XCTAssertEqual(afterReset?.accountAnonymousUid, client.account.anonymousUid)
+        XCTAssertNotEqual(afterReset?.accountAnonymousUid, sent.value.first?.accountAnonymousUid)
     }
 }

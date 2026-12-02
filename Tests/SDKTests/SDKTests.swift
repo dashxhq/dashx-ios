@@ -1,3 +1,4 @@
+import ApolloAPI
 import SwiftUI
 import UIKit
 import XCTest
@@ -43,6 +44,18 @@ final class DashXClientTests: XCTestCase {
         XCTAssertNil(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID))
     }
 
+    func testResetSavesANewAnonymousUid() {
+        let client = DashXClient.instance
+        let previous = client.account.anonymousUid
+
+        client.reset()
+
+        let current = client.account.anonymousUid
+        XCTAssertNotNil(current)
+        XCTAssertNotEqual(current, previous)
+        XCTAssertEqual(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID), current)
+    }
+
     func testSetIdentityNilClearsStoredUidAndToken() {
         DashXClient.instance.setIdentity(uid: "user-1", token: "token-1")
         XCTAssertEqual(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN), "token-1")
@@ -51,6 +64,35 @@ final class DashXClientTests: XCTestCase {
         XCTAssertNil(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID))
         XCTAssertNil(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN))
         XCTAssertFalse(DashXClient.instance.hasIdentityToken)
+    }
+
+    func testAUserDefaultsObserverCanReadTheClientWhileTheIdentityIsSaved() {
+        let defaults = UserDefaults.standard
+        assertUserDefaultsObserverCanReadClient(DashXClient.instance) { client in
+            func installProvidedToken(uid: String, token: String) {
+                let installed = DispatchSemaphore(value: 0)
+                client.setIdentityTokenProvider(uid: uid, provider: DashXClosureTokenProvider { _, callback in
+                    callback.onToken(token)
+                    installed.signal()
+                })
+                XCTAssertEqual(installed.wait(timeout: .now() + 10), .success, "\(uid)'s token was installed")
+                XCTAssertEqual(defaults.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN), token)
+            }
+
+            client.setIdentity(uid: "user-1", token: "token-1")
+            client.setIdentity(uid: "user-1", token: "token-2")
+            client.setIdentity(uid: "user-2", token: nil)
+            XCTAssertEqual(defaults.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID), "user-2")
+            installProvidedToken(uid: "user-3", token: "token-3")
+            client.reset()
+            installProvidedToken(uid: "user-4", token: "token-4")
+            client.reset()
+
+            client.setIdentity(uid: nil, token: "token-only")
+            client.dropUnrefreshableIdentityToken(rejected: "token-only", identityGeneration: client.currentSessionGeneration)
+            XCTAssertNil(defaults.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN))
+            XCTAssertNil(defaults.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID))
+        }
     }
 
     func testEnableAdTrackingSetsRequestFlag() {
@@ -130,6 +172,34 @@ final class SystemContextTests: XCTestCase {
         XCTAssertGreaterThan(screen.width, 0)
         XCTAssertGreaterThan(screen.height, 0)
         XCTAssertGreaterThan(screen.density, 0)
+    }
+
+    func testGetSystemContextCampaignInputCarriesEveryField() throws {
+        let context = SystemContext()
+        let campaign = DashXCampaign(name: "spring", source: "newsletter", medium: "email", term: "shoes", content: "hero")
+
+        let input = try XCTUnwrap(context.getSystemContextCampaignInput(campaign))
+
+        XCTAssertEqual(input.name, "spring")
+        XCTAssertEqual(input.source, "newsletter")
+        XCTAssertEqual(input.medium, "email")
+        XCTAssertEqual(input.term, "shoes")
+        XCTAssertEqual(input.content, "hero")
+        XCTAssertNil(context.getSystemContextCampaignInput(nil))
+    }
+
+    func testGetSystemContextInputSendsTheCampaignOrNull() throws {
+        let context = SystemContext()
+        let campaign = DashXCampaign(source: "newsletter")
+        guard let withCampaign = context.getSystemContextInput(campaign: campaign),
+              let withoutCampaign = context.getSystemContextInput(campaign: nil)
+        else {
+            throw XCTSkip("No IPv4 interface, so no system context is built")
+        }
+
+        let expected = try XCTUnwrap(context.getSystemContextCampaignInput(campaign))
+        XCTAssertEqual(withCampaign.campaign, GraphQLNullable.some(expected))
+        XCTAssertEqual(withoutCampaign.campaign, GraphQLNullable.null)
     }
 }
 

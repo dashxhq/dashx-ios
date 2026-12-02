@@ -30,6 +30,37 @@ func settle(_ seconds: TimeInterval) {
     }
 }
 
+/// `UserDefaults` posts `didChangeNotification` synchronously on the writing thread, so an observer
+/// that reads `client` must not find one of its locks held. `calls` runs off the main thread, so a
+/// deadlock fails the wait rather than hanging the main thread.
+func assertUserDefaultsObserverCanReadClient(
+    _ client: DashXClient,
+    file: StaticString = #filePath,
+    line: UInt = #line,
+    during calls: @escaping (DashXClient) -> Void
+) {
+    let observed = Atomic(0)
+    let observer = NotificationCenter.default.addObserver(
+        forName: UserDefaults.didChangeNotification,
+        object: nil,
+        queue: nil
+    ) { _ in
+        _ = client.connectionState
+        _ = client.hasIdentityToken
+        _ = client.isAdTrackingRequested
+        _ = observed.increment()
+    }
+    defer { NotificationCenter.default.removeObserver(observer) }
+
+    let finished = Atomic(false)
+    DispatchQueue.global().async {
+        calls(client)
+        finished.value = true
+    }
+    awaitUntil(what: "the calls return while an observer reads the client", file: file, line: line) { finished.value }
+    XCTAssertGreaterThan(observed.value, 0, "the calls wrote UserDefaults", file: file, line: line)
+}
+
 /// Thread-safe box for values written from SDK queues and read by the test.
 final class Atomic<Value> {
     private let lock = NSLock()

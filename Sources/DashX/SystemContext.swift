@@ -99,19 +99,23 @@ class SystemContext: NSObject {
                 library: .some(getSystemContextLibraryInput()),
                 network: getSystemContextNetworkInput().map { .some($0) } ?? .null,
                 screen: .some(getSystemContextScreenInput()),
-                campaign: campaign.map {
-                    .some(DashXGql.SystemContextCampaignInput(
-                        name: $0.name,
-                        source: $0.source,
-                        medium: $0.medium,
-                        term: $0.term,
-                        content: $0.content
-                    ))
-                } ?? .null,
+                campaign: getSystemContextCampaignInput(campaign).map { .some($0) } ?? .null,
                 location: .null
             )
         }
         return nil
+    }
+
+    func getSystemContextCampaignInput(_ campaign: DashXCampaign?) -> DashXGql.SystemContextCampaignInput? {
+        campaign.map {
+            DashXGql.SystemContextCampaignInput(
+                name: $0.name,
+                source: $0.source,
+                medium: $0.medium,
+                term: $0.term,
+                content: $0.content
+            )
+        }
     }
 
     func getSystemContextAppInput() -> DashXGql.SystemContextAppInput? {

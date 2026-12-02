@@ -182,6 +182,10 @@ public class DashXClient {
     }
 
     var _account = AccountSnapshot()
+    /// Set in the `stateLock` hold that changes the uid, anonymous uid or token;
+    /// `persistIdentityPending()` saves it.
+    var _isIdentityUnsaved = false
+    var _isPersistingIdentity = false
 
     var account: AccountSnapshot {
         stateLock.lock(); defer { stateLock.unlock() }
@@ -208,6 +212,8 @@ public class DashXClient {
     var _realtimeRuntime: RealtimeRuntime?
     /// Test seam; nil uses the URLSession socket.
     var _realtimeSocketFactory: RealtimeSocketFactory?
+    /// Test seam; nil sends new events with `sendTrack`.
+    var _liveEventSender: ((LiveEvent) -> Void)?
     var _connectionState: DashXConnectionState = .idle
     var _connectionStateListeners: [DashXConnectionStateListener] = []
     var _lifecycleForeground = false
@@ -431,25 +437,19 @@ public class DashXClient {
         let preferences = UserDefaults.standard
         let uid = preferences.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID)
         let token = preferences.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN)
-        let anonymousUid = self.generateAnonymousUid()
-        updateAccount {
-            $0.uid = uid
-            $0.anonymousUid = anonymousUid
-            $0.identityToken = token
+        let storedAnonymousUid = preferences.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID)
+        stateLock.lock()
+        _account.uid = uid
+        _account.anonymousUid = storedAnonymousUid ?? UUID().uuidString
+        _account.identityToken = token
+        if storedAnonymousUid == nil {
+            markIdentityUnsavedLocked()
         }
-    }
-
-    private func generateAnonymousUid(withRegenerate: Bool = false) -> String? {
-        let preferences = UserDefaults.standard
-        let anonymousUidKey = Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID
-        let storedAnonymousUid = preferences.string(forKey: anonymousUidKey)
-
-        if !withRegenerate, storedAnonymousUid != nil {
-            return storedAnonymousUid
-        } else {
-            let uniqueIdentifier = UUID().uuidString
-            preferences.set(uniqueIdentifier, forKey: anonymousUidKey)
-            return uniqueIdentifier
+        stateLock.unlock()
+        if storedAnonymousUid == nil {
+            // Saved once `init` returns: a write here posts `didChangeNotification` inside the
+            // initializer of `instance`, and an observer that touches it would re-enter it and trap.
+            DispatchQueue.global(qos: .utility).async { self.persistIdentityPending() }
         }
     }
 
@@ -480,7 +480,7 @@ public class DashXClient {
                 // Awaiting retries get this token; the in-flight load is stale under the new epoch.
                 let superseded = _tokenLoadInFlight
                 _tokenLoadInFlight = nil
-                persistIdentityLocked()
+                markIdentityUnsavedLocked()
                 notifyIdentityChangedLocked()
                 stateLock.unlock()
                 if let superseded { afterwards.append { superseded.complete(token) } }
@@ -498,29 +498,47 @@ public class DashXClient {
         }
     }
 
-    /// Mutates and persists the identity. Call with `stateLock` held, so disk order matches memory
-    /// order.
+    /// Mutates the identity and marks it unsaved. Call with `stateLock` held; `identityTransition`
+    /// saves it once its locks are released.
     @discardableResult
     func commitAccountLocked(_ transform: (inout AccountSnapshot) -> Void) -> AccountSnapshot {
         transform(&_account)
-        persistIdentityLocked()
+        markIdentityUnsavedLocked()
         return _account
     }
 
-    /// Writes uid and token to disk. Call with `stateLock` held: a writer that persists after
-    /// releasing it can land an older identity behind a newer one, such as a provider install
-    /// landing behind `reset()`.
-    func persistIdentityLocked() {
-        let preferences = UserDefaults.standard
-        if let uid = _account.uid {
-            preferences.set(uid, forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID)
-        } else {
-            preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID)
-        }
-        if let token = _account.identityToken {
-            preferences.set(token, forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN)
-        } else {
-            preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN)
+    /// Call with `stateLock` held, in the hold that changes the uid, anonymous uid or token, then
+    /// call `persistIdentityPending()` once every lock is released.
+    func markIdentityUnsavedLocked() {
+        _isIdentityUnsaved = true
+    }
+
+    /// Writes the latest uid, anonymous uid and token to `UserDefaults` with no lock held: a write posts
+    /// `UserDefaults.didChangeNotification` synchronously, and an observer may call back into the
+    /// SDK. One caller writes at a time and writes again when the identity changed during its write,
+    /// so the disk ends at the latest identity and a provider install cannot land behind `reset()`.
+    /// A caller that finds a write under way leaves its identity to it.
+    func persistIdentityPending() {
+        while true {
+            stateLock.lock()
+            guard _isIdentityUnsaved, !_isPersistingIdentity else {
+                stateLock.unlock()
+                return
+            }
+            _isIdentityUnsaved = false
+            _isPersistingIdentity = true
+            let identity = _account
+            stateLock.unlock()
+
+            // A nil value removes the key.
+            let preferences = UserDefaults.standard
+            preferences.set(identity.uid, forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID)
+            preferences.set(identity.anonymousUid, forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID)
+            preferences.set(identity.identityToken, forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN)
+
+            stateLock.lock()
+            _isPersistingIdentity = false
+            stateLock.unlock()
         }
     }
 
@@ -582,12 +600,10 @@ public class DashXClient {
 
         let preferences = UserDefaults.standard
 
-        preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID)
         preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_FCM_TOKEN)
         preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_SUBSCRIBED_AD_INFO_VERSION)
 
-        let anonymousUid = self.generateAnonymousUid(withRegenerate: true)
-        campaignSession.end()
+        let anonymousUid = UUID().uuidString
         // The unsubscribe above captured the outgoing account identifiers and FCM token.
         identityTransition { afterwards in
             endIdentitySession(afterwards: &afterwards) {
@@ -597,9 +613,13 @@ public class DashXClient {
                     $0.anonymousUid = anonymousUid
                     $0.sessionGeneration += 1
                 }
+                // In the identity's `stateLock` hold, so a new event gets both or neither.
+                campaignSession.end(persist: false)
                 notifyIdentityChangedLocked()
                 setConnectionStateLocked(.idle)
             }
+            // Writing UserDefaults posts its change notification synchronously; an observer must not find a lock held.
+            afterwards.append { self.campaignSession.persistPending() }
         }
         self.isAdTrackingRequested = false
     }
@@ -608,14 +628,60 @@ public class DashXClient {
 
     /// Tracks an analytics event. When offline or on transport/GraphQL failure, the event may be persisted for retry.
     public func track(_ event: String, withData: [String: Any]? = nil) {
-        track(
-            event,
-            withData: withData,
-            queuedIdentity: nil,
-            queuedTimestamp: nil,
-            campaign: campaignSession.touch(Date()),
-            completion: nil
+        trackLive(event, withData: withData)
+    }
+
+    /// A new event with the identity, time and campaign it is tracked with.
+    struct LiveEvent {
+        let name: String
+        let data: [String: Any]?
+        let accountUid: String?
+        let accountAnonymousUid: String?
+        let occurredAt: Date
+        let campaign: DashXCampaign?
+    }
+
+    /// Tracks a new event. The identity, time and campaign are read in one `stateLock` hold, the one
+    /// `reset()` ends the campaign in, so an event never pairs one identity with another's campaign.
+    /// A non-nil `newCampaign` replaces the session's first, so the event carries the campaign it sets.
+    private func trackLive(_ event: String, withData: [String: Any]?, settingCampaign newCampaign: DashXCampaign? = nil) {
+        stateLock.lock()
+        let occurredAt = Date()
+        let campaign: DashXCampaign?
+        if let newCampaign {
+            campaignSession.set(newCampaign, at: occurredAt, persist: false)
+            campaign = newCampaign
+        } else {
+            campaign = campaignSession.touch(occurredAt, persist: false)
+        }
+        let live = LiveEvent(
+            name: event,
+            data: withData,
+            accountUid: _account.uid,
+            accountAnonymousUid: _account.anonymousUid,
+            occurredAt: occurredAt,
+            campaign: campaign
         )
+        let sendLive = _liveEventSender
+        stateLock.unlock()
+        campaignSession.persistPending()
+
+        if let sendLive {
+            sendLive(live)
+            return
+        }
+        // Building the payload reads device state, so it runs off the caller's (often the main) thread.
+        trackQueue.async {
+            self.sendTrack(
+                live.name,
+                withData: live.data,
+                accountUid: live.accountUid,
+                accountAnonymousUid: live.accountAnonymousUid,
+                occurredAt: live.occurredAt,
+                campaign: live.campaign,
+                completion: nil
+            )
+        }
     }
 
     /// The identity an event was queued with.
@@ -632,8 +698,9 @@ public class DashXClient {
         return queued
     }
 
+    /// Replays an event from ``EventQueue``; a new event goes through `trackLive`.
     /// - Parameters:
-    ///   - queuedIdentity: Set when replaying a queued event; nil for a new call, which uses the current identity.
+    ///   - queuedIdentity: The identity the event was queued with; see `trackIdentity(queued:current:)`.
     ///   - queuedTimestamp: Wall-clock time when the event was originally enqueued. Preserves the historical timestamp when the queue flushes later.
     ///   - campaign: The session's campaign when the event was tracked; a replayed event keeps the one it was queued with.
     ///   - completion: Called on the main queue with `true` when the server accepted the mutation (no GraphQL errors, non-nil data).
@@ -858,7 +925,8 @@ public class DashXClient {
 
     /// Sets the campaign from `url`'s utm_source, utm_medium, utm_campaign, utm_term and utm_content query
     /// parameters, as ``setCampaign(source:medium:name:term:content:)`` does. Returns `false`, keeping the
-    /// current campaign, when the URL has none of them. ``processURL(_:source:forwardToLinkHandler:)`` calls this itself.
+    /// current campaign, when the URL has none of them. ``processURL(_:source:forwardToLinkHandler:)`` and
+    /// ``trackNotificationNavigation(_:notificationId:)`` set it from their link themselves.
     @discardableResult
     public func setCampaign(from url: URL) -> Bool {
         guard let campaign = DashXCampaign(url: url) else { return false }
@@ -1105,8 +1173,8 @@ public class DashXClient {
         guard let anonymousUid = self.accountAnonymousUid else {
             // Distinct from the no-saved-token guard above. Missing
             // `accountAnonymousUid` is a "shouldn't happen after configure()"
-            // SDK-state problem — `generateAnonymousUid()` always produces a
-            // value during configure() and the property is never written to
+            // SDK-state problem — `loadIdentity()` always sets one when the
+            // client is created and the property is never written to
             // nil from anywhere else. If we hit this, the SDK was used
             // before `configure()` ran, so surface that as a real error
             // rather than squashing it into `success: false` (which is
@@ -1688,18 +1756,20 @@ public class DashXClient {
         if let source {
             data["source"] = source
         }
-        setCampaign(from: url)
-        track(Constants.EVENT_DEEP_LINK_OPENED, withData: data)
+        trackLive(Constants.EVENT_DEEP_LINK_OPENED, withData: data, settingCampaign: DashXCampaign(url: url))
         if forwardToLinkHandler {
             linkHandler?(url)
         }
     }
 
     /// Records a `Push Notification Tapped` event for every notification tap, regardless of navigation type.
+    /// A deep link or rich landing URL with utm_* parameters sets the campaign first, as ``setCampaign(from:)``
+    /// does, so the event carries it even when the app handles the tap itself.
     public func trackNotificationNavigation(_ action: NavigationAction?, notificationId: String?) {
         var data: [String: Any] = [
             "timestamp": ISO8601DateFormatter().string(from: Date())
         ]
+        var campaignURL: URL?
         if let notificationId {
             data["notification_id"] = notificationId
         }
@@ -1707,6 +1777,7 @@ public class DashXClient {
         case let .deepLink(url):
             data["type"] = "deep_link"
             data["url"] = url.absoluteString
+            campaignURL = url
         case let .screen(name, screenData):
             data["type"] = "screen"
             data["screen_name"] = name
@@ -1716,13 +1787,18 @@ public class DashXClient {
         case let .richLanding(url):
             data["type"] = "rich_landing"
             data["url"] = url.absoluteString
+            campaignURL = url
         case let .clickAction(action):
             data["type"] = "click_action"
             data["click_action"] = action
         case nil:
             data["type"] = "default"
         }
-        track(Constants.EVENT_NOTIFICATION_NAVIGATED, withData: data)
+        trackLive(
+            Constants.EVENT_NOTIFICATION_NAVIGATED,
+            withData: data,
+            settingCampaign: campaignURL.flatMap(DashXCampaign.init(url:))
+        )
     }
 
     public func handleUserActivity(userActivity: NSUserActivity?) {
