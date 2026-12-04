@@ -32,9 +32,13 @@ func settle(_ seconds: TimeInterval) {
 
 /// `UserDefaults` posts `didChangeNotification` synchronously on the writing thread, so an observer
 /// that reads `client` must not find one of its locks held. `calls` runs off the main thread, so a
-/// deadlock fails the wait rather than hanging the main thread.
+/// deadlock fails the wait rather than hanging the main thread. With `observerTracks` the observer also
+/// tracks an event, whose own write must not notify it without end. Pass it only where
+/// `_liveEventSender` captures events: a sent event that fails is queued, and the queue's write
+/// notifies the observer again.
 func assertUserDefaultsObserverCanReadClient(
     _ client: DashXClient,
+    observerTracks: Bool = false,
     file: StaticString = #filePath,
     line: UInt = #line,
     during calls: @escaping (DashXClient) -> Void
@@ -48,6 +52,9 @@ func assertUserDefaultsObserverCanReadClient(
         _ = client.connectionState
         _ = client.hasIdentityToken
         _ = client.isAdTrackingRequested
+        if observerTracks {
+            client.track("Defaults Changed")
+        }
         _ = observed.increment()
     }
     defer { NotificationCenter.default.removeObserver(observer) }

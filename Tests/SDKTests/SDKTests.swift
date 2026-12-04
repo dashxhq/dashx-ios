@@ -191,15 +191,35 @@ final class SystemContextTests: XCTestCase {
     func testGetSystemContextInputSendsTheCampaignOrNull() throws {
         let context = SystemContext()
         let campaign = DashXCampaign(source: "newsletter")
-        guard let withCampaign = context.getSystemContextInput(campaign: campaign),
-              let withoutCampaign = context.getSystemContextInput(campaign: nil)
-        else {
-            throw XCTSkip("No IPv4 interface, so no system context is built")
-        }
+
+        let withCampaign = context.getSystemContextInput(campaign: campaign)
+        let withoutCampaign = context.getSystemContextInput(campaign: nil)
 
         let expected = try XCTUnwrap(context.getSystemContextCampaignInput(campaign))
         XCTAssertEqual(withCampaign.campaign, GraphQLNullable.some(expected))
         XCTAssertEqual(withoutCampaign.campaign, GraphQLNullable.null)
+    }
+
+    func testGetSystemContextInputLeavesTheIPToTheAPI() {
+        let input = SystemContext().getSystemContextInput()
+
+        XCTAssertEqual(input.ipV4, SystemContext.unknownIPv4)
+        XCTAssertEqual(input.ipV6, GraphQLNullable<String>.none)
+    }
+
+    func testALocaleWithoutARegionStillBuildsTheSystemContext() {
+        let live = SystemContextEnvironment.live
+        let context = SystemContext(environment: SystemContextEnvironment(
+            locale: Locale(identifier: "en"),
+            timeZone: live.timeZone,
+            bundle: live.bundle,
+            device: live.device,
+            advertisingMonitor: live.advertisingMonitor,
+            networkMonitor: live.networkMonitor,
+            screen: live.screen
+        ))
+
+        XCTAssertEqual(context.getSystemContextInput().locale, "")
     }
 }
 

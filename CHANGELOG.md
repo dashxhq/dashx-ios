@@ -6,7 +6,8 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
 
 ### Added
 
-- **Campaign attribution.** `setCampaign(source:medium:name:term:content:)`, `setCampaign(from:)` and `clearCampaign()` attribute the session's events to a campaign, sent as the event context's `campaign` as the web SDK does with a landing page's utm_* parameters. The campaign lasts until the session ends (30 minutes without an event, 24 hours after it started, the clock falls more than a minute behind the session's timestamps, or `reset()`), a new one replaces it, and it is kept across relaunches inside the session. `processURL` and `trackNotificationNavigation` set it from a link's utm_* parameters before tracking their event, so a notification tap is attributed to its campaign even when `onNotificationClicked` handles navigation, and a queued event keeps the campaign it was tracked with.
+- **Campaign attribution.** `setCampaign(source:medium:name:term:content:)`, `setCampaign(from:)` and `clearCampaign()` attribute the session's events to a campaign, sent as the event context's `campaign` as the web SDK does with a landing page's utm_* parameters. The campaign lasts until the session ends (30 minutes without an event, 24 hours after it started, the clock falls more than a minute behind the session's timestamps, or `reset()`), a new one replaces it, and it is kept across relaunches inside the session (an event that only extends the session is saved at most every 10 seconds, as on Android). `processURL` and `trackNotificationNavigation` set it from a link's utm_* parameters before tracking their event, so a notification tap is attributed to its campaign even when `onNotificationClicked` handles navigation, and a queued event keeps the campaign it was tracked with.
+- **`processConnectionOptions(_:)` reports a link that launches the app.** iOS delivers that link to `scene(_:willConnectTo:options:)`, which `DashXSceneDelegate` does not handle, so it was never reported and its campaign was never set. Call `DashX.processConnectionOptions(connectionOptions)` there; see the README.
 
 ### Fixed
 
@@ -20,6 +21,12 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
   anonymous uid inside its initializer, so an observer that touched `DashX` re-entered that
   initializer and trapped. The anonymous uid is now saved after the client is created, with the
   rest of the identity.
+- **Events keep their context, and get a location, on any network.** The SDK sent the device's
+  own interface address as `ipV4`, and sent no system context at all when it had no IPv4 address
+  (an IPv6-only network) or the locale had no region, dropping the event's campaign, app, device
+  and screen. On Wi-Fi that address is usually a private one, which the API kept and could not
+  locate. The SDK now sends `ipV4: "NA"`, as the web SDK does, so the API uses the IP the request
+  came from over IPv4 or IPv6, and an empty locale when it has no region.
 
 ## [1.7.2] — 2026-11-19
 

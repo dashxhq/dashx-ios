@@ -9,6 +9,8 @@ import AppTrackingTransparency
 import Foundation
 import UIKit
 
+/// Forwards links opened while the app runs. A link that launches the app arrives in
+/// `scene(_:willConnectTo:options:)` instead: pass its options to ``DashXClient/processConnectionOptions(_:)``.
 @objc(DashXSceneDelegate)
 open class DashXSceneDelegate: UIResponder, UIWindowSceneDelegate {
     private var advertisingMonitor = AdvertisingMonitor.shared

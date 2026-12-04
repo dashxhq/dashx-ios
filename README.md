@@ -64,6 +64,15 @@ A launch in the background (silent push, background fetch) is not reported as an
 
 If your `SceneDelegate` subclasses `DashXSceneDelegate`, mark `window` and the scene methods you implement `@objc` (for example `@objc var window: UIWindow?`). Swift does not expose a subclass's members to UIKit for a protocol its superclass adopts, so without it UIKit never sees the window and the app launches to a black screen.
 
+`DashXSceneDelegate` reports links opened while the app runs. A link that launches the app reaches `scene(_:willConnectTo:options:)` instead, so pass its options to DashX there, whether or not your `SceneDelegate` subclasses `DashXSceneDelegate`. The link is then reported as `Deep Link Opened`, and its `utm_*` parameters attribute the session to their campaign:
+
+```swift
+@objc func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+    // Set up the window.
+    DashX.processConnectionOptions(connectionOptions)
+}
+```
+
 ## Install (CocoaPods)
 
 CocoaPods consumers pull a prebuilt XCFramework — source compilation (and any downstream Apollo module surprises) happens on our Mac at release time, not on consumers' machines. The pod is **not** published to the CocoaPods trunk; reference it from git by tag:

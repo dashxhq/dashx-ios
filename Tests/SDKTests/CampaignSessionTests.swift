@@ -55,6 +55,28 @@ final class CampaignSessionTests: XCTestCase {
         XCTAssertNil(CampaignSession(defaults: defaults).touch(at(day + minute)))
     }
 
+    func testAnEventThatOnlyMovesTheActivityIsSavedOnceTheSaveIntervalAhead() {
+        let interval = CampaignSession.activitySaveInterval
+        let session = CampaignSession(defaults: defaults)
+        session.set(spring, at: at(0))
+        let writes = Atomic(0)
+        let observer = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification,
+            object: defaults,
+            queue: nil
+        ) { _ in _ = writes.increment() }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        XCTAssertEqual(session.touch(at(interval - 1)), spring)
+        XCTAssertEqual(writes.value, 0)
+        XCTAssertEqual(session.touch(at(interval)), spring)
+        XCTAssertEqual(writes.value, 1, "only the activity time is written")
+
+        // A relaunch finds the activity saved at `interval`.
+        let relaunched = CampaignSession(defaults: defaults)
+        XCTAssertEqual(relaunched.touch(at(interval + CampaignSession.idleTimeout - 1)), spring)
+    }
+
     func testClearDropsTheCampaignForThisAndLaterLaunches() {
         let session = CampaignSession(defaults: defaults)
         session.set(spring, at: at(0))
@@ -116,14 +138,16 @@ final class CampaignAttributionTests: XCTestCase {
         super.tearDown()
     }
 
-    func testAUserDefaultsObserverCanReadTheClientWhileTheCampaignIsSaved() {
+    func testAUserDefaultsObserverCanTrackWhileTheCampaignIsSaved() {
         let springURL = springURL
-        assertUserDefaultsObserverCanReadClient(client) { client in
+        assertUserDefaultsObserverCanReadClient(client, observerTracks: true) { client in
             client.track("Event")
             client.processURL(springURL, forwardToLinkHandler: false)
             client.setCampaign(source: "ads")
             client.clearCampaign()
         }
+
+        XCTAssertTrue(sent.value.contains { $0.name == "Defaults Changed" }, "the observer tracked")
     }
 
     func testANotificationTapIsAttributedToTheCampaignOfItsLink() {

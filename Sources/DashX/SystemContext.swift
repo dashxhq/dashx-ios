@@ -80,30 +80,27 @@ class SystemContext: NSObject {
         self.libraryInfo = libraryInfo
     }
 
-    func getSystemContextInput(campaign: DashXCampaign? = nil) -> DashXGql.SystemContextInput? {
-        let ipAddresses = getIPAddress()
-        if let ipV4 = ipAddresses.ipV4,
-           let locale = environment.locale.regionCode
-        {
-            let ipV6 = ipAddresses.ipV6
+    /// Sent as `ipV4`, as the web SDK does. The device sees only its own interface address, often a
+    /// private one that no IP database locates, so the API uses the IP the request came from, over
+    /// IPv4 or IPv6, when this is not one.
+    static let unknownIPv4 = "NA"
 
-            return DashXGql.SystemContextInput(
-                ipV4: ipV4,
-                ipV6: ipV6.map { .some($0) } ?? .null,
-                locale: locale,
-                timeZone: environment.timeZone.identifier,
-                userAgent: userAgentString(),
-                app: getSystemContextAppInput().map { .some($0) } ?? .null,
-                device: getSystemContextDeviceInput().map { .some($0) } ?? .null,
-                os: .some(getSystemContextOsInput()),
-                library: .some(getSystemContextLibraryInput()),
-                network: getSystemContextNetworkInput().map { .some($0) } ?? .null,
-                screen: .some(getSystemContextScreenInput()),
-                campaign: getSystemContextCampaignInput(campaign).map { .some($0) } ?? .null,
-                location: .null
-            )
-        }
-        return nil
+    /// An empty locale, when the device's has no region, is left out of the event by the API.
+    func getSystemContextInput(campaign: DashXCampaign? = nil) -> DashXGql.SystemContextInput {
+        DashXGql.SystemContextInput(
+            ipV4: Self.unknownIPv4,
+            locale: environment.locale.regionCode ?? "",
+            timeZone: environment.timeZone.identifier,
+            userAgent: userAgentString(),
+            app: getSystemContextAppInput().map { .some($0) } ?? .null,
+            device: getSystemContextDeviceInput().map { .some($0) } ?? .null,
+            os: .some(getSystemContextOsInput()),
+            library: .some(getSystemContextLibraryInput()),
+            network: getSystemContextNetworkInput().map { .some($0) } ?? .null,
+            screen: .some(getSystemContextScreenInput()),
+            campaign: getSystemContextCampaignInput(campaign).map { .some($0) } ?? .null,
+            location: .null
+        )
     }
 
     func getSystemContextCampaignInput(_ campaign: DashXCampaign?) -> DashXGql.SystemContextCampaignInput? {

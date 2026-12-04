@@ -781,7 +781,7 @@ public class DashXClient {
             accountAnonymousUid: effectiveAnonymousUid.map { .some($0) } ?? .null,
             data: dataJSON,
             timestamp: .some(timestamp),
-            systemContext: systemContext.map { .some($0) } ?? .null
+            systemContext: .some(systemContext)
         )
 
         DashXLog.d(tag: #function, "Calling track with \(trackEventInput)")
@@ -1807,6 +1807,19 @@ public class DashXClient {
             return
         }
         processURL(url, source: "universal_link")
+    }
+
+    /// Processes the links a scene was launched with, as ``processURL(_:source:forwardToLinkHandler:)``
+    /// and ``handleUserActivity(userActivity:)`` do. Call it from `scene(_:willConnectTo:options:)`:
+    /// iOS delivers a link that launches the app there, not to `scene(_:openURLContexts:)` or
+    /// `scene(_:continue:)`.
+    public func processConnectionOptions(_ connectionOptions: UIScene.ConnectionOptions) {
+        for context in connectionOptions.urlContexts {
+            processURL(context.url, source: "scene_url")
+        }
+        for userActivity in connectionOptions.userActivities {
+            handleUserActivity(userActivity: userActivity)
+        }
     }
 }
 
