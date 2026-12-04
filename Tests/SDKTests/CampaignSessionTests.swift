@@ -215,6 +215,18 @@ final class CampaignAttributionTests: XCTestCase {
         )
     }
 
+    func testALinkIsMarkedAsRecordedOnlyWhileItIsPassedToTheLinkHandler() {
+        let markedInHandler = Atomic<Bool?>(nil)
+        let previousLinkHandler = client.linkHandler
+        client.linkHandler = { url in markedInHandler.value = DashXClient.instance.isForwardingLink(url) }
+        defer { client.linkHandler = previousLinkHandler }
+
+        client.processURL(springURL, source: "notification")
+
+        XCTAssertEqual(markedInHandler.value, true)
+        XCTAssertFalse(client.isForwardingLink(springURL), "openLink called on its own leaves the link to be recorded")
+    }
+
     func testALinkThatDoesNotComeBackInTimeIsRecorded() {
         client.expectReturningLink(springURL, until: Date().addingTimeInterval(-1))
 

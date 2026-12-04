@@ -12,13 +12,13 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
   opens it with `UIApplication.shared.open`: the app's own universal links went to Safari, and its
   own custom-scheme links came back to `scene(_:openURLContexts:)` without end. They now only record
   `Deep Link Opened` and set the link's campaign. Route these links in your scene delegate (override,
-  call `super`, then route) or with `onOpenURL`; see the README. `linkHandler` and `handleLink(url:)`
+  call `super`, then route) or with `onOpenURL`. `linkHandler` and `handleLink(url:)`
   receive only the links DashX opens itself, from notification taps.
 
 ### Added
 
 - **Campaign attribution.** `setCampaign(source:medium:name:term:content:)`, `setCampaign(from:)` and `clearCampaign()` attribute the session's events to a campaign, sent as the event context's `campaign` as the web SDK does with a landing page's utm_* parameters. The campaign lasts until the session ends (30 minutes without an event, 24 hours after it started, the clock falls more than a minute behind the session's timestamps, or `reset()`), a new one replaces it, and it is kept across relaunches inside the session (an event that only extends the session is saved at most every 10 seconds, as on Android). `processURL` and `trackNotificationNavigation` set it from a link's utm_* parameters before tracking their event, so a notification tap is attributed to its campaign even when `onNotificationClicked` handles navigation, and a queued event keeps the campaign it was tracked with.
-- **`processConnectionOptions(_:)` records a link that launches the app.** iOS delivers that link to `scene(_:willConnectTo:options:)`, which `DashXSceneDelegate` does not handle, so it was never recorded and its campaign was never set. Call `DashX.processConnectionOptions(connectionOptions)` there, then route the link; see the README.
+- **`processConnectionOptions(_:)` records a link that launches the app.** iOS delivers that link to `scene(_:willConnectTo:options:)`, which `DashXSceneDelegate` does not handle, so it was never recorded and its campaign was never set. Call `DashX.processConnectionOptions(connectionOptions)` there, then route the link.
 - **A notification's link to your own app opens in your app.** `handleLink(url:)`'s default called
   `UIApplication.shared.open`, which opens an app's own universal link in Safari, and sent the app's
   own custom-scheme link back through `scene(_:openURLContexts:)`, where it was recorded as a second
