@@ -211,7 +211,7 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
         if let navigationAction {
             switch navigationAction {
             case let .deepLink(url):
-                dashXClient.processURL(url, source: "notification")
+                dashXClient.processURL(url, source: "notification", forwardToLinkHandler: true)
             case let .richLanding(url):
                 dashXClient.processURL(url, source: "notification", forwardToLinkHandler: false)
                 DashXBrowser.presentRichLanding(url: url)
@@ -227,7 +227,7 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
         }
 
         if let url = message.dashxNotificationUrl() {
-            dashXClient.processURL(url, source: "notification")
+            dashXClient.processURL(url, source: "notification", forwardToLinkHandler: true)
         } else {
             notificationClicked(message: message, actionIdentifier: actionIdentifier)
         }

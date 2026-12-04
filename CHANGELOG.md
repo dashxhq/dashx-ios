@@ -14,6 +14,13 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
   `Deep Link Opened` and set the link's campaign. Route these links in your scene delegate (override,
   call `super`, then route) or with `onOpenURL`. `linkHandler` and `handleLink(url:)`
   receive only the links DashX opens itself, from notification taps.
+- **`processURL(_:source:forwardToLinkHandler:)` no longer passes the link on by default.**
+  `forwardToLinkHandler` now defaults to `false`, so a call from `onOpenURL`,
+  `application(_:open:options:)` or a scene delegate only records the link. With the old default,
+  such a call passed the app's own link to `DashXAppDelegate.handleLink(url:)`, whose default opened
+  it again, back into the same handler, without end. Pass `forwardToLinkHandler: true` for a link
+  you want DashX to open. A link `openLink(_:)` hands back to the app is now skipped even by a call
+  that forwards it, so no handler can loop on it.
 
 ### Added
 

@@ -188,7 +188,7 @@ final class CampaignAttributionTests: XCTestCase {
         activity.webpageURL = universalLink
 
         client.handleUserActivity(userActivity: activity)
-        client.processURL(springURL, source: "notification")
+        client.processURL(springURL, source: "notification", forwardToLinkHandler: true)
 
         XCTAssertEqual(sent.value.map(\.name), [Constants.EVENT_DEEP_LINK_OPENED, Constants.EVENT_DEEP_LINK_OPENED])
         XCTAssertEqual(sent.value.map { $0.data?["source"] as? String }, ["universal_link", "notification"])
@@ -201,12 +201,12 @@ final class CampaignAttributionTests: XCTestCase {
         let previousLinkHandler = client.linkHandler
         client.linkHandler = nil
         defer { client.linkHandler = previousLinkHandler }
-        client.expectReturningLink(springURL)
 
-        client.processURL(springURL, source: "notification")
-        client.processURL(otherURL, source: "scene_url", forwardToLinkHandler: false)
-        client.processURL(springURL, source: "scene_url", forwardToLinkHandler: false)
-        client.processURL(springURL, source: "scene_url", forwardToLinkHandler: false)
+        client.processURL(springURL, source: "notification", forwardToLinkHandler: true)
+        client.expectReturningLink(springURL)
+        client.processURL(otherURL, source: "scene_url")
+        client.processURL(springURL, source: "scene_url")
+        client.processURL(springURL, source: "scene_url")
 
         XCTAssertEqual(
             sent.value.map { "\($0.data?["source"] ?? "") \($0.data?["url"] ?? "")" },
@@ -221,16 +221,56 @@ final class CampaignAttributionTests: XCTestCase {
         client.linkHandler = { url in markedInHandler.value = DashXClient.instance.isForwardingLink(url) }
         defer { client.linkHandler = previousLinkHandler }
 
-        client.processURL(springURL, source: "notification")
+        client.processURL(springURL, source: "notification", forwardToLinkHandler: true)
 
         XCTAssertEqual(markedInHandler.value, true)
         XCTAssertFalse(client.isForwardingLink(springURL), "openLink called on its own leaves the link to be recorded")
     }
 
+    func testALinkIsNotPassedToTheLinkHandlerByDefault() {
+        let routed = Atomic<[URL]>([])
+        let previousLinkHandler = client.linkHandler
+        client.linkHandler = { url in routed.mutate { $0.append(url) } }
+        defer { client.linkHandler = previousLinkHandler }
+
+        client.processURL(springURL)
+
+        XCTAssertEqual(sent.value.map(\.name), [Constants.EVENT_DEEP_LINK_OPENED])
+        XCTAssertEqual(routed.value, [])
+    }
+
+    func testALinkComingBackIsNeitherRecordedNorForwardedEvenWhenForwarding() {
+        let routed = Atomic<[URL]>([])
+        let previousLinkHandler = client.linkHandler
+        client.linkHandler = { url in routed.mutate { $0.append(url) } }
+        defer { client.linkHandler = previousLinkHandler }
+        client.expectReturningLink(springURL)
+
+        client.processURL(springURL, source: "scene_url", forwardToLinkHandler: true)
+        XCTAssertEqual(sent.value.count, 0)
+        XCTAssertEqual(routed.value, [], "a handler that forwards the link coming back cannot open it again")
+
+        client.processURL(springURL, source: "scene_url", forwardToLinkHandler: true)
+        XCTAssertEqual(sent.value.count, 1)
+        XCTAssertEqual(routed.value, [springURL])
+    }
+
+    func testANewNotificationTapIsNotTakenForTheLinkComingBack() {
+        let previousLinkHandler = client.linkHandler
+        client.linkHandler = nil
+        defer { client.linkHandler = previousLinkHandler }
+        client.expectReturningLink(springURL)
+
+        client.trackNotificationNavigation(.deepLink(url: springURL), notificationId: nil)
+        client.processURL(springURL, source: "notification", forwardToLinkHandler: true)
+
+        XCTAssertEqual(sent.value.map(\.name), [Constants.EVENT_NOTIFICATION_NAVIGATED, Constants.EVENT_DEEP_LINK_OPENED])
+    }
+
     func testALinkThatDoesNotComeBackInTimeIsRecorded() {
         client.expectReturningLink(springURL, until: Date().addingTimeInterval(-1))
 
-        client.processURL(springURL, source: "scene_url", forwardToLinkHandler: false)
+        client.processURL(springURL, source: "scene_url")
 
         XCTAssertEqual(sent.value.count, 1)
     }

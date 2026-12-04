@@ -1765,13 +1765,17 @@ public class DashXClient {
 
     /// Records a `Deep Link Opened` analytics event and optionally forwards the URL to ``linkHandler``.
     /// A link with utm_* parameters also sets the campaign, as ``setCampaign(from:)`` does.
+    ///
+    /// The link ``openLink(_:)`` just handed back to the app was already recorded, so it is neither
+    /// recorded nor forwarded again: a handler that forwards it cannot open it without end.
     /// - Parameters:
     ///   - url: The opened deep link.
     ///   - source: Optional attribution (e.g. `universal_link`, `scene_url`, `notification`).
-    ///   - forwardToLinkHandler: When `false`, only the analytics event is sent. Pass `false` for a link iOS
-    ///     delivered to the app, which the app routes itself, or one the SDK opens separately (rich landing).
-    public func processURL(_ url: URL, source: String? = nil, forwardToLinkHandler: Bool = true) {
-        if !forwardToLinkHandler, consumeReturningLink(url) {
+    ///   - forwardToLinkHandler: When `true`, the link is also passed to ``linkHandler``, as for a link the
+    ///     app asks DashX to open. Leave it `false` for a link iOS delivered to the app, which the app routes
+    ///     itself.
+    public func processURL(_ url: URL, source: String? = nil, forwardToLinkHandler: Bool = false) {
+        if consumeReturningLink(url) {
             return
         }
         var data: [String: Any] = [
@@ -1813,9 +1817,9 @@ public class DashXClient {
     /// `openLink` does not record the link. Called from ``linkHandler`` while
     /// ``processURL(_:source:forwardToLinkHandler:)`` passes it a link it recorded, as
     /// `DashXAppDelegate.handleLink(url:)` is, it keeps the app's link handling from recording the app's own
-    /// link again: ``DashXSceneDelegate`` and a ``processURL(_:source:forwardToLinkHandler:)`` call that does
-    /// not forward skip it once, whether the app records it at once or later, within 10 seconds. Called on
-    /// its own, it leaves the app's own link to be recorded when it comes back.
+    /// link again: ``DashXSceneDelegate`` and ``processURL(_:source:forwardToLinkHandler:)`` skip it once,
+    /// whether the app records it at once or later, within 10 seconds. Called on its own, it leaves the app's
+    /// own link to be recorded when it comes back.
     public func openLink(_ url: URL) {
         let isRecorded = isForwardingLink(url)
         DispatchQueue.main.async {
@@ -1893,9 +1897,9 @@ public class DashXClient {
         _returningLink = (url, expiresAt)
     }
 
-    private func endReturningLink(_ url: URL) {
+    private func endReturningLink(_ url: URL? = nil) {
         stateLock.lock(); defer { stateLock.unlock() }
-        if _returningLink?.url == url {
+        if url == nil || _returningLink?.url == url {
             _returningLink = nil
         }
     }
@@ -1917,6 +1921,8 @@ public class DashXClient {
     /// A deep link or rich landing URL with utm_* parameters sets the campaign first, as ``setCampaign(from:)``
     /// does, so the event carries it even when the app handles the tap itself.
     public func trackNotificationNavigation(_ action: NavigationAction?, notificationId: String?) {
+        // A new tap's link must not be taken for the previous tap's link coming back.
+        endReturningLink()
         var data: [String: Any] = [
             "timestamp": ISO8601DateFormatter().string(from: Date())
         ]

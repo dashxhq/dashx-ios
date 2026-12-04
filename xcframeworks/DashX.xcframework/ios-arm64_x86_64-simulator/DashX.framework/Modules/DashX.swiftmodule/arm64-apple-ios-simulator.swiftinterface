@@ -351,7 +351,7 @@ public let DashX: DashX::DashXClient
     get
     set
   }
-  public func processURL(_ url: Foundation::URL, source: Swift::String? = nil, forwardToLinkHandler: Swift::Bool = true)
+  public func processURL(_ url: Foundation::URL, source: Swift::String? = nil, forwardToLinkHandler: Swift::Bool = false)
   public func openLink(_ url: Foundation::URL)
   public func trackNotificationNavigation(_ action: DashX::NavigationAction?, notificationId: Swift::String?)
   public func handleUserActivity(userActivity: Foundation::NSUserActivity?)
