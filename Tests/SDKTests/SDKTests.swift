@@ -95,6 +95,112 @@ final class DashXClientTests: XCTestCase {
         }
     }
 
+    func testASubscribeMadeBeforeTheFCMTokenCompletesOnceTheTokenArrives() {
+        let client = DashXClient.instance
+        let defaults = UserDefaults.standard
+        let tokenKey = Constants.USER_PREFERENCES_KEY_FCM_TOKEN
+        let versionKey = Constants.USER_PREFERENCES_KEY_SUBSCRIBED_LIBRARY_VERSION
+        let previousPublicKey = ConfigInterceptor.shared.publicKey
+        let previousSavedToken = defaults.string(forKey: tokenKey)
+        let previousSavedVersion = defaults.string(forKey: versionKey)
+        client.stateLock.lock()
+        let previousToken = client._fcmToken
+        client._fcmToken = nil
+        client.stateLock.unlock()
+        ConfigInterceptor.shared.publicKey = "public-key-test"
+        // Already subscribed with this token, so the deferred subscribe completes without a request.
+        defaults.set("fcm-token-test", forKey: tokenKey)
+        defaults.set(Constants.PACKAGE_VERSION, forKey: versionKey)
+        defer {
+            ConfigInterceptor.shared.publicKey = previousPublicKey
+            client.stateLock.lock()
+            client._fcmToken = previousToken
+            client._mustSubscribe = false
+            client._deferredSubscribeCompletions = []
+            client.stateLock.unlock()
+            defaults.set(previousSavedToken, forKey: tokenKey)
+            defaults.set(previousSavedVersion, forKey: versionKey)
+        }
+
+        let completed = Atomic(0)
+        client.subscribe { result in
+            if case .success = result { _ = completed.increment() }
+        }
+        let awaited = Atomic(false)
+        Task {
+            do {
+                try await client.subscribe()
+                awaited.value = true
+            } catch {
+                XCTFail("subscribe failed: \(error)")
+            }
+        }
+        awaitUntil(what: "both subscribes deferred") {
+            client.stateLock.lock()
+            defer { client.stateLock.unlock() }
+            return client._deferredSubscribeCompletions.count == 2
+        }
+        XCTAssertEqual(completed.value, 0)
+        XCTAssertFalse(awaited.value)
+
+        client.setFCMToken(to: "fcm-token-test")
+
+        awaitUntil(what: "the deferred subscribes complete") { completed.value == 1 && awaited.value }
+    }
+
+    func testResetCancelsASubscribeStillWaitingForTheFCMToken() {
+        let client = DashXClient.instance
+        let defaults = UserDefaults.standard
+        let tokenKey = Constants.USER_PREFERENCES_KEY_FCM_TOKEN
+        let previousPublicKey = ConfigInterceptor.shared.publicKey
+        let previousSavedToken = defaults.string(forKey: tokenKey)
+        client.stateLock.lock()
+        let previousToken = client._fcmToken
+        client._fcmToken = nil
+        client.stateLock.unlock()
+        ConfigInterceptor.shared.publicKey = "public-key-test"
+        defaults.removeObject(forKey: tokenKey)
+        defer {
+            ConfigInterceptor.shared.publicKey = previousPublicKey
+            client.stateLock.lock()
+            client._fcmToken = previousToken
+            client._mustSubscribe = false
+            client._deferredSubscribeCompletions = []
+            client.stateLock.unlock()
+            defaults.set(previousSavedToken, forKey: tokenKey)
+        }
+        func isSessionEnded(_ error: Error) -> Bool {
+            guard let error = error as? DashXClientError, case .sessionEnded = error else { return false }
+            return true
+        }
+
+        let ended = Atomic(0)
+        client.subscribe { result in
+            if case let .failure(error) = result, isSessionEnded(error) { _ = ended.increment() }
+        }
+        Task {
+            do {
+                try await client.subscribe()
+                XCTFail("a subscribe cancelled by reset() must not succeed")
+            } catch {
+                if isSessionEnded(error) { _ = ended.increment() }
+            }
+        }
+        awaitUntil(what: "both subscribes deferred") {
+            client.stateLock.lock()
+            defer { client.stateLock.unlock() }
+            return client._deferredSubscribeCompletions.count == 2
+        }
+
+        client.reset()
+
+        awaitUntil(what: "both subscribes ended") { ended.value == 2 }
+        client.stateLock.lock()
+        let mustSubscribe = client._mustSubscribe
+        client.stateLock.unlock()
+        XCTAssertFalse(mustSubscribe, "a token arriving after sign-out must not subscribe the device")
+    }
+
     func testOwnLinksAreToldApartFromOtherLinks() {
         let domains: Set<String> = ["example.com", "*.example.org"]
         func kind(_ link: String) -> DashXClient.OwnLinkKind? {

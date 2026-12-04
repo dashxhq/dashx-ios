@@ -46,6 +46,16 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
   anonymous uid inside its initializer, so an observer that touched `DashX` re-entered that
   initializer and trapped. The anonymous uid is now saved after the client is created, with the
   rest of the identity.
+- **`try await subscribe()` before `configure()` or the FCM token returns.** `subscribe` waited
+  for both, but dropped its completion: the subscribe that `configure()` or `setFCMToken(to:)`
+  ran later had none, so an awaiting caller never resumed. Those calls now complete when that
+  subscribe does, and a deferral can no longer miss a token or `configure()` arriving at the same
+  moment. A response with no data now fails the call instead of leaving it waiting.
+  `unsubscribe()` and `reset()` cancel a subscribe still waiting: it fails with `.sessionEnded`,
+  and a token or `configure()` arriving later no longer subscribes the signed-out device.
+- **`configure()` sets the public key last.** It used to set it before the base URI, target
+  environment and library info, so a subscribe or launch event on another thread that saw the key
+  could go out to the default base URI, without the target environment or library info.
 - **Events keep their context, and get a location, on any network.** The SDK sent the device's
   own interface address as `ipV4`, and sent no system context at all when it had no IPv4 address
   (an IPv6-only network) or the locale had no region, dropping the event's campaign, app, device

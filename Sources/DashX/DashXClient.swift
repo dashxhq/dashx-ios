@@ -229,13 +229,16 @@ public class DashXClient {
         set { stateLock.lock(); defer { stateLock.unlock() }; _apnsToken = newValue }
     }
 
-    private var _fcmToken: String?
+    var _fcmToken: String?
     private var fcmToken: String? {
         get { stateLock.lock(); defer { stateLock.unlock() }; return _fcmToken }
         set { stateLock.lock(); defer { stateLock.unlock() }; _fcmToken = newValue }
     }
 
-    private var _mustSubscribe: Bool = false
+    var _mustSubscribe: Bool = false
+    /// Completions of `subscribe` calls made before `configure()` or the FCM token; the subscribe
+    /// that `configure()` or `setFCMToken(to:)` then runs completes them.
+    var _deferredSubscribeCompletions: [(Result<Void, Error>) -> Void] = []
     private var mustSubscribe: Bool {
         get { stateLock.lock(); defer { stateLock.unlock() }; return _mustSubscribe }
         set { stateLock.lock(); defer { stateLock.unlock() }; _mustSubscribe = newValue }
@@ -353,8 +356,6 @@ public class DashXClient {
         targetEnvironment: String? = nil,
         libraryInfo: LibraryInfo? = nil
     ) {
-        ConfigInterceptor.shared.publicKey = publicKey
-
         if let baseURI = baseURI {
             Network.shared.setBaseURI(to: baseURI)
         }
@@ -366,6 +367,10 @@ public class DashXClient {
         if let libraryInfo = libraryInfo {
             SystemContext.shared.setLibraryInfo(libraryInfo: libraryInfo)
         }
+
+        // Last: a public key is what marks the SDK configured, so whatever sees it, such as a
+        // deferred subscribe or the lifecycle launch check, also sees the rest of the configuration.
+        ConfigInterceptor.shared.publicKey = publicKey
 
         flushPendingMessageTracking()
         EventQueue.shared.flush()
@@ -401,9 +406,13 @@ public class DashXClient {
 
     public func setFCMToken(to: String) {
         DashXLog.d(tag: #function, "FCM Token is \(to)")
-        self.fcmToken = to
+        // One hold, so a subscribe deferring for want of this token is either seen here or sees it.
+        stateLock.lock()
+        _fcmToken = to
+        let mustSubscribe = _mustSubscribe
+        stateLock.unlock()
 
-        if self.mustSubscribe {
+        if mustSubscribe {
             self.subscribe()
         }
     }
@@ -947,29 +956,45 @@ public class DashXClient {
 
     // MARK: - Contact Management
 
+    /// Registers this device's FCM token for the current identity. Before `configure()` or the FCM
+    /// token, it waits: the subscribe that `configure()` or `setFCMToken(to:)` then runs completes it.
     public func subscribe(completion: ((Result<Void, Error>) -> Void)? = nil) {
-        // Defer until configure() runs. Without this, an early subscribe (e.g.
-        // setFCMToken arriving before JS has called configure() in a React
-        // Native app) fires the Apollo mutation with no public key header and
-        // the contact is silently never registered.
-        guard ConfigInterceptor.shared.publicKey != nil else {
-            DashXLog.d(tag: #function, "'subscribe' called before configure(); deferring")
-            self.mustSubscribe = true
+        // Defer until configure() runs and the FCM token arrives. Without this, an early subscribe
+        // (e.g. setFCMToken arriving before JS has called configure() in a React Native app) fires
+        // the Apollo mutation with no public key header and the contact is silently never
+        // registered. Checked in one hold with the deferral, so `configure()` and `setFCMToken(to:)`
+        // either see it or are seen.
+        stateLock.lock()
+        let isConfigured = ConfigInterceptor.shared.publicKey != nil
+        guard isConfigured, let fcmToken = _fcmToken else {
+            _mustSubscribe = true
+            if let completion {
+                _deferredSubscribeCompletions.append(completion)
+            }
+            stateLock.unlock()
+            DashXLog.d(tag: #function, isConfigured
+                ? "'subscribe' called without fcmToken; deferring"
+                : "'subscribe' called before configure(); deferring")
             return
         }
+        _mustSubscribe = false
+        let completions = _deferredSubscribeCompletions + (completion.map { [$0] } ?? [])
+        _deferredSubscribeCompletions = []
+        let accountAnonymousUid = _account.anonymousUid
+        stateLock.unlock()
+        let completion: ((Result<Void, Error>) -> Void)? = completions.isEmpty
+            ? nil
+            : { result in completions.forEach { $0(result) } }
 
-        guard let fcmToken = self.fcmToken else {
-            DashXLog.d(tag: #function, "'subscribe' called without fcmToken; returning...")
-            self.mustSubscribe = true
-            return
-        }
-
-        guard let anonymousUid = self.accountAnonymousUid else {
+        guard let anonymousUid = accountAnonymousUid else {
             DashXLog.d(tag: #function, "'subscribe' called without accountAnonymousUid; returning...")
+            if let completion {
+                DispatchQueue.main.async {
+                    completion(.failure(DashXClientError.customError(message: "No anonymous uid; call configure() before subscribe()")))
+                }
+            }
             return
         }
-
-        self.mustSubscribe = false
 
         let preferences = UserDefaults.standard
         let fcmTokenKey = Constants.USER_PREFERENCES_KEY_FCM_TOKEN
@@ -980,10 +1005,10 @@ public class DashXClient {
         // long-lived users stay on the legacy delivery path. Ad-info version
         // is gated separately by `refreshSubscriptionDeviceInfo` so a pending
         // ATT prompt can't block normal subscribe flow.
-        if preferences.string(forKey: fcmTokenKey) == self.fcmToken,
+        if preferences.string(forKey: fcmTokenKey) == fcmToken,
            preferences.string(forKey: libraryVersionKey) == Constants.PACKAGE_VERSION
         {
-            DashXLog.d(tag: #function, "Already subscribed: \(String(describing: self.fcmToken))")
+            DashXLog.d(tag: #function, "Already subscribed: \(fcmToken)")
             if let completion {
                 DispatchQueue.main.async { completion(.success(())) }
             }
@@ -996,6 +1021,21 @@ public class DashXClient {
             isAdInfoRefresh: false,
             completion: completion
         )
+    }
+
+    /// Drops a subscribe still waiting for `configure()` or the FCM token: `unsubscribe()`, and
+    /// `reset()` through it, sign this device out, so neither may subscribe it later. Its callers
+    /// get `.sessionEnded`.
+    private func cancelDeferredSubscribe() {
+        stateLock.lock()
+        _mustSubscribe = false
+        let completions = _deferredSubscribeCompletions
+        _deferredSubscribeCompletions = []
+        stateLock.unlock()
+        guard !completions.isEmpty else { return }
+        DispatchQueue.main.async {
+            completions.forEach { $0(.failure(DashXClientError.sessionEnded)) }
+        }
     }
 
     /// Backfills `device_advertising_uid` + `is_device_ad_tracking_enabled`
@@ -1142,6 +1182,11 @@ public class DashXClient {
                     if let completion {
                         DispatchQueue.main.async { completion(.success(())) }
                     }
+                } else {
+                    DashXLog.e(tag: #function, "subscribe() returned no data")
+                    if let completion {
+                        DispatchQueue.main.async { completion(.failure(DashXClientError.customError(message: "subscribe() returned no data"))) }
+                    }
                 }
             case .failure(let error):
                 DashXLog.e(tag: #function, "Encountered an error during subscribe(): \(error)")
@@ -1153,6 +1198,7 @@ public class DashXClient {
     }
 
     public func unsubscribe(completion: ((Result<Bool, Error>) -> Void)? = nil) {
+        cancelDeferredSubscribe()
         let preferences = UserDefaults.standard
         let fcmTokenKey = Constants.USER_PREFERENCES_KEY_FCM_TOKEN
         let savedToken = preferences.string(forKey: fcmTokenKey)
