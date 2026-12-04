@@ -64,14 +64,27 @@ A launch in the background (silent push, background fetch) is not reported as an
 
 If your `SceneDelegate` subclasses `DashXSceneDelegate`, mark `window` and the scene methods you implement `@objc` (for example `@objc var window: UIWindow?`). Swift does not expose a subclass's members to UIKit for a protocol its superclass adopts, so without it UIKit never sees the window and the app launches to a black screen.
 
-`DashXSceneDelegate` reports links opened while the app runs. A link that launches the app reaches `scene(_:willConnectTo:options:)` instead, so pass its options to DashX there, whether or not your `SceneDelegate` subclasses `DashXSceneDelegate`. The link is then reported as `Deep Link Opened`, and its `utm_*` parameters attribute the session to their campaign:
+DashX records the links iOS opens your app with as `Deep Link Opened` events, and their `utm_*` parameters attribute the session to their campaign, but your app routes them. Only the links DashX opens itself, from notification taps, reach `linkHandler` and `DashXAppDelegate.handleLink(url:)`.
+
+`DashXSceneDelegate` records the links a running app is opened with: override `scene(_:openURLContexts:)` and `scene(_:continue:)`, call `super`, and route the link. A link that launches the app reaches `scene(_:willConnectTo:options:)` instead, so record it there, whether or not your `SceneDelegate` subclasses `DashXSceneDelegate`:
 
 ```swift
 @objc func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
     // Set up the window.
     DashX.processConnectionOptions(connectionOptions)
+    // Route connectionOptions.urlContexts and connectionOptions.userActivities.
 }
 ```
+
+Without `DashXSceneDelegate`, record the links a running app is opened with yourself: call `DashX.processURL(url, source: "scene_url", forwardToLinkHandler: false)` from `scene(_:openURLContexts:)` and `DashX.handleUserActivity(userActivity:)` from `scene(_:continue:)`.
+
+A notification's deep link that `onNotificationClicked` and `handleLink(url:)` leave to DashX is opened with `DashX.openLink(_:)`. A link with one of your app's URL schemes comes back through `scene(_:openURLContexts:)`. iOS opens an app's own universal link in Safari when the app opens it, so list your Associated Domains, without the `applinks:` prefix, and DashX hands those links to your `scene(_:continue:)` instead:
+
+```swift
+DashX.universalLinkDomains = ["example.com", "*.example.com"]
+```
+
+Either way your app routes the link, and it is recorded once, as the notification's `Deep Link Opened`.
 
 ## Install (CocoaPods)
 

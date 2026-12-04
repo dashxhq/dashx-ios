@@ -17,6 +17,18 @@ import _StringProcessing
 import _SwiftConcurrencyShims
 import os.log
 import os
+public struct DashXCampaign : Swift::Codable, Swift::Equatable {
+  public let name: Swift::String
+  public let source: Swift::String
+  public let medium: Swift::String
+  public let term: Swift::String
+  public let content: Swift::String
+  public init(name: Swift::String? = nil, source: Swift::String? = nil, medium: Swift::String? = nil, term: Swift::String? = nil, content: Swift::String? = nil)
+  public init?(url: Foundation::URL)
+  public static func == (a: DashX::DashXCampaign, b: DashX::DashXCampaign) -> Swift::Bool
+  public func encode(to encoder: any Swift::Encoder) throws
+  public init(from decoder: any Swift::Decoder) throws
+}
 extension DashX::DashXClient {
   public func sendInAppChatMessage(conversationId: Swift::String, identityId: Swift::String, content: [Swift::String : Any], clientMessageId: Swift::String, completion: @escaping (Swift::Result<DashX::DashXChatMessage, any Swift::Error>) -> Swift::Void)
   public func fetchInAppChatMessages(conversationId: Swift::String, limit: Swift::Int? = nil, page: Swift::Int? = nil, afterMessageId: Swift::String? = nil, completion: @escaping (Swift::Result<[DashX::DashXChatMessage], any Swift::Error>) -> Swift::Void)
@@ -308,6 +320,10 @@ public let DashX: DashX::DashXClient
   public func reset()
   public func track(_ event: Swift::String, withData: [Swift::String : Any]? = nil)
   public func flushEventQueue()
+  public func setCampaign(source: Swift::String? = nil, medium: Swift::String? = nil, name: Swift::String? = nil, term: Swift::String? = nil, content: Swift::String? = nil)
+  @discardableResult
+  public func setCampaign(from url: Foundation::URL) -> Swift::Bool
+  public func clearCampaign()
   public func screen(_ screenName: Swift::String, withData: [Swift::String : Any]? = nil)
   public func subscribe(completion: ((Swift::Result<Swift::Void, any Swift::Error>) -> Swift::Void)? = nil)
   public func unsubscribe(completion: ((Swift::Result<Swift::Bool, any Swift::Error>) -> Swift::Void)? = nil)
@@ -331,9 +347,15 @@ public let DashX: DashX::DashXClient
   public func getNotificationPermissionStatus(completion: @escaping (UserNotifications::UNAuthorizationStatus) -> ())
   public func trackMessage(message: DashX::DashXNotificationMessage, event: DashX::MessageTrackingEvent, completion: ((Swift::Result<Swift::Void, any Swift::Error>) -> Swift::Void)? = nil)
   public var linkHandler: ((Foundation::URL) -> Swift::Void)?
+  public var universalLinkDomains: Swift::Set<Swift::String> {
+    get
+    set
+  }
   public func processURL(_ url: Foundation::URL, source: Swift::String? = nil, forwardToLinkHandler: Swift::Bool = true)
+  public func openLink(_ url: Foundation::URL)
   public func trackNotificationNavigation(_ action: DashX::NavigationAction?, notificationId: Swift::String?)
   public func handleUserActivity(userActivity: Foundation::NSUserActivity?)
+  public func processConnectionOptions(_ connectionOptions: UIKit::UIScene.UIKit::ConnectionOptions)
   @objc deinit
 }
 extension DashX::DashXClient {

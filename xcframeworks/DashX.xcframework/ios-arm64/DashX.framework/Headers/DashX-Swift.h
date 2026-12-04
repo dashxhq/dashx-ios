@@ -374,12 +374,17 @@ extern "C" {
 @class UIScene;
 @class UIOpenURLContext;
 @class NSUserActivity;
+/// Records the links iOS opens a running app with as <code>Deep Link Opened</code> events, setting the campaign
+/// from their utm_* parameters. It does not route them or pass them to <code>DashXClient/linkHandler</code>:
+/// override these methods, call <code>super</code>, and route the link in your app. A link that launches the app
+/// arrives in <code>scene(_:willConnectTo:options:)</code> instead: pass its options to
+/// <code>DashXClient/processConnectionOptions(_:)</code>.
 SWIFT_CLASS_NAMED("DashXSceneDelegate")
 @interface DashXSceneDelegate : UIResponder <UIWindowSceneDelegate>
 - (void)sceneDidBecomeActive:(UIScene * _Nonnull)scene;
-/// Forwards custom URL schemes and app-specific URLs opened via the scene through <code>DashXClient/processURL(_:source:forwardToLinkHandler:)</code>.
+/// Records a link iOS opened the app with, such as one with the app’s custom URL scheme.
 - (void)scene:(UIScene * _Nonnull)scene openURLContexts:(NSSet<UIOpenURLContext *> * _Nonnull)URLContexts;
-/// Forwards universal links (<code>NSUserActivityTypeBrowsingWeb</code>) to <code>DashXClient.handleUserActivity</code>.
+/// Records a universal link (<code>NSUserActivityTypeBrowsingWeb</code>) iOS opened the app with.
 - (void)scene:(UIScene * _Nonnull)scene continueUserActivity:(NSUserActivity * _Nonnull)userActivity;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end

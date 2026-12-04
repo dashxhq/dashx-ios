@@ -178,6 +178,51 @@ final class CampaignAttributionTests: XCTestCase {
         XCTAssertEqual(sent.value.map(\.campaign), [ads, ads, ads, ads])
     }
 
+    func testALinkIOSDeliveredIsRecordedAndOnlyANotificationLinkIsPassedOn() {
+        let routed = Atomic<[URL]>([])
+        let previousLinkHandler = client.linkHandler
+        client.linkHandler = { url in routed.mutate { $0.append(url) } }
+        defer { client.linkHandler = previousLinkHandler }
+        let universalLink = URL(string: "https://example.com/doctors?utm_source=newsletter&utm_medium=email&utm_campaign=spring")!
+        let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+        activity.webpageURL = universalLink
+
+        client.handleUserActivity(userActivity: activity)
+        client.processURL(springURL, source: "notification")
+
+        XCTAssertEqual(sent.value.map(\.name), [Constants.EVENT_DEEP_LINK_OPENED, Constants.EVENT_DEEP_LINK_OPENED])
+        XCTAssertEqual(sent.value.map { $0.data?["source"] as? String }, ["universal_link", "notification"])
+        XCTAssertEqual(sent.value.first?.campaign, spring)
+        XCTAssertEqual(routed.value, [springURL], "the app routes the universal link itself")
+    }
+
+    func testALinkHandedBackToTheAppIsRecordedOnce() {
+        let otherURL = URL(string: "cnh://appointments")!
+        let previousLinkHandler = client.linkHandler
+        client.linkHandler = nil
+        defer { client.linkHandler = previousLinkHandler }
+        client.expectReturningLink(springURL)
+
+        client.processURL(springURL, source: "notification")
+        client.processURL(otherURL, source: "scene_url", forwardToLinkHandler: false)
+        client.processURL(springURL, source: "scene_url", forwardToLinkHandler: false)
+        client.processURL(springURL, source: "scene_url", forwardToLinkHandler: false)
+
+        XCTAssertEqual(
+            sent.value.map { "\($0.data?["source"] ?? "") \($0.data?["url"] ?? "")" },
+            ["notification \(springURL)", "scene_url \(otherURL)", "scene_url \(springURL)"],
+            "the link coming back is skipped once"
+        )
+    }
+
+    func testALinkThatDoesNotComeBackInTimeIsRecorded() {
+        client.expectReturningLink(springURL, until: Date().addingTimeInterval(-1))
+
+        client.processURL(springURL, source: "scene_url", forwardToLinkHandler: false)
+
+        XCTAssertEqual(sent.value.count, 1)
+    }
+
     func testResetEndsTheCampaignWithTheIdentity() {
         client.setCampaign(from: springURL)
         client.track("Before Reset")

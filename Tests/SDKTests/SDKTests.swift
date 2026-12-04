@@ -95,6 +95,42 @@ final class DashXClientTests: XCTestCase {
         }
     }
 
+    func testOwnLinksAreToldApartFromOtherLinks() {
+        let domains: Set<String> = ["example.com", "*.example.org"]
+        func kind(_ link: String) -> DashXClient.OwnLinkKind? {
+            DashXClient.ownLinkKind(of: URL(string: link)!, universalLinkDomains: domains, urlSchemes: ["cnh"])
+        }
+
+        XCTAssertEqual(kind("https://Example.com/doctors"), .universalLink)
+        XCTAssertEqual(kind("https://app.example.org/doctors"), .universalLink)
+        XCTAssertNil(kind("https://example.org/doctors"), "a wildcard matches subdomains only")
+        XCTAssertNil(kind("https://www.example.com/doctors"))
+        XCTAssertNil(kind("https://example.net/doctors"))
+        XCTAssertEqual(kind("CNH://doctors"), .customScheme)
+        XCTAssertNil(kind("other://doctors"))
+    }
+
+    func testALinkGoesToTheForegroundScene() {
+        func scene(among states: [UIScene.ActivationState]) -> UIScene.ActivationState? {
+            DashXClient.linkScene(among: states, activationState: { $0 })
+        }
+
+        XCTAssertEqual(scene(among: [.background, .foregroundInactive, .foregroundActive]), .foregroundActive)
+        XCTAssertEqual(scene(among: [.background, .unattached, .foregroundInactive]), .foregroundInactive)
+        XCTAssertEqual(scene(among: [.background]), .background)
+        XCTAssertNil(scene(among: []))
+    }
+
+    func testURLSchemesAreReadFromTheURLTypes() {
+        let info: [String: Any] = ["CFBundleURLTypes": [
+            ["CFBundleURLName": "com.example", "CFBundleURLSchemes": ["CNH", "cnh-dev"]],
+            ["CFBundleURLName": "com.example.none"],
+        ]]
+
+        XCTAssertEqual(DashXClient.urlSchemes(in: info), ["cnh", "cnh-dev"])
+        XCTAssertEqual(DashXClient.urlSchemes(in: nil), [])
+    }
+
     func testEnableAdTrackingSetsRequestFlag() {
         DashXClient.instance.enableAdTracking()
         XCTAssertTrue(DashXClient.instance.isAdTrackingRequested)

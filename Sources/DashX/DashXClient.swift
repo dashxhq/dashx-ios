@@ -1740,15 +1740,38 @@ public class DashXClient {
 
     // MARK: - Link Handling
 
+    /// Called with the links DashX itself opens: a notification's deep link, and a
+    /// ``processURL(_:source:forwardToLinkHandler:)`` call that forwards. A link iOS delivers to the app,
+    /// which ``DashXSceneDelegate``, ``handleUserActivity(userActivity:)`` and
+    /// ``processConnectionOptions(_:)`` record, never reaches it: the app routes that link itself.
     public var linkHandler: ((URL) -> Void)?
+
+    private var _universalLinkDomains: Set<String> = []
+    /// The domains of the app's universal links, as in its Associated Domains entitlement without the
+    /// `applinks:` prefix; `*.example.com` matches the subdomains of `example.com`. iOS opens an app's own
+    /// universal link in Safari when the app opens it, so ``openLink(_:)`` hands a link on one of these
+    /// domains to the app's `scene(_:continue:)` instead. Empty by default.
+    public var universalLinkDomains: Set<String> {
+        get { stateLock.lock(); defer { stateLock.unlock() }; return _universalLinkDomains }
+        set { stateLock.lock(); defer { stateLock.unlock() }; _universalLinkDomains = newValue }
+    }
+
+    /// How long a link ``openLink(_:)`` hands back to the app waits to come back through the app's link
+    /// handling, where it is not recorded again.
+    static let returningLinkTimeout: TimeInterval = 10
+    private var _returningLink: (url: URL, expiresAt: Date)?
 
     /// Records a `Deep Link Opened` analytics event and optionally forwards the URL to ``linkHandler``.
     /// A link with utm_* parameters also sets the campaign, as ``setCampaign(from:)`` does.
     /// - Parameters:
     ///   - url: The opened deep link.
     ///   - source: Optional attribution (e.g. `universal_link`, `scene_url`, `notification`).
-    ///   - forwardToLinkHandler: When `false`, only the analytics event is sent (e.g. rich landing handled separately).
+    ///   - forwardToLinkHandler: When `false`, only the analytics event is sent. Pass `false` for a link iOS
+    ///     delivered to the app, which the app routes itself, or one the SDK opens separately (rich landing).
     public func processURL(_ url: URL, source: String? = nil, forwardToLinkHandler: Bool = true) {
+        if !forwardToLinkHandler, consumeReturningLink(url) {
+            return
+        }
         var data: [String: Any] = [
             "url": url.absoluteString,
             "timestamp": ISO8601DateFormatter().string(from: Date())
@@ -1760,6 +1783,110 @@ public class DashXClient {
         if forwardToLinkHandler {
             linkHandler?(url)
         }
+    }
+
+    /// Opens a link DashX opens itself, such as a notification's deep link, on the main queue:
+    /// - A universal link on one of ``universalLinkDomains`` goes to the app's `scene(_:continue:)`, or to
+    ///   `application(_:continue:restorationHandler:)` in an app without scenes. iOS would open it in Safari.
+    /// - A link with one of the app's URL schemes, from its Info.plist `CFBundleURLTypes`, is opened through
+    ///   iOS, which delivers it to the app's `scene(_:openURLContexts:)`.
+    /// - Any other link opens in the app iOS picks: Safari for a web page.
+    ///
+    /// The app's own link was recorded when DashX was asked to open it, so the app's link handling does not
+    /// record it again: ``DashXSceneDelegate`` and a ``processURL(_:source:forwardToLinkHandler:)`` call that
+    /// does not forward skip it once, whether the app records it at once or later, within 10 seconds.
+    public func openLink(_ url: URL) {
+        DispatchQueue.main.async {
+            let urlSchemes = Self.urlSchemes(in: Bundle.main.infoDictionary)
+            switch Self.ownLinkKind(of: url, universalLinkDomains: self.universalLinkDomains, urlSchemes: urlSchemes) {
+            case .universalLink:
+                self.expectReturningLink(url)
+                if self.continueUserActivity(with: url) { return }
+                self.endReturningLink(url)
+            case .customScheme:
+                self.expectReturningLink(url)
+            case nil:
+                break
+            }
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        }
+    }
+
+    enum OwnLinkKind: Equatable {
+        case universalLink
+        case customScheme
+    }
+
+    /// Whether `url` is one of the app's own links: a web link on one of `universalLinkDomains`, or a link
+    /// with one of `urlSchemes`.
+    static func ownLinkKind(of url: URL, universalLinkDomains: Set<String>, urlSchemes: Set<String>) -> OwnLinkKind? {
+        guard let scheme = url.scheme?.lowercased() else { return nil }
+        guard scheme == "https" || scheme == "http" else {
+            return urlSchemes.contains(scheme) ? .customScheme : nil
+        }
+        guard let host = url.host?.lowercased() else { return nil }
+        let isOwnDomain = universalLinkDomains.contains { domain in
+            let domain = domain.lowercased()
+            if domain.hasPrefix("*.") {
+                return host.hasSuffix(String(domain.dropFirst()))
+            }
+            return host == domain
+        }
+        return isOwnDomain ? .universalLink : nil
+    }
+
+    /// The URL schemes an Info.plist registers in `CFBundleURLTypes`, lowercased.
+    static func urlSchemes(in infoDictionary: [String: Any]?) -> Set<String> {
+        let urlTypes = infoDictionary?["CFBundleURLTypes"] as? [[String: Any]] ?? []
+        return Set(urlTypes.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }.map { $0.lowercased() })
+    }
+
+    /// Hands `url` to the app as a universal link, as iOS does when another app opens one. False when
+    /// neither the window scene's delegate nor the app delegate takes universal links.
+    private func continueUserActivity(with url: URL) -> Bool {
+        let userActivity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+        userActivity.webpageURL = url
+        let application = UIApplication.shared
+        let windowScenes = application.connectedScenes.compactMap { $0 as? UIWindowScene }
+        if let scene = Self.linkScene(among: windowScenes, activationState: \.activationState),
+           scene.delegate?.scene?(scene, continue: userActivity) != nil
+        {
+            return true
+        }
+        return application.delegate?.application?(application, continue: userActivity, restorationHandler: { _ in }) ?? false
+    }
+
+    /// The scene a link belongs in: the active one, else one coming to the foreground, as after a
+    /// notification tap, else any.
+    static func linkScene<Scene>(among scenes: [Scene], activationState: (Scene) -> UIScene.ActivationState) -> Scene? {
+        scenes.first { activationState($0) == .foregroundActive }
+            ?? scenes.first { activationState($0) == .foregroundInactive }
+            ?? scenes.first
+    }
+
+    func expectReturningLink(_ url: URL, until expiresAt: Date = Date().addingTimeInterval(DashXClient.returningLinkTimeout)) {
+        stateLock.lock(); defer { stateLock.unlock() }
+        _returningLink = (url, expiresAt)
+    }
+
+    private func endReturningLink(_ url: URL) {
+        stateLock.lock(); defer { stateLock.unlock() }
+        if _returningLink?.url == url {
+            _returningLink = nil
+        }
+    }
+
+    /// Whether `url` is the link ``openLink(_:)`` handed back to the app, coming back once before it expires.
+    private func consumeReturningLink(_ url: URL) -> Bool {
+        stateLock.lock(); defer { stateLock.unlock() }
+        guard let returning = _returningLink else { return false }
+        guard Date() < returning.expiresAt else {
+            _returningLink = nil
+            return false
+        }
+        guard returning.url == url else { return false }
+        _returningLink = nil
+        return true
     }
 
     /// Records a `Push Notification Tapped` event for every notification tap, regardless of navigation type.
@@ -1801,21 +1928,23 @@ public class DashXClient {
         )
     }
 
+    /// Records a universal link (`NSUserActivityTypeBrowsingWeb`) iOS delivered to the app as a
+    /// `Deep Link Opened` event, setting the campaign from its utm_* parameters. The app routes the link
+    /// itself: it is not passed to ``linkHandler``.
     public func handleUserActivity(userActivity: NSUserActivity?) {
         guard userActivity?.activityType == NSUserActivityTypeBrowsingWeb,
               let url = userActivity?.webpageURL else {
             return
         }
-        processURL(url, source: "universal_link")
+        processURL(url, source: "universal_link", forwardToLinkHandler: false)
     }
 
-    /// Processes the links a scene was launched with, as ``processURL(_:source:forwardToLinkHandler:)``
-    /// and ``handleUserActivity(userActivity:)`` do. Call it from `scene(_:willConnectTo:options:)`:
-    /// iOS delivers a link that launches the app there, not to `scene(_:openURLContexts:)` or
-    /// `scene(_:continue:)`.
+    /// Records the links a scene was launched with, as ``DashXSceneDelegate`` records the links a running
+    /// app is opened with. Call it from `scene(_:willConnectTo:options:)`, where iOS delivers a link that
+    /// launches the app, and route the link yourself: it is not passed to ``linkHandler``.
     public func processConnectionOptions(_ connectionOptions: UIScene.ConnectionOptions) {
         for context in connectionOptions.urlContexts {
-            processURL(context.url, source: "scene_url")
+            processURL(context.url, source: "scene_url", forwardToLinkHandler: false)
         }
         for userActivity in connectionOptions.userActivities {
             handleUserActivity(userActivity: userActivity)
