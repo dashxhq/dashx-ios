@@ -201,6 +201,76 @@ final class DashXClientTests: XCTestCase {
         XCTAssertFalse(mustSubscribe, "a token arriving after sign-out must not subscribe the device")
     }
 
+    /// Configured, without an FCM token or a saved subscription, recording each subscription sent.
+    private func withSubscribeRecorder(
+        _ body: (_ client: DashXClient, _ sent: Atomic<[(uid: String?, anonymousUid: String)]>) -> Void
+    ) {
+        let client = DashXClient.instance
+        let defaults = UserDefaults.standard
+        let tokenKey = Constants.USER_PREFERENCES_KEY_FCM_TOKEN
+        let previousPublicKey = ConfigInterceptor.shared.publicKey
+        let previousSavedToken = defaults.string(forKey: tokenKey)
+        let sent = Atomic<[(uid: String?, anonymousUid: String)]>([])
+        client.stateLock.lock()
+        let previousToken = client._fcmToken
+        client._fcmToken = nil
+        client._subscribeSender = { uid, anonymousUid, _ in sent.mutate { $0.append((uid, anonymousUid)) } }
+        client.stateLock.unlock()
+        ConfigInterceptor.shared.publicKey = "public-key-test"
+        defaults.removeObject(forKey: tokenKey)
+        defer {
+            ConfigInterceptor.shared.publicKey = previousPublicKey
+            client.stateLock.lock()
+            client._fcmToken = previousToken
+            client._subscribeSender = nil
+            client._mustSubscribe = false
+            client._deferredSubscribeCompletions = []
+            client.stateLock.unlock()
+            defaults.set(previousSavedToken, forKey: tokenKey)
+        }
+        body(client, sent)
+    }
+
+    func testATokenArrivingAfterUnsubscribeDoesNotSubscribe() {
+        withSubscribeRecorder { client, sent in
+            client.subscribe()
+            client.unsubscribe()
+
+            // The token is already held when the trigger runs, as when unsubscribe() lands between
+            // a trigger seeing the deferral and acting on it.
+            client.stateLock.lock()
+            client._fcmToken = "fcm-token-test"
+            client.stateLock.unlock()
+            client.subscribeIfDeferred()
+            client.setFCMToken(to: "fcm-token-test")
+            XCTAssertEqual(sent.value.count, 0, "a cancelled subscribe must not run")
+
+            client.subscribe()
+            XCTAssertEqual(sent.value.count, 1, "an explicit subscribe still runs")
+        }
+    }
+
+    func testTwoTriggersRunADeferredSubscribeOnceWithOneIdentity() {
+        withSubscribeRecorder { client, sent in
+            client.setIdentity(uid: "subscriber-1", token: nil)
+            let completed = Atomic(0)
+            client.subscribe { _ in _ = completed.increment() }
+
+            client.stateLock.lock()
+            client._fcmToken = "fcm-token-test"
+            client.stateLock.unlock()
+            client.subscribeIfDeferred()
+            client.subscribeIfDeferred()
+
+            awaitUntil(what: "the deferred subscribe completes") { completed.value == 1 }
+            XCTAssertEqual(sent.value.count, 1)
+            XCTAssertEqual(sent.value.first?.uid, "subscriber-1")
+            XCTAssertEqual(sent.value.first?.anonymousUid, client.account.anonymousUid)
+            XCTAssertEqual(completed.value, 1)
+            client.setIdentity(uid: nil, token: nil)
+        }
+    }
+
     func testOwnLinksAreToldApartFromOtherLinks() {
         let domains: Set<String> = ["example.com", "*.example.org"]
         func kind(_ link: String) -> DashXClient.OwnLinkKind? {

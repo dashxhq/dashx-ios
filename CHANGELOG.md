@@ -52,7 +52,9 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
   subscribe does, and a deferral can no longer miss a token or `configure()` arriving at the same
   moment. A response with no data now fails the call instead of leaving it waiting.
   `unsubscribe()` and `reset()` cancel a subscribe still waiting: it fails with `.sessionEnded`,
-  and a token or `configure()` arriving later no longer subscribes the signed-out device.
+  and a token or `configure()` arriving later no longer subscribes the signed-out device. The
+  waiting subscribe runs once, however `configure()` and the token race, and never after it was
+  cancelled. The subscription carries the uid and anonymous uid of one identity.
 - **`configure()` sets the public key last.** It used to set it before the base URI, target
   environment and library info, so a subscribe or launch event on another thread that saw the key
   could go out to the default base URI, without the target environment or library info.

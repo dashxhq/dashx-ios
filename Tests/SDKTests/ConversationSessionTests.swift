@@ -12,6 +12,7 @@ private final class FakeBackend: ChatSessionBackend {
     let summarizeCalls = Atomic<Int>(0)
     let fetchPageCalls = Atomic<[Int]>([])
     let fetchAfterCursors = Atomic<[String]>([])
+    let fetchAfterTimes = Atomic<[Date]>([])
     let markReadIds = Atomic<[String]>([])
     let markReadResult = Atomic<Bool>(true)
     let sentClientMessageIds = Atomic<[String]>([])
@@ -65,6 +66,7 @@ private final class FakeBackend: ChatSessionBackend {
 
     func fetchAfter(conversationId: String, limit: Int, afterMessageId: String) async throws -> [DashXChatMessage] {
         fetchAfterCursors.append(afterMessageId)
+        fetchAfterTimes.append(Date())
         if let gate = afterGate.value { await gate.wait() }
         return try after.value(afterMessageId)
     }
@@ -1382,8 +1384,24 @@ final class ConversationSessionTests: XCTestCase {
     }
 
     private func streamingReply(_ lease: DashXConversationLease) -> DashXStreamingReply? {
-        if case .ready(_, _, let reply) = lease.state { return reply }
+        Self.streamingReply(in: lease.state)
+    }
+
+    private static func streamingReply(in state: DashXConversationState) -> DashXStreamingReply? {
+        if case .ready(_, _, let reply) = state { return reply }
         return nil
+    }
+
+    /// Waits for a state the session published, including one a short stream timer replaced before
+    /// `lease.state` was read: a stalled runner can miss it there, but a listener hears every state.
+    private func awaitPublished(
+        _ what: String,
+        on recorder: RecordingListener,
+        file: StaticString = #filePath,
+        line: UInt = #line,
+        _ matches: (DashXConversationState) -> Bool
+    ) {
+        awaitUntil(what: what, file: file, line: line) { recorder.seen.value.contains(where: matches) }
     }
 
     private func deliver(_ frames: DashXRealtimeMessage..., to backend: FakeBackend) {
@@ -1472,8 +1490,10 @@ final class ConversationSessionTests: XCTestCase {
         backend.after.value = { cursor in cursor == "m1" ? [chatMessage("r2", seq: 2), followUpRow] : [] }
 
         // r2's own frame is lost; the lease is not visible, so read marking reconciles nothing.
+        let recorder = RecordingListener()
+        lease.addStateListener(recorder)
         deliver(stream(turn: 2, seq: 0, text: "Done"), stream(turn: 2, seq: 1, .end, persisted: true), to: backend)
-        awaitUntil(what: "finished preview") { self.streamingReply(lease)?.isComplete == true }
+        awaitPublished("finished preview", on: recorder) { Self.streamingReply(in: $0)?.isComplete == true }
         deliver(followUpFrame, stream(turn: 3, seq: 0, text: "next"), to: backend)
         awaitUntil(what: "later turn streaming") { self.streamingReply(lease)?.text == "next" }
 
@@ -1645,6 +1665,8 @@ final class ConversationSessionTests: XCTestCase {
             backend, history: [chatMessage("m1", seq: 1)],
             streamTimeouts: ReplyStreamTimeouts(idle: 0.2, storedReplyGrace: 30)
         )
+        let recorder = RecordingListener()
+        lease.addStateListener(recorder)
         let gate = Gate()
         backend.afterGate.value = gate
         backend.after.value = { cursor in
@@ -1655,7 +1677,7 @@ final class ConversationSessionTests: XCTestCase {
         backend.handles.value[0].onEstablished(true)
         awaitUntil(what: "reconnect fetch in flight") { backend.fetchAfterCursors.value == ["m1"] }
         deliver(stream(turn: 3, seq: 0, text: "Checking"), to: backend)
-        awaitUntil(what: "preview") { self.streamingReply(lease)?.text == "Checking" }
+        awaitPublished("preview", on: recorder) { Self.streamingReply(in: $0)?.text == "Checking" }
         awaitUntil(what: "quiet preview hidden") { self.streamingReply(lease) == nil }
         deliver(chatFrame("r3", seq: 3), to: backend)
         settle(0.3)
@@ -1778,14 +1800,16 @@ final class ConversationSessionTests: XCTestCase {
             backend, history: [chatMessage("m1", seq: 1)],
             streamTimeouts: ReplyStreamTimeouts(idle: 0.2, storedReplyGrace: 5)
         )
+        let recorder = RecordingListener()
+        lease.addStateListener(recorder)
 
         deliver(stream(turn: 2, seq: 0, text: "Checking", responseId: "before-tool"), to: backend)
-        awaitUntil(what: "stream") { self.streamingReply(lease)?.text == "Checking" }
+        awaitPublished("stream", on: recorder) { Self.streamingReply(in: $0)?.text == "Checking" }
         awaitUntil(what: "quiet preview hidden") { self.readyIds(lease) == ["m1"] && self.streamingReply(lease) == nil }
         awaitUntil(what: "history reconciled") { backend.fetchAfterCursors.value == ["m1"] }
 
         deliver(stream(turn: 2, seq: 1, text: "Sunny", responseId: "answer"), to: backend)
-        awaitUntil(what: "resumed run shown") { self.streamingReply(lease)?.text == "Sunny" }
+        awaitPublished("resumed run shown", on: recorder) { Self.streamingReply(in: $0)?.text == "Sunny" }
         session.endSession()
     }
 
@@ -1795,15 +1819,21 @@ final class ConversationSessionTests: XCTestCase {
             backend, history: [chatMessage("m1", seq: 1)],
             streamTimeouts: ReplyStreamTimeouts(idle: 5, storedReplyGrace: 0.2)
         )
+        let recorder = RecordingListener()
+        lease.addStateListener(recorder)
         backend.after.value = { cursor in cursor == "m1" ? [chatMessage("r2", seq: 2)] : [] }
 
+        let endedAt = Date()
         deliver(stream(turn: 2, seq: 0, text: "Done"), stream(turn: 2, seq: 1, .end, persisted: true), to: backend)
-        awaitUntil(what: "finished preview") { self.streamingReply(lease)?.isComplete == true }
-        XCTAssertTrue(backend.fetchAfterCursors.value.isEmpty, "reconciled before the grace period")
+        awaitPublished("finished preview", on: recorder) { Self.streamingReply(in: $0)?.isComplete == true }
 
         awaitUntil(what: "fetched reply replaces the preview") {
             self.readyIds(lease) == ["m1", "r2"] && self.streamingReply(lease) == nil
         }
+        // A stall only delays the fetch, so its time, not a check made after an await, tells
+        // whether it waited for the grace period.
+        let waited = backend.fetchAfterTimes.value.first.map { $0.timeIntervalSince(endedAt) }
+        XCTAssertGreaterThanOrEqual(waited ?? 0, 0.15, "reconciled before the grace period")
         deliver(stream(turn: 2, seq: 2, text: " late"), to: backend)
         settle(0.15)
         XCTAssertNil(streamingReply(lease), "a dropped run came back")

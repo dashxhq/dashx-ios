@@ -239,10 +239,8 @@ public class DashXClient {
     /// Completions of `subscribe` calls made before `configure()` or the FCM token; the subscribe
     /// that `configure()` or `setFCMToken(to:)` then runs completes them.
     var _deferredSubscribeCompletions: [(Result<Void, Error>) -> Void] = []
-    private var mustSubscribe: Bool {
-        get { stateLock.lock(); defer { stateLock.unlock() }; return _mustSubscribe }
-        set { stateLock.lock(); defer { stateLock.unlock() }; _mustSubscribe = newValue }
-    }
+    /// Test seam; nil sends the subscribe mutation.
+    var _subscribeSender: ((_ accountUid: String?, _ anonymousUid: String, _ fcmToken: String) -> Void)?
 
     private var _isAdTrackingRequested: Bool = false
     /// `true` after `enableAdTracking()` has been called. Read-only for external consumers.
@@ -374,9 +372,7 @@ public class DashXClient {
 
         flushPendingMessageTracking()
         EventQueue.shared.flush()
-        if mustSubscribe {
-            subscribe()
-        }
+        subscribeIfDeferred()
 
         // Durable wakeup for the ad-info backfill: `AdvertisingMonitor.init()`
         // skips notifying the client (dispatch_once deadlock), and when ATT
@@ -406,15 +402,10 @@ public class DashXClient {
 
     public func setFCMToken(to: String) {
         DashXLog.d(tag: #function, "FCM Token is \(to)")
-        // One hold, so a subscribe deferring for want of this token is either seen here or sees it.
-        stateLock.lock()
-        _fcmToken = to
-        let mustSubscribe = _mustSubscribe
-        stateLock.unlock()
-
-        if mustSubscribe {
-            self.subscribe()
-        }
+        // A subscribe deferring for want of this token either sees it, or is still pending when
+        // `subscribeIfDeferred` checks.
+        self.fcmToken = to
+        subscribeIfDeferred()
     }
 
     /// Sends `Application Installed` / `Application Updated` / `Application Opened` now, then
@@ -959,12 +950,28 @@ public class DashXClient {
     /// Registers this device's FCM token for the current identity. Before `configure()` or the FCM
     /// token, it waits: the subscribe that `configure()` or `setFCMToken(to:)` then runs completes it.
     public func subscribe(completion: ((Result<Void, Error>) -> Void)? = nil) {
+        subscribe(onlyIfDeferred: false, completion: completion)
+    }
+
+    /// Runs the subscribe that `subscribe` deferred, if it is still pending: `configure()` and
+    /// `setFCMToken(to:)` call it. The pending check and its claim share one hold with the deferral
+    /// and with `unsubscribe()`'s cancellation, so a cancelled subscribe never runs and two triggers
+    /// run it once.
+    func subscribeIfDeferred() {
+        subscribe(onlyIfDeferred: true, completion: nil)
+    }
+
+    private func subscribe(onlyIfDeferred: Bool, completion: ((Result<Void, Error>) -> Void)?) {
         // Defer until configure() runs and the FCM token arrives. Without this, an early subscribe
         // (e.g. setFCMToken arriving before JS has called configure() in a React Native app) fires
         // the Apollo mutation with no public key header and the contact is silently never
         // registered. Checked in one hold with the deferral, so `configure()` and `setFCMToken(to:)`
         // either see it or are seen.
         stateLock.lock()
+        if onlyIfDeferred && !_mustSubscribe {
+            stateLock.unlock()
+            return
+        }
         let isConfigured = ConfigInterceptor.shared.publicKey != nil
         guard isConfigured, let fcmToken = _fcmToken else {
             _mustSubscribe = true
@@ -980,13 +987,15 @@ public class DashXClient {
         _mustSubscribe = false
         let completions = _deferredSubscribeCompletions + (completion.map { [$0] } ?? [])
         _deferredSubscribeCompletions = []
-        let accountAnonymousUid = _account.anonymousUid
+        // One snapshot, so the uid and anonymous uid come from the same identity.
+        let identity = _account
+        let sender = _subscribeSender
         stateLock.unlock()
         let completion: ((Result<Void, Error>) -> Void)? = completions.isEmpty
             ? nil
             : { result in completions.forEach { $0(result) } }
 
-        guard let anonymousUid = accountAnonymousUid else {
+        guard let anonymousUid = identity.anonymousUid else {
             DashXLog.d(tag: #function, "'subscribe' called without accountAnonymousUid; returning...")
             if let completion {
                 DispatchQueue.main.async {
@@ -1015,8 +1024,16 @@ public class DashXClient {
             return
         }
 
+        if let sender {
+            sender(identity.uid, anonymousUid, fcmToken)
+            if let completion {
+                DispatchQueue.main.async { completion(.success(())) }
+            }
+            return
+        }
         runSubscribeMutation(
             token: fcmToken,
+            accountUid: identity.uid,
             anonymousUid: anonymousUid,
             isAdInfoRefresh: false,
             completion: completion
@@ -1057,7 +1074,9 @@ public class DashXClient {
         // the OLD contact would undo the stale-token cleanup this work
         // enforces. Nil `fcmToken` (configure-time) is fine to proceed.
         if let currentToken = self.fcmToken, currentToken != savedToken { return }
-        guard let anonymousUid = self.accountAnonymousUid else { return }
+        // One snapshot, so the uid and anonymous uid come from the same identity.
+        let identity = account
+        guard let anonymousUid = identity.anonymousUid else { return }
         let syncedAdInfoVersion = preferences.string(
             forKey: Constants.USER_PREFERENCES_KEY_SUBSCRIBED_AD_INFO_VERSION
         )
@@ -1070,6 +1089,7 @@ public class DashXClient {
         DashXLog.d(tag: #function, "Backfilling advertising info for existing subscription.")
         runSubscribeMutation(
             token: savedToken,
+            accountUid: identity.uid,
             anonymousUid: anonymousUid,
             isAdInfoRefresh: true,
             completion: nil
@@ -1081,6 +1101,7 @@ public class DashXClient {
     /// and commits cache markers only when `subscribeGeneration` still matches.
     private func runSubscribeMutation(
         token: String,
+        accountUid: String?,
         anonymousUid: String,
         isAdInfoRefresh: Bool,
         completion: ((Result<Void, Error>) -> Void)?
@@ -1113,7 +1134,7 @@ public class DashXClient {
         let userAgent = userAgentString()
         let advertisingId = AdvertisingMonitor.shared.advertisingId
         let subscribeContactInput = DashXGql.SubscribeContactInput(
-            accountUid: self.accountUid.map { .some($0) } ?? .null,
+            accountUid: accountUid.map { .some($0) } ?? .null,
             accountAnonymousUid: .some(anonymousUid),
             name: .some(UIDevice.current.model),
             kind: GraphQLEnum<DashXGql.ContactKind>(.ios),
