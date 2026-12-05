@@ -10,6 +10,8 @@ struct QueuedEvent: Codable {
     /// When `track()` was called, sent as the event's timestamp on replay. Named for the stored key.
     let enqueuedAt: Date
     var retryCount: Int
+    /// The campaign the event was tracked with, sent again on replay.
+    let campaign: DashXCampaign?
 
     enum CodingKeys: String, CodingKey {
         case event
@@ -19,6 +21,7 @@ struct QueuedEvent: Codable {
         case accountAnonymousUid
         case enqueuedAt
         case retryCount
+        case campaign
     }
 
     init(
@@ -27,7 +30,8 @@ struct QueuedEvent: Codable {
         accountUid: String?,
         accountAnonymousUid: String?,
         enqueuedAt: Date,
-        retryCount: Int
+        retryCount: Int,
+        campaign: DashXCampaign? = nil
     ) {
         self.event = event
         self.dataJSON = dataJSON
@@ -35,6 +39,7 @@ struct QueuedEvent: Codable {
         self.accountAnonymousUid = accountAnonymousUid
         self.enqueuedAt = enqueuedAt
         self.retryCount = retryCount
+        self.campaign = campaign
     }
 
     init(from decoder: Decoder) throws {
@@ -44,6 +49,7 @@ struct QueuedEvent: Codable {
         accountAnonymousUid = try c.decodeIfPresent(String.self, forKey: .accountAnonymousUid)
         enqueuedAt = try c.decode(Date.self, forKey: .enqueuedAt)
         retryCount = try c.decodeIfPresent(Int.self, forKey: .retryCount) ?? 0
+        campaign = try c.decodeIfPresent(DashXCampaign.self, forKey: .campaign)
 
         if let json = try c.decodeIfPresent(Data.self, forKey: .dataJSON) {
             dataJSON = json
@@ -63,6 +69,7 @@ struct QueuedEvent: Codable {
         try c.encodeIfPresent(accountAnonymousUid, forKey: .accountAnonymousUid)
         try c.encode(enqueuedAt, forKey: .enqueuedAt)
         try c.encode(retryCount, forKey: .retryCount)
+        try c.encodeIfPresent(campaign, forKey: .campaign)
     }
 
     static func pending(
@@ -70,7 +77,8 @@ struct QueuedEvent: Codable {
         data: [String: Any]?,
         accountUid: String?,
         accountAnonymousUid: String?,
-        occurredAt: Date
+        occurredAt: Date,
+        campaign: DashXCampaign? = nil
     ) -> QueuedEvent {
         QueuedEvent(
             event: event,
@@ -78,7 +86,8 @@ struct QueuedEvent: Codable {
             accountUid: accountUid,
             accountAnonymousUid: accountAnonymousUid,
             enqueuedAt: occurredAt,
-            retryCount: 0
+            retryCount: 0,
+            campaign: campaign
         )
     }
 
@@ -117,13 +126,14 @@ final class EventQueue {
 
     // MARK: - Public Interface
 
-    func enqueue(event: String, data: [String: Any]?, accountUid: String?, accountAnonymousUid: String?, occurredAt: Date) {
+    func enqueue(event: String, data: [String: Any]?, accountUid: String?, accountAnonymousUid: String?, occurredAt: Date, campaign: DashXCampaign?) {
         let queued = QueuedEvent.pending(
             event: event,
             data: data,
             accountUid: accountUid,
             accountAnonymousUid: accountAnonymousUid,
-            occurredAt: occurredAt
+            occurredAt: occurredAt,
+            campaign: campaign
         )
 
         queue.async { [weak self] in
@@ -171,7 +181,8 @@ final class EventQueue {
                 accountUid: head.accountUid,
                 accountAnonymousUid: head.accountAnonymousUid
             ),
-            queuedTimestamp: head.enqueuedAt
+            queuedTimestamp: head.enqueuedAt,
+            campaign: head.campaign
         ) { [weak self] success in
             guard let self else { return }
             self.queue.async {

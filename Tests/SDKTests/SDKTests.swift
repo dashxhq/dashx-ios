@@ -1,3 +1,4 @@
+import ApolloAPI
 import SwiftUI
 import UIKit
 import XCTest
@@ -43,6 +44,18 @@ final class DashXClientTests: XCTestCase {
         XCTAssertNil(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID))
     }
 
+    func testResetSavesANewAnonymousUid() {
+        let client = DashXClient.instance
+        let previous = client.account.anonymousUid
+
+        client.reset()
+
+        let current = client.account.anonymousUid
+        XCTAssertNotNil(current)
+        XCTAssertNotEqual(current, previous)
+        XCTAssertEqual(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID), current)
+    }
+
     func testSetIdentityNilClearsStoredUidAndToken() {
         DashXClient.instance.setIdentity(uid: "user-1", token: "token-1")
         XCTAssertEqual(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN), "token-1")
@@ -51,6 +64,247 @@ final class DashXClientTests: XCTestCase {
         XCTAssertNil(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID))
         XCTAssertNil(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN))
         XCTAssertFalse(DashXClient.instance.hasIdentityToken)
+    }
+
+    func testAUserDefaultsObserverCanReadTheClientWhileTheIdentityIsSaved() {
+        let defaults = UserDefaults.standard
+        assertUserDefaultsObserverCanReadClient(DashXClient.instance) { client in
+            func installProvidedToken(uid: String, token: String) {
+                let installed = DispatchSemaphore(value: 0)
+                client.setIdentityTokenProvider(uid: uid, provider: DashXClosureTokenProvider { _, callback in
+                    callback.onToken(token)
+                    installed.signal()
+                })
+                XCTAssertEqual(installed.wait(timeout: .now() + 10), .success, "\(uid)'s token was installed")
+                XCTAssertEqual(defaults.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN), token)
+            }
+
+            client.setIdentity(uid: "user-1", token: "token-1")
+            client.setIdentity(uid: "user-1", token: "token-2")
+            client.setIdentity(uid: "user-2", token: nil)
+            XCTAssertEqual(defaults.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID), "user-2")
+            installProvidedToken(uid: "user-3", token: "token-3")
+            client.reset()
+            installProvidedToken(uid: "user-4", token: "token-4")
+            client.reset()
+
+            client.setIdentity(uid: nil, token: "token-only")
+            client.dropUnrefreshableIdentityToken(rejected: "token-only", identityGeneration: client.currentSessionGeneration)
+            XCTAssertNil(defaults.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN))
+            XCTAssertNil(defaults.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID))
+        }
+    }
+
+    func testASubscribeMadeBeforeTheFCMTokenCompletesOnceTheTokenArrives() {
+        let client = DashXClient.instance
+        let defaults = UserDefaults.standard
+        let tokenKey = Constants.USER_PREFERENCES_KEY_FCM_TOKEN
+        let versionKey = Constants.USER_PREFERENCES_KEY_SUBSCRIBED_LIBRARY_VERSION
+        let previousPublicKey = ConfigInterceptor.shared.publicKey
+        let previousSavedToken = defaults.string(forKey: tokenKey)
+        let previousSavedVersion = defaults.string(forKey: versionKey)
+        client.stateLock.lock()
+        let previousToken = client._fcmToken
+        client._fcmToken = nil
+        client.stateLock.unlock()
+        ConfigInterceptor.shared.publicKey = "public-key-test"
+        // Already subscribed with this token, so the deferred subscribe completes without a request.
+        defaults.set("fcm-token-test", forKey: tokenKey)
+        defaults.set(Constants.PACKAGE_VERSION, forKey: versionKey)
+        defer {
+            ConfigInterceptor.shared.publicKey = previousPublicKey
+            client.stateLock.lock()
+            client._fcmToken = previousToken
+            client._mustSubscribe = false
+            client._deferredSubscribeCompletions = []
+            client.stateLock.unlock()
+            defaults.set(previousSavedToken, forKey: tokenKey)
+            defaults.set(previousSavedVersion, forKey: versionKey)
+        }
+
+        let completed = Atomic(0)
+        client.subscribe { result in
+            if case .success = result { _ = completed.increment() }
+        }
+        let awaited = Atomic(false)
+        Task {
+            do {
+                try await client.subscribe()
+                awaited.value = true
+            } catch {
+                XCTFail("subscribe failed: \(error)")
+            }
+        }
+        awaitUntil(what: "both subscribes deferred") {
+            client.stateLock.lock()
+            defer { client.stateLock.unlock() }
+            return client._deferredSubscribeCompletions.count == 2
+        }
+        XCTAssertEqual(completed.value, 0)
+        XCTAssertFalse(awaited.value)
+
+        client.setFCMToken(to: "fcm-token-test")
+
+        awaitUntil(what: "the deferred subscribes complete") { completed.value == 1 && awaited.value }
+    }
+
+    func testResetCancelsASubscribeStillWaitingForTheFCMToken() {
+        let client = DashXClient.instance
+        let defaults = UserDefaults.standard
+        let tokenKey = Constants.USER_PREFERENCES_KEY_FCM_TOKEN
+        let previousPublicKey = ConfigInterceptor.shared.publicKey
+        let previousSavedToken = defaults.string(forKey: tokenKey)
+        client.stateLock.lock()
+        let previousToken = client._fcmToken
+        client._fcmToken = nil
+        client.stateLock.unlock()
+        ConfigInterceptor.shared.publicKey = "public-key-test"
+        defaults.removeObject(forKey: tokenKey)
+        defer {
+            ConfigInterceptor.shared.publicKey = previousPublicKey
+            client.stateLock.lock()
+            client._fcmToken = previousToken
+            client._mustSubscribe = false
+            client._deferredSubscribeCompletions = []
+            client.stateLock.unlock()
+            defaults.set(previousSavedToken, forKey: tokenKey)
+        }
+        func isSessionEnded(_ error: Error) -> Bool {
+            guard let error = error as? DashXClientError, case .sessionEnded = error else { return false }
+            return true
+        }
+
+        let ended = Atomic(0)
+        client.subscribe { result in
+            if case let .failure(error) = result, isSessionEnded(error) { _ = ended.increment() }
+        }
+        Task {
+            do {
+                try await client.subscribe()
+                XCTFail("a subscribe cancelled by reset() must not succeed")
+            } catch {
+                if isSessionEnded(error) { _ = ended.increment() }
+            }
+        }
+        awaitUntil(what: "both subscribes deferred") {
+            client.stateLock.lock()
+            defer { client.stateLock.unlock() }
+            return client._deferredSubscribeCompletions.count == 2
+        }
+
+        client.reset()
+
+        awaitUntil(what: "both subscribes ended") { ended.value == 2 }
+        client.stateLock.lock()
+        let mustSubscribe = client._mustSubscribe
+        client.stateLock.unlock()
+        XCTAssertFalse(mustSubscribe, "a token arriving after sign-out must not subscribe the device")
+    }
+
+    /// Configured, without an FCM token or a saved subscription, recording each subscription sent.
+    private func withSubscribeRecorder(
+        _ body: (_ client: DashXClient, _ sent: Atomic<[(uid: String?, anonymousUid: String)]>) -> Void
+    ) {
+        let client = DashXClient.instance
+        let defaults = UserDefaults.standard
+        let tokenKey = Constants.USER_PREFERENCES_KEY_FCM_TOKEN
+        let previousPublicKey = ConfigInterceptor.shared.publicKey
+        let previousSavedToken = defaults.string(forKey: tokenKey)
+        let sent = Atomic<[(uid: String?, anonymousUid: String)]>([])
+        client.stateLock.lock()
+        let previousToken = client._fcmToken
+        client._fcmToken = nil
+        client._subscribeSender = { uid, anonymousUid, _ in sent.mutate { $0.append((uid, anonymousUid)) } }
+        client.stateLock.unlock()
+        ConfigInterceptor.shared.publicKey = "public-key-test"
+        defaults.removeObject(forKey: tokenKey)
+        defer {
+            ConfigInterceptor.shared.publicKey = previousPublicKey
+            client.stateLock.lock()
+            client._fcmToken = previousToken
+            client._subscribeSender = nil
+            client._mustSubscribe = false
+            client._deferredSubscribeCompletions = []
+            client.stateLock.unlock()
+            defaults.set(previousSavedToken, forKey: tokenKey)
+        }
+        body(client, sent)
+    }
+
+    func testATokenArrivingAfterUnsubscribeDoesNotSubscribe() {
+        withSubscribeRecorder { client, sent in
+            client.subscribe()
+            client.unsubscribe()
+
+            // The token is already held when the trigger runs, as when unsubscribe() lands between
+            // a trigger seeing the deferral and acting on it.
+            client.stateLock.lock()
+            client._fcmToken = "fcm-token-test"
+            client.stateLock.unlock()
+            client.subscribeIfDeferred()
+            client.setFCMToken(to: "fcm-token-test")
+            XCTAssertEqual(sent.value.count, 0, "a cancelled subscribe must not run")
+
+            client.subscribe()
+            XCTAssertEqual(sent.value.count, 1, "an explicit subscribe still runs")
+        }
+    }
+
+    func testTwoTriggersRunADeferredSubscribeOnceWithOneIdentity() {
+        withSubscribeRecorder { client, sent in
+            client.setIdentity(uid: "subscriber-1", token: nil)
+            let completed = Atomic(0)
+            client.subscribe { _ in _ = completed.increment() }
+
+            client.stateLock.lock()
+            client._fcmToken = "fcm-token-test"
+            client.stateLock.unlock()
+            client.subscribeIfDeferred()
+            client.subscribeIfDeferred()
+
+            awaitUntil(what: "the deferred subscribe completes") { completed.value == 1 }
+            XCTAssertEqual(sent.value.count, 1)
+            XCTAssertEqual(sent.value.first?.uid, "subscriber-1")
+            XCTAssertEqual(sent.value.first?.anonymousUid, client.account.anonymousUid)
+            XCTAssertEqual(completed.value, 1)
+            client.setIdentity(uid: nil, token: nil)
+        }
+    }
+
+    func testOwnLinksAreToldApartFromOtherLinks() {
+        let domains: Set<String> = ["example.com", "*.example.org"]
+        func kind(_ link: String) -> DashXClient.OwnLinkKind? {
+            DashXClient.ownLinkKind(of: URL(string: link)!, universalLinkDomains: domains, urlSchemes: ["cnh"])
+        }
+
+        XCTAssertEqual(kind("https://Example.com/doctors"), .universalLink)
+        XCTAssertEqual(kind("https://app.example.org/doctors"), .universalLink)
+        XCTAssertNil(kind("https://example.org/doctors"), "a wildcard matches subdomains only")
+        XCTAssertNil(kind("https://www.example.com/doctors"))
+        XCTAssertNil(kind("https://example.net/doctors"))
+        XCTAssertEqual(kind("CNH://doctors"), .customScheme)
+        XCTAssertNil(kind("other://doctors"))
+    }
+
+    func testALinkGoesToTheForegroundScene() {
+        func scene(among states: [UIScene.ActivationState]) -> UIScene.ActivationState? {
+            DashXClient.linkScene(among: states, activationState: { $0 })
+        }
+
+        XCTAssertEqual(scene(among: [.background, .foregroundInactive, .foregroundActive]), .foregroundActive)
+        XCTAssertEqual(scene(among: [.background, .unattached, .foregroundInactive]), .foregroundInactive)
+        XCTAssertEqual(scene(among: [.background]), .background)
+        XCTAssertNil(scene(among: []))
+    }
+
+    func testURLSchemesAreReadFromTheURLTypes() {
+        let info: [String: Any] = ["CFBundleURLTypes": [
+            ["CFBundleURLName": "com.example", "CFBundleURLSchemes": ["CNH", "cnh-dev"]],
+            ["CFBundleURLName": "com.example.none"],
+        ]]
+
+        XCTAssertEqual(DashXClient.urlSchemes(in: info), ["cnh", "cnh-dev"])
+        XCTAssertEqual(DashXClient.urlSchemes(in: nil), [])
     }
 
     func testEnableAdTrackingSetsRequestFlag() {
@@ -130,6 +384,54 @@ final class SystemContextTests: XCTestCase {
         XCTAssertGreaterThan(screen.width, 0)
         XCTAssertGreaterThan(screen.height, 0)
         XCTAssertGreaterThan(screen.density, 0)
+    }
+
+    func testGetSystemContextCampaignInputCarriesEveryField() throws {
+        let context = SystemContext()
+        let campaign = DashXCampaign(name: "spring", source: "newsletter", medium: "email", term: "shoes", content: "hero")
+
+        let input = try XCTUnwrap(context.getSystemContextCampaignInput(campaign))
+
+        XCTAssertEqual(input.name, "spring")
+        XCTAssertEqual(input.source, "newsletter")
+        XCTAssertEqual(input.medium, "email")
+        XCTAssertEqual(input.term, "shoes")
+        XCTAssertEqual(input.content, "hero")
+        XCTAssertNil(context.getSystemContextCampaignInput(nil))
+    }
+
+    func testGetSystemContextInputSendsTheCampaignOrNull() throws {
+        let context = SystemContext()
+        let campaign = DashXCampaign(source: "newsletter")
+
+        let withCampaign = context.getSystemContextInput(campaign: campaign)
+        let withoutCampaign = context.getSystemContextInput(campaign: nil)
+
+        let expected = try XCTUnwrap(context.getSystemContextCampaignInput(campaign))
+        XCTAssertEqual(withCampaign.campaign, GraphQLNullable.some(expected))
+        XCTAssertEqual(withoutCampaign.campaign, GraphQLNullable.null)
+    }
+
+    func testGetSystemContextInputLeavesTheIPToTheAPI() {
+        let input = SystemContext().getSystemContextInput()
+
+        XCTAssertEqual(input.ipV4, SystemContext.unknownIPv4)
+        XCTAssertEqual(input.ipV6, GraphQLNullable<String>.none)
+    }
+
+    func testALocaleWithoutARegionStillBuildsTheSystemContext() {
+        let live = SystemContextEnvironment.live
+        let context = SystemContext(environment: SystemContextEnvironment(
+            locale: Locale(identifier: "en"),
+            timeZone: live.timeZone,
+            bundle: live.bundle,
+            device: live.device,
+            advertisingMonitor: live.advertisingMonitor,
+            networkMonitor: live.networkMonitor,
+            screen: live.screen
+        ))
+
+        XCTAssertEqual(context.getSystemContextInput().locale, "")
     }
 }
 

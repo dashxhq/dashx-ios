@@ -110,6 +110,500 @@
       },
       {
         "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "DashX"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "DashXCampaign",
+        "printedName": "DashXCampaign",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "name",
+            "printedName": "name",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A9XCampaignV4nameSSvp",
+            "mangledName": "$s5DashX0A9XCampaignV4nameSSvp",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A9XCampaignV4nameSSvg",
+                "mangledName": "$s5DashX0A9XCampaignV4nameSSvg",
+                "moduleName": "DashX",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "source",
+            "printedName": "source",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A9XCampaignV6sourceSSvp",
+            "mangledName": "$s5DashX0A9XCampaignV6sourceSSvp",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A9XCampaignV6sourceSSvg",
+                "mangledName": "$s5DashX0A9XCampaignV6sourceSSvg",
+                "moduleName": "DashX",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "medium",
+            "printedName": "medium",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A9XCampaignV6mediumSSvp",
+            "mangledName": "$s5DashX0A9XCampaignV6mediumSSvp",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A9XCampaignV6mediumSSvg",
+                "mangledName": "$s5DashX0A9XCampaignV6mediumSSvg",
+                "moduleName": "DashX",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "term",
+            "printedName": "term",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A9XCampaignV4termSSvp",
+            "mangledName": "$s5DashX0A9XCampaignV4termSSvp",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A9XCampaignV4termSSvg",
+                "mangledName": "$s5DashX0A9XCampaignV4termSSvg",
+                "moduleName": "DashX",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "content",
+            "printedName": "content",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A9XCampaignV7contentSSvp",
+            "mangledName": "$s5DashX0A9XCampaignV7contentSSvp",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A9XCampaignV7contentSSvg",
+                "mangledName": "$s5DashX0A9XCampaignV7contentSSvg",
+                "moduleName": "DashX",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(name:source:medium:term:content:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DashXCampaign",
+                "printedName": "DashX.DashXCampaign",
+                "usr": "s:5DashX0A9XCampaignV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:5DashX0A9XCampaignV4name6source6medium4term7contentACSSSg_A4Itcfc",
+            "mangledName": "$s5DashX0A9XCampaignV4name6source6medium4term7contentACSSSg_A4Itcfc",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(url:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "DashX.DashXCampaign?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXCampaign",
+                    "printedName": "DashX.DashXCampaign",
+                    "usr": "s:5DashX0A9XCampaignV"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "URL",
+                "printedName": "Foundation.URL",
+                "usr": "s:10Foundation3URLV"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:5DashX0A9XCampaignV3urlACSg10Foundation3URLV_tcfc",
+            "mangledName": "$s5DashX0A9XCampaignV3urlACSg10Foundation3URLV_tcfc",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(from:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DashXCampaign",
+                "printedName": "DashX.DashXCampaign",
+                "usr": "s:5DashX0A9XCampaignV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Decoder",
+                "printedName": "any Swift.Decoder",
+                "usr": "s:s7DecoderP"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:5DashX0A9XCampaignV4fromACs7Decoder_p_tKcfc",
+            "mangledName": "$s5DashX0A9XCampaignV4fromACs7Decoder_p_tKcfc",
+            "moduleName": "DashX",
+            "implicit": true,
+            "throwing": true,
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Function",
+            "name": "encode",
+            "printedName": "encode(to:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Encoder",
+                "printedName": "any Swift.Encoder",
+                "usr": "s:s7EncoderP"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A9XCampaignV6encode2toys7Encoder_p_tKF",
+            "mangledName": "$s5DashX0A9XCampaignV6encode2toys7Encoder_p_tKF",
+            "moduleName": "DashX",
+            "implicit": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "==",
+            "printedName": "==(_:_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXCampaign",
+                "printedName": "DashX.DashXCampaign",
+                "usr": "s:5DashX0A9XCampaignV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXCampaign",
+                "printedName": "DashX.DashXCampaign",
+                "usr": "s:5DashX0A9XCampaignV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A9XCampaignV2eeoiySbAC_ACtFZ",
+            "mangledName": "$s5DashX0A9XCampaignV2eeoiySbAC_ACtFZ",
+            "moduleName": "DashX",
+            "static": true,
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Struct",
+        "usr": "s:5DashX0A9XCampaignV",
+        "mangledName": "$s5DashX0A9XCampaignV",
+        "moduleName": "DashX",
+        "declAttributes": [
+          "AccessControl",
+          "RawDocComment"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Decodable",
+            "printedName": "Decodable",
+            "usr": "s:Se",
+            "mangledName": "$sSe"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Encodable",
+            "printedName": "Encodable",
+            "usr": "s:SE",
+            "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          }
+        ]
+      },
+      {
+        "kind": "Import",
         "name": "ApolloAPI",
         "printedName": "ApolloAPI",
         "declKind": "Import",
@@ -9343,6 +9837,152 @@
           },
           {
             "kind": "Function",
+            "name": "setCampaign",
+            "printedName": "setCampaign(source:medium:name:term:content:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A7XClientC11setCampaign6source6medium4name4term7contentySSSg_A4JtF",
+            "mangledName": "$s5DashX0A7XClientC11setCampaign6source6medium4name4term7contentySSSg_A4JtF",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "setCampaign",
+            "printedName": "setCampaign(from:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "URL",
+                "printedName": "Foundation.URL",
+                "usr": "s:10Foundation3URLV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A7XClientC11setCampaign4fromSb10Foundation3URLV_tF",
+            "mangledName": "$s5DashX0A7XClientC11setCampaign4fromSb10Foundation3URLV_tF",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl",
+              "DiscardableResult",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "clearCampaign",
+            "printedName": "clearCampaign()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A7XClientC13clearCampaignyyF",
+            "mangledName": "$s5DashX0A7XClientC13clearCampaignyyF",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
             "name": "screen",
             "printedName": "screen(_:withData:)",
             "children": [
@@ -11145,6 +11785,112 @@
             ]
           },
           {
+            "kind": "Var",
+            "name": "universalLinkDomains",
+            "printedName": "universalLinkDomains",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Set",
+                "printedName": "Swift.Set<Swift.String>",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sh"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A7XClientC20universalLinkDomainsShySSGvp",
+            "mangledName": "$s5DashX0A7XClientC20universalLinkDomainsShySSGvp",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Set",
+                    "printedName": "Swift.Set<Swift.String>",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sh"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A7XClientC20universalLinkDomainsShySSGvg",
+                "mangledName": "$s5DashX0A7XClientC20universalLinkDomainsShySSGvg",
+                "moduleName": "DashX",
+                "accessorKind": "get"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Set",
+                "printedName": "Set()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Set",
+                    "printedName": "Swift.Set<Swift.String>",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sh"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A7XClientC20universalLinkDomainsShySSGvs",
+                "mangledName": "$s5DashX0A7XClientC20universalLinkDomainsShySSGvs",
+                "moduleName": "DashX",
+                "accessorKind": "set"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Modify",
+                "printedName": "Modify()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A7XClientC20universalLinkDomainsShySSGvM",
+                "mangledName": "$s5DashX0A7XClientC20universalLinkDomainsShySSGvM",
+                "moduleName": "DashX",
+                "implicit": true,
+                "accessorKind": "_modify"
+              }
+            ]
+          },
+          {
             "kind": "Function",
             "name": "processURL",
             "printedName": "processURL(_:source:forwardToLinkHandler:)",
@@ -11186,6 +11932,33 @@
             "declKind": "Func",
             "usr": "s:5DashX0A7XClientC10processURL_6source20forwardToLinkHandlery10Foundation0D0V_SSSgSbtF",
             "mangledName": "$s5DashX0A7XClientC10processURL_6source20forwardToLinkHandlery10Foundation0D0V_SSSgSbtF",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "openLink",
+            "printedName": "openLink(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "URL",
+                "printedName": "Foundation.URL",
+                "usr": "s:10Foundation3URLV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A7XClientC8openLinkyy10Foundation3URLVF",
+            "mangledName": "$s5DashX0A7XClientC8openLinkyy10Foundation3URLVF",
             "moduleName": "DashX",
             "declAttributes": [
               "AccessControl",
@@ -11272,7 +12045,35 @@
             "mangledName": "$s5DashX0A7XClientC18handleUserActivity04userE0ySo06NSUserE0CSg_tF",
             "moduleName": "DashX",
             "declAttributes": [
-              "AccessControl"
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "processConnectionOptions",
+            "printedName": "processConnectionOptions(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConnectionOptions",
+                "printedName": "UIKit.UIScene.ConnectionOptions",
+                "usr": "c:objc(cs)UISceneConnectionOptions"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A7XClientC24processConnectionOptionsyySo07UIScenedE0CF",
+            "mangledName": "$s5DashX0A7XClientC24processConnectionOptionsyySo07UIScenedE0CF",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
             ],
             "funcSelfKind": "NonMutating"
           },
@@ -17480,7 +18281,8 @@
           "Preconcurrency",
           "Custom",
           "AccessControl",
-          "ObjC"
+          "ObjC",
+          "RawDocComment"
         ],
         "superclassUsr": "c:objc(cs)UIResponder",
         "inheritsConvenienceInitializers": true,
@@ -22835,6 +23637,125 @@
       "value": "false"
     },
     {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2458,
+      "length": 2,
+      "value": "30"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2463,
+      "length": 2,
+      "value": "60"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2507,
+      "length": 2,
+      "value": "24"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2512,
+      "length": 2,
+      "value": "60"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2517,
+      "length": 2,
+      "value": "60"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2747,
+      "length": 2,
+      "value": "60"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "IntegerLiteral",
+      "offset": 3107,
+      "length": 2,
+      "value": "10"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "StringLiteral",
+      "offset": 3294,
+      "length": 46,
+      "value": "\"\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "StringLiteral",
+      "offset": 3320,
+      "length": 1,
+      "value": "\".session_started_at\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "StringLiteral",
+      "offset": 3384,
+      "length": 52,
+      "value": "\"\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "StringLiteral",
+      "offset": 3410,
+      "length": 1,
+      "value": "\".session_last_activity_at\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "StringLiteral",
+      "offset": 3474,
+      "length": 44,
+      "value": "\"\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "StringLiteral",
+      "offset": 3500,
+      "length": 1,
+      "value": "\".session_campaign\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "BooleanLiteral",
+      "offset": 3754,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "BooleanLiteral",
+      "offset": 4473,
+      "length": 4,
+      "value": "true"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "BooleanLiteral",
+      "offset": 4630,
+      "length": 4,
+      "value": "true"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/CampaignSession.swift",
+      "kind": "BooleanLiteral",
+      "offset": 4925,
+      "length": 4,
+      "value": "true"
+    },
+    {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/ChatConversationContext.graphql.swift",
       "kind": "StringLiteral",
       "offset": 221,
@@ -22902,7 +23823,7 @@
       "kind": "StringLiteral",
       "offset": 759,
       "length": 7,
-      "value": "\"1.7.2\""
+      "value": "\"1.8.0\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
@@ -23621,7 +24542,7 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient+Identity.swift",
       "kind": "StringLiteral",
-      "offset": 14742,
+      "offset": 14830,
       "length": 76,
       "value": "\"The identity token provider supplied no token; the next call asks it again\""
     },
@@ -23691,133 +24612,161 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "IntegerLiteral",
-      "offset": 7463,
+      "offset": 7507,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "IntegerLiteral",
-      "offset": 7591,
+      "offset": 7635,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
+      "kind": "BooleanLiteral",
+      "offset": 7991,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
+      "kind": "BooleanLiteral",
+      "offset": 8029,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "Array",
-      "offset": 8949,
+      "offset": 9300,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "BooleanLiteral",
-      "offset": 8983,
+      "offset": 9334,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "StringLiteral",
-      "offset": 9072,
+      "offset": 9423,
       "length": 29,
       "value": "\"com.dashx.ios.tokenProvider\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "StringLiteral",
-      "offset": 9167,
+      "offset": 9518,
       "length": 37,
       "value": "\"com.dashx.ios.tokenProvider.timeout\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "BooleanLiteral",
-      "offset": 9917,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
-      "kind": "BooleanLiteral",
-      "offset": 10191,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
-      "kind": "IntegerLiteral",
-      "offset": 10877,
-      "length": 1,
-      "value": "0"
-    },
-    {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
-      "kind": "BooleanLiteral",
-      "offset": 11472,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12140,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12506,
+      "offset": 10252,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "Array",
-      "offset": 14390,
+      "offset": 10505,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "BooleanLiteral",
-      "offset": 18640,
+      "offset": 10714,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "IntegerLiteral",
-      "offset": 66523,
+      "offset": 11400,
       "length": 1,
-      "value": "5"
-    },
-    {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
-      "kind": "FloatLiteral",
-      "offset": 66585,
-      "length": 3,
-      "value": "2.0"
+      "value": "0"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "BooleanLiteral",
-      "offset": 71012,
+      "offset": 11995,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "BooleanLiteral",
-      "offset": 74726,
-      "length": 4,
-      "value": "true"
+      "offset": 12663,
+      "length": 5,
+      "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "BooleanLiteral",
-      "offset": 77907,
+      "offset": 13029,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
+      "kind": "Array",
+      "offset": 14913,
+      "length": 2,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
+      "kind": "IntegerLiteral",
+      "offset": 75560,
+      "length": 1,
+      "value": "5"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
+      "kind": "FloatLiteral",
+      "offset": 75622,
+      "length": 3,
+      "value": "2.0"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
+      "kind": "BooleanLiteral",
+      "offset": 80049,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
+      "kind": "Array",
+      "offset": 83714,
+      "length": 2,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
+      "kind": "IntegerLiteral",
+      "offset": 84565,
+      "length": 2,
+      "value": "10"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
+      "kind": "BooleanLiteral",
+      "offset": 85667,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
+      "kind": "BooleanLiteral",
+      "offset": 96546,
       "length": 5,
       "value": "false"
     },
@@ -24013,56 +24962,56 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/EventQueue.swift",
       "kind": "StringLiteral",
-      "offset": 617,
+      "offset": 721,
       "length": 6,
       "value": "\"data\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/EventQueue.swift",
       "kind": "StringLiteral",
-      "offset": 3652,
+      "offset": 4062,
       "length": 22,
       "value": "\"com.dashx.eventqueue\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/EventQueue.swift",
       "kind": "StringLiteral",
-      "offset": 3705,
+      "offset": 4115,
       "length": 27,
       "value": "\"com.dashx.ios.event_queue\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/EventQueue.swift",
       "kind": "IntegerLiteral",
-      "offset": 3764,
+      "offset": 4174,
       "length": 4,
       "value": "1000"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/EventQueue.swift",
       "kind": "IntegerLiteral",
-      "offset": 3798,
+      "offset": 4208,
       "length": 2,
       "value": "10"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/EventQueue.swift",
       "kind": "FloatLiteral",
-      "offset": 3851,
+      "offset": 4261,
       "length": 3,
       "value": "2.0"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/EventQueue.swift",
       "kind": "Array",
-      "offset": 3903,
+      "offset": 4313,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/EventQueue.swift",
       "kind": "BooleanLiteral",
-      "offset": 3935,
+      "offset": 4345,
       "length": 5,
       "value": "false"
     },
@@ -24704,6 +25653,13 @@
       "value": "[]"
     },
     {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/SystemContext.swift",
+      "kind": "StringLiteral",
+      "offset": 3132,
+      "length": 4,
+      "value": "\"NA\""
+    },
+    {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/TrackEventMutation.graphql.swift",
       "kind": "StringLiteral",
       "offset": 227,
@@ -24828,13 +25784,6 @@
       "offset": 281,
       "length": 2,
       "value": "[]"
-    },
-    {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Utils.swift",
-      "kind": "Array",
-      "offset": 1941,
-      "length": 72,
-      "value": "[\"en0\", \"en2\", \"en3\", \"en4\", \"pdp_ip0\", \"pdp_ip1\", \"pdp_ip2\", \"pdp_ip3\"]"
     }
   ]
 }

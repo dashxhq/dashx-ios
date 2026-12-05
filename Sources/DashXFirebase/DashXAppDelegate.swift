@@ -183,22 +183,24 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
     @available(*, deprecated, message: "Use onNotificationClicked(message:action:actionIdentifier:) instead.")
     open func notificationClicked(message: [AnyHashable: Any], actionIdentifier: String) {}
 
-    /// Default behaviour: hands the URL to iOS via `UIApplication.shared.open(_:)`.
-    /// - `http` / `https` URLs open in Safari (or a universal-link handler registered
-    ///   for the domain — Apple routes that automatically).
-    /// - Custom schemes registered by the current app are routed back through the
-    ///   scene delegate's `openURLContexts:`, which means `DashXSceneDelegate` (if
-    ///   subclassed) picks them up and the app's own URL handling runs.
-    /// - Other custom schemes route to whichever app is registered for them.
+    /// Opens the deep link of a DashX notification tap that ``onNotificationClicked(message:action:actionIdentifier:)``
+    /// left to the SDK. Links iOS delivers to the app never reach it: `DashXSceneDelegate`,
+    /// `DashXClient.handleUserActivity(userActivity:)` and `DashXClient.processConnectionOptions(_:)` only
+    /// record those, and the app routes them itself.
+    ///
+    /// Default behaviour: `DashXClient.openLink(_:)`.
+    /// - The app's own universal links, on `DashX.universalLinkDomains`, go to the scene delegate's
+    ///   `scene(_:continue:)`, where the app routes them.
+    /// - The app's own custom-scheme links come back through the scene delegate's `openURLContexts:`,
+    ///   where the app routes them.
+    /// - Other links open in the app iOS picks: Safari for a web page.
     ///
     /// Override to route URLs inside the app (push a screen, open a tab, etc.) —
     /// don't call `super` if you want to fully intercept. To keep the default
     /// OS-level open behaviour and also do your own work, call `super.handleLink(url:)`
     /// after your handling.
     open func handleLink(url: URL) {
-        DispatchQueue.main.async {
-            UIApplication.shared.open(url, options: [:], completionHandler: nil)
-        }
+        dashXClient.openLink(url)
     }
 
     private func applyDefaultNotificationClickHandling(
@@ -209,7 +211,7 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
         if let navigationAction {
             switch navigationAction {
             case let .deepLink(url):
-                dashXClient.processURL(url, source: "notification")
+                dashXClient.processURL(url, source: "notification", forwardToLinkHandler: true)
             case let .richLanding(url):
                 dashXClient.processURL(url, source: "notification", forwardToLinkHandler: false)
                 DashXBrowser.presentRichLanding(url: url)
@@ -225,7 +227,7 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
         }
 
         if let url = message.dashxNotificationUrl() {
-            dashXClient.processURL(url, source: "notification")
+            dashXClient.processURL(url, source: "notification", forwardToLinkHandler: true)
         } else {
             notificationClicked(message: message, actionIdentifier: actionIdentifier)
         }

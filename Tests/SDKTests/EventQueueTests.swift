@@ -82,6 +82,40 @@ final class QueuedEventTests: XCTestCase {
         XCTAssertEqual(decoded.retryCount, 0)
     }
 
+    // MARK: - Campaign
+
+    func testCampaignRoundTrips() throws {
+        let campaign = DashXCampaign(name: "spring", source: "newsletter", medium: "email", term: "shoes", content: "hero")
+        let original = QueuedEvent.pending(
+            event: "Checkout",
+            data: nil,
+            accountUid: nil,
+            accountAnonymousUid: "anon-1",
+            occurredAt: Date(timeIntervalSince1970: 1700000000),
+            campaign: campaign
+        )
+
+        let decoded = try JSONDecoder().decode(QueuedEvent.self, from: JSONEncoder().encode(original))
+
+        XCTAssertEqual(decoded.campaign, campaign)
+    }
+
+    func testAnEventQueuedBeforeCampaignsDecodesWithoutOne() throws {
+        let legacyJSON = """
+        {
+            "event": "legacy_event",
+            "accountAnonymousUid": "anon-1",
+            "enqueuedAt": 1700000000,
+            "retryCount": 2
+        }
+        """.data(using: .utf8)!
+
+        let decoded = try JSONDecoder().decode(QueuedEvent.self, from: legacyJSON)
+
+        XCTAssertNil(decoded.campaign)
+        XCTAssertEqual(decoded.retryCount, 2)
+    }
+
     // MARK: - makeJSONData
 
     func testMakeJSONDataWithValidDictionary() {

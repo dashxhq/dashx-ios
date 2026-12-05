@@ -27,6 +27,14 @@ final class SceneColdLaunchSmokeTests: XCTestCase {
         XCTAssertFalse(host.didEnterBackground, "the launch must connect without a background/foreground cycle")
     }
 
+    func testAFirstLaunchUnderAUserDefaultsObserverSavesTheAnonymousUid() {
+        XCTAssertNil(SmokeHost.shared.startError)
+        awaitUntil(what: "the anonymous uid to be saved") {
+            UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID) != nil
+        }
+        XCTAssertGreaterThan(SmokeHost.shared.defaultsChangesObserved, 0, "the observer read DashX on the posting thread")
+    }
+
     private func awaitUntil(timeout: TimeInterval = 15, what: String, _ condition: () -> Bool) {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
