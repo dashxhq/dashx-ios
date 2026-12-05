@@ -2,6 +2,69 @@
 
 All notable changes to `dashx-ios` are documented in this file. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [1.8.0] — 2026-12-05
+
+### Breaking
+
+- **Links iOS delivers to the app are recorded, not passed on.** `DashXSceneDelegate`'s
+  `scene(_:openURLContexts:)` and `scene(_:continue:)`, and `handleUserActivity(userActivity:)`,
+  passed the link to `linkHandler`, and so to `DashXAppDelegate.handleLink(url:)`, whose default
+  opens it with `UIApplication.shared.open`: the app's own universal links went to Safari, and its
+  own custom-scheme links came back to `scene(_:openURLContexts:)` without end. They now only record
+  `Deep Link Opened` and set the link's campaign. Route these links in your scene delegate (override,
+  call `super`, then route) or with `onOpenURL`. `linkHandler` and `handleLink(url:)`
+  receive only the links DashX opens itself, from notification taps.
+- **`processURL(_:source:forwardToLinkHandler:)` no longer passes the link on by default.**
+  `forwardToLinkHandler` now defaults to `false`, so a call from `onOpenURL`,
+  `application(_:open:options:)` or a scene delegate only records the link. With the old default,
+  such a call passed the app's own link to `DashXAppDelegate.handleLink(url:)`, whose default opened
+  it again, back into the same handler, without end. Pass `forwardToLinkHandler: true` for a link
+  you want DashX to open. A link `openLink(_:)` hands back to the app is now skipped even by a call
+  that forwards it, so no handler can loop on it.
+
+### Added
+
+- **Campaign attribution.** `setCampaign(source:medium:name:term:content:)`, `setCampaign(from:)` and `clearCampaign()` attribute the session's events to a campaign, sent as the event context's `campaign` as the web SDK does with a landing page's utm_* parameters. The campaign lasts until the session ends (30 minutes without an event, 24 hours after it started, the clock falls more than a minute behind the session's timestamps, or `reset()`), a new one replaces it, and it is kept across relaunches inside the session (an event that only extends the session is saved at most every 10 seconds, as on Android). `processURL` and `trackNotificationNavigation` set it from a link's utm_* parameters before tracking their event, so a notification tap is attributed to its campaign even when `onNotificationClicked` handles navigation, and a queued event keeps the campaign it was tracked with.
+- **`processConnectionOptions(_:)` records a link that launches the app.** iOS delivers that link to `scene(_:willConnectTo:options:)`, which `DashXSceneDelegate` does not handle, so it was never recorded and its campaign was never set. Call `DashX.processConnectionOptions(connectionOptions)` there, then route the link.
+- **A notification's link to your own app opens in your app.** `handleLink(url:)`'s default called
+  `UIApplication.shared.open`, which opens an app's own universal link in Safari, and sent the app's
+  own custom-scheme link back through `scene(_:openURLContexts:)`, where it was recorded as a second
+  `Deep Link Opened`. It now calls the new `openLink(_:)`. That hands a link on one of the new
+  `universalLinkDomains` to the app's `scene(_:continue:)`, and opens a link with one of the app's URL
+  schemes (`CFBundleURLTypes`) through iOS as before. `DashXSceneDelegate` does not record such a link
+  again when it comes back.
+
+### Fixed
+
+- **A `UserDefaults.didChangeNotification` observer no longer deadlocks the SDK.** The SDK
+  saved the uid and identity token to `UserDefaults` while holding its state lock, and a write
+  posts that notification synchronously, so an observer that read `connectionState`,
+  `hasIdentityToken` or `isAdTrackingRequested`, or called `track()`, hung the thread calling
+  `setIdentity`, `setIdentityTokenProvider`, `reset()` or a token load. The identity is now saved
+  after the lock is released, and still ends at the latest one.
+- **A first launch under such an observer no longer crashes.** Creating the client saved a new
+  anonymous uid inside its initializer, so an observer that touched `DashX` re-entered that
+  initializer and trapped. The anonymous uid is now saved after the client is created, with the
+  rest of the identity.
+- **`try await subscribe()` before `configure()` or the FCM token returns.** `subscribe` waited
+  for both, but dropped its completion: the subscribe that `configure()` or `setFCMToken(to:)`
+  ran later had none, so an awaiting caller never resumed. Those calls now complete when that
+  subscribe does, and a deferral can no longer miss a token or `configure()` arriving at the same
+  moment. A response with no data now fails the call instead of leaving it waiting.
+  `unsubscribe()` and `reset()` cancel a subscribe still waiting: it fails with `.sessionEnded`,
+  and a token or `configure()` arriving later no longer subscribes the signed-out device. The
+  waiting subscribe runs once, however `configure()` and the token race, and never after it was
+  cancelled. The subscription carries the uid and anonymous uid of one identity.
+- **`configure()` sets the public key last.** It used to set it before the base URI, target
+  environment and library info, so a subscribe or launch event on another thread that saw the key
+  could go out to the default base URI, without the target environment or library info.
+- **Events keep their context, and get a location, on any network.** The SDK sent the device's
+  own interface address as `ipV4`, and sent no system context at all when it had no IPv4 address
+  (an IPv6-only network) or the locale had no region, dropping the event's campaign, app, device
+  and screen. On Wi-Fi that address is usually a private one, which the API kept and could not
+  locate. The SDK now sends `ipV4: "NA"`, as the web SDK does, so the API uses the IP the request
+  came from over IPv4 or IPv6, and an empty locale when it has no region.
+
 ## [1.7.2] — 2026-11-19
 
 ### Breaking

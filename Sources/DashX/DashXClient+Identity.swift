@@ -148,7 +148,7 @@ extension DashXClient {
                 _boundProvider = bound
                 _account.uid = uid
                 _account.identityToken = nil
-                persistIdentityLocked()
+                markIdentityUnsavedLocked()
                 let claimed = claimTokenLoadLocked(bound: bound, forceRefresh: false)
                 setConnectionStateLocked(.connecting)
                 stateLock.unlock()
@@ -203,13 +203,15 @@ extension DashXClient {
 
     /// Runs one identity transition at a time, so each classifies the account it then writes: a
     /// registration for one uid can never resume after a switch and bind its provider to the next
-    /// account. `afterwards` runs once the lock is released: a settled token load runs its waiters
-    /// inline, and a waiting retry may drop an expired token, a transition of its own.
+    /// account. The identity it commits is saved, and `afterwards` runs, once the lock is released:
+    /// a settled token load runs its waiters inline, and a waiting retry may drop an expired token,
+    /// a transition of its own.
     func identityTransition<T>(_ body: (_ afterwards: inout [() -> Void]) -> T) -> T {
         var afterwards: [() -> Void] = []
         identityTransitionLock.lock()
         let result = body(&afterwards)
         identityTransitionLock.unlock()
+        persistIdentityPending()
         afterwards.forEach { $0() }
         return result
     }
@@ -280,7 +282,7 @@ extension DashXClient {
                 self._account.tokenEpoch += 1
                 let endsSession = self._account.uid == nil
                 if endsSession { self._account.sessionGeneration += 1 }
-                self.persistIdentityLocked()
+                self.markIdentityUnsavedLocked()
                 let committed = self._account
                 // Queued in the commit's hold: the next identity can register a provider the moment
                 // the lock is released, keeping these credentials until its token arrives, and a fast
@@ -484,7 +486,7 @@ extension DashXClient {
         if let token, providerStillBound, matchesRequest {
             _account.identityToken = token
             _account.tokenEpoch += 1
-            persistIdentityLocked()
+            markIdentityUnsavedLocked()
             installed = true
         }
         let stale = !installed && (!providerStillBound || !matchesRequest)
@@ -496,12 +498,14 @@ extension DashXClient {
         let runtime = _realtimeRuntime
         let installedCredentials = _account.credentialVersion
         if installed && runtime == nil { setConnectionStateLocked(.idle) }
+        // Queued in the same hold, so it precedes anything queued by a thread that sees the token,
+        // such as a conversation's subscribe. Stamped: if another change lands before the runtime
+        // runs this, it is dropped rather than clear that change's state.
+        if installed { runtime?.onIdentityChanged(fromAuthRefresh: true, credentials: installedCredentials) }
         stateLock.unlock()
+        persistIdentityPending()
 
         if installed {
-            // Stamped: if another change lands before the runtime runs this, it is dropped rather
-            // than clear that change's state.
-            runtime?.onIdentityChanged(fromAuthRefresh: true, credentials: installedCredentials)
             load.complete(token)
         } else {
             if !stale { reportCredentialsUnavailable(cause, bound: bound, requestSnapshot: requestSnapshot) }

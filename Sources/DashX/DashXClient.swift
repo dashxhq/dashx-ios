@@ -156,6 +156,7 @@ public class DashXClient {
     /// Background queue for asset readiness polling (avoids tying retries to the main run loop).
     private static let assetPollQueue = DispatchQueue(label: "com.dashx.ios.assetPoll")
     private let trackQueue = DispatchQueue(label: "com.dashx.ios.track", qos: .utility)
+    let campaignSession = CampaignSession()
     private static let trackTimestampFormatter = ISO8601DateFormatter()
 
     // Single lock protecting all mutable identity / token / realtime state below.
@@ -181,6 +182,10 @@ public class DashXClient {
     }
 
     var _account = AccountSnapshot()
+    /// Set in the `stateLock` hold that changes the uid, anonymous uid or token;
+    /// `persistIdentityPending()` saves it.
+    var _isIdentityUnsaved = false
+    var _isPersistingIdentity = false
 
     var account: AccountSnapshot {
         stateLock.lock(); defer { stateLock.unlock() }
@@ -207,6 +212,8 @@ public class DashXClient {
     var _realtimeRuntime: RealtimeRuntime?
     /// Test seam; nil uses the URLSession socket.
     var _realtimeSocketFactory: RealtimeSocketFactory?
+    /// Test seam; nil sends new events with `sendTrack`.
+    var _liveEventSender: ((LiveEvent) -> Void)?
     var _connectionState: DashXConnectionState = .idle
     var _connectionStateListeners: [DashXConnectionStateListener] = []
     var _lifecycleForeground = false
@@ -222,17 +229,18 @@ public class DashXClient {
         set { stateLock.lock(); defer { stateLock.unlock() }; _apnsToken = newValue }
     }
 
-    private var _fcmToken: String?
+    var _fcmToken: String?
     private var fcmToken: String? {
         get { stateLock.lock(); defer { stateLock.unlock() }; return _fcmToken }
         set { stateLock.lock(); defer { stateLock.unlock() }; _fcmToken = newValue }
     }
 
-    private var _mustSubscribe: Bool = false
-    private var mustSubscribe: Bool {
-        get { stateLock.lock(); defer { stateLock.unlock() }; return _mustSubscribe }
-        set { stateLock.lock(); defer { stateLock.unlock() }; _mustSubscribe = newValue }
-    }
+    var _mustSubscribe: Bool = false
+    /// Completions of `subscribe` calls made before `configure()` or the FCM token; the subscribe
+    /// that `configure()` or `setFCMToken(to:)` then runs completes them.
+    var _deferredSubscribeCompletions: [(Result<Void, Error>) -> Void] = []
+    /// Test seam; nil sends the subscribe mutation.
+    var _subscribeSender: ((_ accountUid: String?, _ anonymousUid: String, _ fcmToken: String) -> Void)?
 
     private var _isAdTrackingRequested: Bool = false
     /// `true` after `enableAdTracking()` has been called. Read-only for external consumers.
@@ -346,8 +354,6 @@ public class DashXClient {
         targetEnvironment: String? = nil,
         libraryInfo: LibraryInfo? = nil
     ) {
-        ConfigInterceptor.shared.publicKey = publicKey
-
         if let baseURI = baseURI {
             Network.shared.setBaseURI(to: baseURI)
         }
@@ -360,11 +366,13 @@ public class DashXClient {
             SystemContext.shared.setLibraryInfo(libraryInfo: libraryInfo)
         }
 
+        // Last: a public key is what marks the SDK configured, so whatever sees it, such as a
+        // deferred subscribe or the lifecycle launch check, also sees the rest of the configuration.
+        ConfigInterceptor.shared.publicKey = publicKey
+
         flushPendingMessageTracking()
         EventQueue.shared.flush()
-        if mustSubscribe {
-            subscribe()
-        }
+        subscribeIfDeferred()
 
         // Durable wakeup for the ad-info backfill: `AdvertisingMonitor.init()`
         // skips notifying the client (dispatch_once deadlock), and when ATT
@@ -394,11 +402,10 @@ public class DashXClient {
 
     public func setFCMToken(to: String) {
         DashXLog.d(tag: #function, "FCM Token is \(to)")
+        // A subscribe deferring for want of this token either sees it, or is still pending when
+        // `subscribeIfDeferred` checks.
         self.fcmToken = to
-
-        if self.mustSubscribe {
-            self.subscribe()
-        }
+        subscribeIfDeferred()
     }
 
     /// Sends `Application Installed` / `Application Updated` / `Application Opened` now, then
@@ -430,25 +437,19 @@ public class DashXClient {
         let preferences = UserDefaults.standard
         let uid = preferences.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID)
         let token = preferences.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN)
-        let anonymousUid = self.generateAnonymousUid()
-        updateAccount {
-            $0.uid = uid
-            $0.anonymousUid = anonymousUid
-            $0.identityToken = token
+        let storedAnonymousUid = preferences.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID)
+        stateLock.lock()
+        _account.uid = uid
+        _account.anonymousUid = storedAnonymousUid ?? UUID().uuidString
+        _account.identityToken = token
+        if storedAnonymousUid == nil {
+            markIdentityUnsavedLocked()
         }
-    }
-
-    private func generateAnonymousUid(withRegenerate: Bool = false) -> String? {
-        let preferences = UserDefaults.standard
-        let anonymousUidKey = Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID
-        let storedAnonymousUid = preferences.string(forKey: anonymousUidKey)
-
-        if !withRegenerate, storedAnonymousUid != nil {
-            return storedAnonymousUid
-        } else {
-            let uniqueIdentifier = UUID().uuidString
-            preferences.set(uniqueIdentifier, forKey: anonymousUidKey)
-            return uniqueIdentifier
+        stateLock.unlock()
+        if storedAnonymousUid == nil {
+            // Saved once `init` returns: a write here posts `didChangeNotification` inside the
+            // initializer of `instance`, and an observer that touches it would re-enter it and trap.
+            DispatchQueue.global(qos: .utility).async { self.persistIdentityPending() }
         }
     }
 
@@ -479,7 +480,7 @@ public class DashXClient {
                 // Awaiting retries get this token; the in-flight load is stale under the new epoch.
                 let superseded = _tokenLoadInFlight
                 _tokenLoadInFlight = nil
-                persistIdentityLocked()
+                markIdentityUnsavedLocked()
                 notifyIdentityChangedLocked()
                 stateLock.unlock()
                 if let superseded { afterwards.append { superseded.complete(token) } }
@@ -497,29 +498,47 @@ public class DashXClient {
         }
     }
 
-    /// Mutates and persists the identity. Call with `stateLock` held, so disk order matches memory
-    /// order.
+    /// Mutates the identity and marks it unsaved. Call with `stateLock` held; `identityTransition`
+    /// saves it once its locks are released.
     @discardableResult
     func commitAccountLocked(_ transform: (inout AccountSnapshot) -> Void) -> AccountSnapshot {
         transform(&_account)
-        persistIdentityLocked()
+        markIdentityUnsavedLocked()
         return _account
     }
 
-    /// Writes uid and token to disk. Call with `stateLock` held: a writer that persists after
-    /// releasing it can land an older identity behind a newer one, such as a provider install
-    /// landing behind `reset()`.
-    func persistIdentityLocked() {
-        let preferences = UserDefaults.standard
-        if let uid = _account.uid {
-            preferences.set(uid, forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID)
-        } else {
-            preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID)
-        }
-        if let token = _account.identityToken {
-            preferences.set(token, forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN)
-        } else {
-            preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN)
+    /// Call with `stateLock` held, in the hold that changes the uid, anonymous uid or token, then
+    /// call `persistIdentityPending()` once every lock is released.
+    func markIdentityUnsavedLocked() {
+        _isIdentityUnsaved = true
+    }
+
+    /// Writes the latest uid, anonymous uid and token to `UserDefaults` with no lock held: a write posts
+    /// `UserDefaults.didChangeNotification` synchronously, and an observer may call back into the
+    /// SDK. One caller writes at a time and writes again when the identity changed during its write,
+    /// so the disk ends at the latest identity and a provider install cannot land behind `reset()`.
+    /// A caller that finds a write under way leaves its identity to it.
+    func persistIdentityPending() {
+        while true {
+            stateLock.lock()
+            guard _isIdentityUnsaved, !_isPersistingIdentity else {
+                stateLock.unlock()
+                return
+            }
+            _isIdentityUnsaved = false
+            _isPersistingIdentity = true
+            let identity = _account
+            stateLock.unlock()
+
+            // A nil value removes the key.
+            let preferences = UserDefaults.standard
+            preferences.set(identity.uid, forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID)
+            preferences.set(identity.anonymousUid, forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID)
+            preferences.set(identity.identityToken, forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN)
+
+            stateLock.lock()
+            _isPersistingIdentity = false
+            stateLock.unlock()
         }
     }
 
@@ -581,11 +600,10 @@ public class DashXClient {
 
         let preferences = UserDefaults.standard
 
-        preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_ANONYMOUS_UID)
         preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_FCM_TOKEN)
         preferences.removeObject(forKey: Constants.USER_PREFERENCES_KEY_SUBSCRIBED_AD_INFO_VERSION)
 
-        let anonymousUid = self.generateAnonymousUid(withRegenerate: true)
+        let anonymousUid = UUID().uuidString
         // The unsubscribe above captured the outgoing account identifiers and FCM token.
         identityTransition { afterwards in
             endIdentitySession(afterwards: &afterwards) {
@@ -595,9 +613,13 @@ public class DashXClient {
                     $0.anonymousUid = anonymousUid
                     $0.sessionGeneration += 1
                 }
+                // In the identity's `stateLock` hold, so a new event gets both or neither.
+                campaignSession.end(persist: false)
                 notifyIdentityChangedLocked()
                 setConnectionStateLocked(.idle)
             }
+            // Writing UserDefaults posts its change notification synchronously; an observer must not find a lock held.
+            afterwards.append { self.campaignSession.persistPending() }
         }
         self.isAdTrackingRequested = false
     }
@@ -606,13 +628,60 @@ public class DashXClient {
 
     /// Tracks an analytics event. When offline or on transport/GraphQL failure, the event may be persisted for retry.
     public func track(_ event: String, withData: [String: Any]? = nil) {
-        track(
-            event,
-            withData: withData,
-            queuedIdentity: nil,
-            queuedTimestamp: nil,
-            completion: nil
+        trackLive(event, withData: withData)
+    }
+
+    /// A new event with the identity, time and campaign it is tracked with.
+    struct LiveEvent {
+        let name: String
+        let data: [String: Any]?
+        let accountUid: String?
+        let accountAnonymousUid: String?
+        let occurredAt: Date
+        let campaign: DashXCampaign?
+    }
+
+    /// Tracks a new event. The identity, time and campaign are read in one `stateLock` hold, the one
+    /// `reset()` ends the campaign in, so an event never pairs one identity with another's campaign.
+    /// A non-nil `newCampaign` replaces the session's first, so the event carries the campaign it sets.
+    private func trackLive(_ event: String, withData: [String: Any]?, settingCampaign newCampaign: DashXCampaign? = nil) {
+        stateLock.lock()
+        let occurredAt = Date()
+        let campaign: DashXCampaign?
+        if let newCampaign {
+            campaignSession.set(newCampaign, at: occurredAt, persist: false)
+            campaign = newCampaign
+        } else {
+            campaign = campaignSession.touch(occurredAt, persist: false)
+        }
+        let live = LiveEvent(
+            name: event,
+            data: withData,
+            accountUid: _account.uid,
+            accountAnonymousUid: _account.anonymousUid,
+            occurredAt: occurredAt,
+            campaign: campaign
         )
+        let sendLive = _liveEventSender
+        stateLock.unlock()
+        campaignSession.persistPending()
+
+        if let sendLive {
+            sendLive(live)
+            return
+        }
+        // Building the payload reads device state, so it runs off the caller's (often the main) thread.
+        trackQueue.async {
+            self.sendTrack(
+                live.name,
+                withData: live.data,
+                accountUid: live.accountUid,
+                accountAnonymousUid: live.accountAnonymousUid,
+                occurredAt: live.occurredAt,
+                campaign: live.campaign,
+                completion: nil
+            )
+        }
     }
 
     /// The identity an event was queued with.
@@ -629,15 +698,18 @@ public class DashXClient {
         return queued
     }
 
+    /// Replays an event from ``EventQueue``; a new event goes through `trackLive`.
     /// - Parameters:
-    ///   - queuedIdentity: Set when replaying a queued event; nil for a new call, which uses the current identity.
+    ///   - queuedIdentity: The identity the event was queued with; see `trackIdentity(queued:current:)`.
     ///   - queuedTimestamp: Wall-clock time when the event was originally enqueued. Preserves the historical timestamp when the queue flushes later.
+    ///   - campaign: The session's campaign when the event was tracked; a replayed event keeps the one it was queued with.
     ///   - completion: Called on the main queue with `true` when the server accepted the mutation (no GraphQL errors, non-nil data).
     internal func track(
         _ event: String,
         withData: [String: Any]?,
         queuedIdentity: QueuedIdentity?,
         queuedTimestamp: Date?,
+        campaign: DashXCampaign?,
         completion: ((Bool) -> Void)?
     ) {
         // One snapshot read, so the uid and anonymous uid come from the same identity.
@@ -659,6 +731,7 @@ public class DashXClient {
                 accountUid: effectiveAccountUid,
                 accountAnonymousUid: effectiveAnonymousUid,
                 occurredAt: occurredAt,
+                campaign: campaign,
                 completion: completion
             )
         }
@@ -670,6 +743,7 @@ public class DashXClient {
         accountUid effectiveAccountUid: String?,
         accountAnonymousUid effectiveAnonymousUid: String?,
         occurredAt: Date,
+        campaign: DashXCampaign?,
         completion: ((Bool) -> Void)?
     ) {
         guard case .online = NetworkMonitor.shared.connection else {
@@ -681,7 +755,8 @@ public class DashXClient {
                     data: withData,
                     accountUid: effectiveAccountUid,
                     accountAnonymousUid: effectiveAnonymousUid,
-                    occurredAt: occurredAt
+                    occurredAt: occurredAt,
+                    campaign: campaign
                 )
             }
             if let completion {
@@ -690,7 +765,7 @@ public class DashXClient {
             return
         }
 
-        let systemContext = SystemContext.shared.getSystemContextInput()
+        let systemContext = SystemContext.shared.getSystemContextInput(campaign: campaign)
         let dataJSON: GraphQLNullable<DashXGql.JSON>
         if let dict = withData {
             dataJSON = .some(Self.toJSONScalar(dict))
@@ -706,7 +781,7 @@ public class DashXClient {
             accountAnonymousUid: effectiveAnonymousUid.map { .some($0) } ?? .null,
             data: dataJSON,
             timestamp: .some(timestamp),
-            systemContext: systemContext.map { .some($0) } ?? .null
+            systemContext: .some(systemContext)
         )
 
         DashXLog.d(tag: #function, "Calling track with \(trackEventInput)")
@@ -724,6 +799,7 @@ public class DashXClient {
                         accountUid: effectiveAccountUid,
                         accountAnonymousUid: effectiveAnonymousUid,
                         occurredAt: occurredAt,
+                        campaign: campaign,
                         completion: completion
                     )
                     return
@@ -736,6 +812,7 @@ public class DashXClient {
                         accountUid: effectiveAccountUid,
                         accountAnonymousUid: effectiveAnonymousUid,
                         occurredAt: occurredAt,
+                        campaign: campaign,
                         completion: completion
                     )
                     return
@@ -752,6 +829,7 @@ public class DashXClient {
                     accountUid: effectiveAccountUid,
                     accountAnonymousUid: effectiveAnonymousUid,
                     occurredAt: occurredAt,
+                    campaign: campaign,
                     completion: completion
                 )
             }
@@ -764,6 +842,7 @@ public class DashXClient {
         accountUid: String?,
         accountAnonymousUid: String?,
         occurredAt: Date,
+        campaign: DashXCampaign?,
         completion: ((Bool) -> Void)?
     ) {
         if let completion {
@@ -774,7 +853,8 @@ public class DashXClient {
                 data: withData,
                 accountUid: accountUid,
                 accountAnonymousUid: accountAnonymousUid,
-                occurredAt: occurredAt
+                occurredAt: occurredAt,
+                campaign: campaign
             )
         }
     }
@@ -832,6 +912,33 @@ public class DashXClient {
         }
     }
 
+    /// Attributes this session's events to a campaign, as the web SDK does with a landing page's utm_*
+    /// parameters. The campaign replaces any earlier one and is sent as the event context's `campaign`
+    /// until the session ends: 30 minutes without an event, 24 hours after it started, or ``reset()``.
+    /// Does nothing when every value is empty.
+    public func setCampaign(source: String? = nil, medium: String? = nil, name: String? = nil, term: String? = nil, content: String? = nil) {
+        let campaign = DashXCampaign(name: name, source: source, medium: medium, term: term, content: content)
+        if !campaign.isEmpty {
+            campaignSession.set(campaign, at: Date())
+        }
+    }
+
+    /// Sets the campaign from `url`'s utm_source, utm_medium, utm_campaign, utm_term and utm_content query
+    /// parameters, as ``setCampaign(source:medium:name:term:content:)`` does. Returns `false`, keeping the
+    /// current campaign, when the URL has none of them. ``processURL(_:source:forwardToLinkHandler:)`` and
+    /// ``trackNotificationNavigation(_:notificationId:)`` set it from their link themselves.
+    @discardableResult
+    public func setCampaign(from url: URL) -> Bool {
+        guard let campaign = DashXCampaign(url: url) else { return false }
+        campaignSession.set(campaign, at: Date())
+        return true
+    }
+
+    /// Stops attributing events to the campaign set by ``setCampaign(source:medium:name:term:content:)`` or ``setCampaign(from:)``.
+    public func clearCampaign() {
+        campaignSession.clear()
+    }
+
     public func screen(_ screenName: String, withData: [String: Any]? = nil) {
         var properties = withData ?? [:]
         properties["$screen_name"] = screenName
@@ -840,29 +947,63 @@ public class DashXClient {
 
     // MARK: - Contact Management
 
+    /// Registers this device's FCM token for the current identity. Before `configure()` or the FCM
+    /// token, it waits: the subscribe that `configure()` or `setFCMToken(to:)` then runs completes it.
     public func subscribe(completion: ((Result<Void, Error>) -> Void)? = nil) {
-        // Defer until configure() runs. Without this, an early subscribe (e.g.
-        // setFCMToken arriving before JS has called configure() in a React
-        // Native app) fires the Apollo mutation with no public key header and
-        // the contact is silently never registered.
-        guard ConfigInterceptor.shared.publicKey != nil else {
-            DashXLog.d(tag: #function, "'subscribe' called before configure(); deferring")
-            self.mustSubscribe = true
+        subscribe(onlyIfDeferred: false, completion: completion)
+    }
+
+    /// Runs the subscribe that `subscribe` deferred, if it is still pending: `configure()` and
+    /// `setFCMToken(to:)` call it. The pending check and its claim share one hold with the deferral
+    /// and with `unsubscribe()`'s cancellation, so a cancelled subscribe never runs and two triggers
+    /// run it once.
+    func subscribeIfDeferred() {
+        subscribe(onlyIfDeferred: true, completion: nil)
+    }
+
+    private func subscribe(onlyIfDeferred: Bool, completion: ((Result<Void, Error>) -> Void)?) {
+        // Defer until configure() runs and the FCM token arrives. Without this, an early subscribe
+        // (e.g. setFCMToken arriving before JS has called configure() in a React Native app) fires
+        // the Apollo mutation with no public key header and the contact is silently never
+        // registered. Checked in one hold with the deferral, so `configure()` and `setFCMToken(to:)`
+        // either see it or are seen.
+        stateLock.lock()
+        if onlyIfDeferred && !_mustSubscribe {
+            stateLock.unlock()
             return
         }
-
-        guard let fcmToken = self.fcmToken else {
-            DashXLog.d(tag: #function, "'subscribe' called without fcmToken; returning...")
-            self.mustSubscribe = true
+        let isConfigured = ConfigInterceptor.shared.publicKey != nil
+        guard isConfigured, let fcmToken = _fcmToken else {
+            _mustSubscribe = true
+            if let completion {
+                _deferredSubscribeCompletions.append(completion)
+            }
+            stateLock.unlock()
+            DashXLog.d(tag: #function, isConfigured
+                ? "'subscribe' called without fcmToken; deferring"
+                : "'subscribe' called before configure(); deferring")
             return
         }
+        _mustSubscribe = false
+        let completions = _deferredSubscribeCompletions + (completion.map { [$0] } ?? [])
+        _deferredSubscribeCompletions = []
+        // One snapshot, so the uid and anonymous uid come from the same identity.
+        let identity = _account
+        let sender = _subscribeSender
+        stateLock.unlock()
+        let completion: ((Result<Void, Error>) -> Void)? = completions.isEmpty
+            ? nil
+            : { result in completions.forEach { $0(result) } }
 
-        guard let anonymousUid = self.accountAnonymousUid else {
+        guard let anonymousUid = identity.anonymousUid else {
             DashXLog.d(tag: #function, "'subscribe' called without accountAnonymousUid; returning...")
+            if let completion {
+                DispatchQueue.main.async {
+                    completion(.failure(DashXClientError.customError(message: "No anonymous uid; call configure() before subscribe()")))
+                }
+            }
             return
         }
-
-        self.mustSubscribe = false
 
         let preferences = UserDefaults.standard
         let fcmTokenKey = Constants.USER_PREFERENCES_KEY_FCM_TOKEN
@@ -873,22 +1014,45 @@ public class DashXClient {
         // long-lived users stay on the legacy delivery path. Ad-info version
         // is gated separately by `refreshSubscriptionDeviceInfo` so a pending
         // ATT prompt can't block normal subscribe flow.
-        if preferences.string(forKey: fcmTokenKey) == self.fcmToken,
+        if preferences.string(forKey: fcmTokenKey) == fcmToken,
            preferences.string(forKey: libraryVersionKey) == Constants.PACKAGE_VERSION
         {
-            DashXLog.d(tag: #function, "Already subscribed: \(String(describing: self.fcmToken))")
+            DashXLog.d(tag: #function, "Already subscribed: \(fcmToken)")
             if let completion {
                 DispatchQueue.main.async { completion(.success(())) }
             }
             return
         }
 
+        if let sender {
+            sender(identity.uid, anonymousUid, fcmToken)
+            if let completion {
+                DispatchQueue.main.async { completion(.success(())) }
+            }
+            return
+        }
         runSubscribeMutation(
             token: fcmToken,
+            accountUid: identity.uid,
             anonymousUid: anonymousUid,
             isAdInfoRefresh: false,
             completion: completion
         )
+    }
+
+    /// Drops a subscribe still waiting for `configure()` or the FCM token: `unsubscribe()`, and
+    /// `reset()` through it, sign this device out, so neither may subscribe it later. Its callers
+    /// get `.sessionEnded`.
+    private func cancelDeferredSubscribe() {
+        stateLock.lock()
+        _mustSubscribe = false
+        let completions = _deferredSubscribeCompletions
+        _deferredSubscribeCompletions = []
+        stateLock.unlock()
+        guard !completions.isEmpty else { return }
+        DispatchQueue.main.async {
+            completions.forEach { $0(.failure(DashXClientError.sessionEnded)) }
+        }
     }
 
     /// Backfills `device_advertising_uid` + `is_device_ad_tracking_enabled`
@@ -910,7 +1074,9 @@ public class DashXClient {
         // the OLD contact would undo the stale-token cleanup this work
         // enforces. Nil `fcmToken` (configure-time) is fine to proceed.
         if let currentToken = self.fcmToken, currentToken != savedToken { return }
-        guard let anonymousUid = self.accountAnonymousUid else { return }
+        // One snapshot, so the uid and anonymous uid come from the same identity.
+        let identity = account
+        guard let anonymousUid = identity.anonymousUid else { return }
         let syncedAdInfoVersion = preferences.string(
             forKey: Constants.USER_PREFERENCES_KEY_SUBSCRIBED_AD_INFO_VERSION
         )
@@ -923,6 +1089,7 @@ public class DashXClient {
         DashXLog.d(tag: #function, "Backfilling advertising info for existing subscription.")
         runSubscribeMutation(
             token: savedToken,
+            accountUid: identity.uid,
             anonymousUid: anonymousUid,
             isAdInfoRefresh: true,
             completion: nil
@@ -934,6 +1101,7 @@ public class DashXClient {
     /// and commits cache markers only when `subscribeGeneration` still matches.
     private func runSubscribeMutation(
         token: String,
+        accountUid: String?,
         anonymousUid: String,
         isAdInfoRefresh: Bool,
         completion: ((Result<Void, Error>) -> Void)?
@@ -966,7 +1134,7 @@ public class DashXClient {
         let userAgent = userAgentString()
         let advertisingId = AdvertisingMonitor.shared.advertisingId
         let subscribeContactInput = DashXGql.SubscribeContactInput(
-            accountUid: self.accountUid.map { .some($0) } ?? .null,
+            accountUid: accountUid.map { .some($0) } ?? .null,
             accountAnonymousUid: .some(anonymousUid),
             name: .some(UIDevice.current.model),
             kind: GraphQLEnum<DashXGql.ContactKind>(.ios),
@@ -1035,6 +1203,11 @@ public class DashXClient {
                     if let completion {
                         DispatchQueue.main.async { completion(.success(())) }
                     }
+                } else {
+                    DashXLog.e(tag: #function, "subscribe() returned no data")
+                    if let completion {
+                        DispatchQueue.main.async { completion(.failure(DashXClientError.customError(message: "subscribe() returned no data"))) }
+                    }
                 }
             case .failure(let error):
                 DashXLog.e(tag: #function, "Encountered an error during subscribe(): \(error)")
@@ -1046,6 +1219,7 @@ public class DashXClient {
     }
 
     public func unsubscribe(completion: ((Result<Bool, Error>) -> Void)? = nil) {
+        cancelDeferredSubscribe()
         let preferences = UserDefaults.standard
         let fcmTokenKey = Constants.USER_PREFERENCES_KEY_FCM_TOKEN
         let savedToken = preferences.string(forKey: fcmTokenKey)
@@ -1066,8 +1240,8 @@ public class DashXClient {
         guard let anonymousUid = self.accountAnonymousUid else {
             // Distinct from the no-saved-token guard above. Missing
             // `accountAnonymousUid` is a "shouldn't happen after configure()"
-            // SDK-state problem — `generateAnonymousUid()` always produces a
-            // value during configure() and the property is never written to
+            // SDK-state problem — `loadIdentity()` always sets one when the
+            // client is created and the property is never written to
             // nil from anywhere else. If we hit this, the SDK was used
             // before `configure()` ran, so surface that as a real error
             // rather than squashing it into `success: false` (which is
@@ -1633,14 +1807,44 @@ public class DashXClient {
 
     // MARK: - Link Handling
 
+    /// Called with the links DashX itself opens: a notification's deep link, and a
+    /// ``processURL(_:source:forwardToLinkHandler:)`` call that forwards. A link iOS delivers to the app,
+    /// which ``DashXSceneDelegate``, ``handleUserActivity(userActivity:)`` and
+    /// ``processConnectionOptions(_:)`` record, never reaches it: the app routes that link itself.
     public var linkHandler: ((URL) -> Void)?
 
+    private var _universalLinkDomains: Set<String> = []
+    /// The domains of the app's universal links, as in its Associated Domains entitlement without the
+    /// `applinks:` prefix; `*.example.com` matches the subdomains of `example.com`. iOS opens an app's own
+    /// universal link in Safari when the app opens it, so ``openLink(_:)`` hands a link on one of these
+    /// domains to the app's `scene(_:continue:)` instead. Empty by default.
+    public var universalLinkDomains: Set<String> {
+        get { stateLock.lock(); defer { stateLock.unlock() }; return _universalLinkDomains }
+        set { stateLock.lock(); defer { stateLock.unlock() }; _universalLinkDomains = newValue }
+    }
+
+    /// How long a link ``openLink(_:)`` hands back to the app waits to come back through the app's link
+    /// handling, where it is not recorded again.
+    static let returningLinkTimeout: TimeInterval = 10
+    private var _returningLink: (url: URL, expiresAt: Date)?
+    /// The link ``processURL(_:source:forwardToLinkHandler:)`` has recorded and is passing to ``linkHandler``.
+    private var _forwardingLink: URL?
+
     /// Records a `Deep Link Opened` analytics event and optionally forwards the URL to ``linkHandler``.
+    /// A link with utm_* parameters also sets the campaign, as ``setCampaign(from:)`` does.
+    ///
+    /// The link ``openLink(_:)`` just handed back to the app was already recorded, so it is neither
+    /// recorded nor forwarded again: a handler that forwards it cannot open it without end.
     /// - Parameters:
     ///   - url: The opened deep link.
     ///   - source: Optional attribution (e.g. `universal_link`, `scene_url`, `notification`).
-    ///   - forwardToLinkHandler: When `false`, only the analytics event is sent (e.g. rich landing handled separately).
-    public func processURL(_ url: URL, source: String? = nil, forwardToLinkHandler: Bool = true) {
+    ///   - forwardToLinkHandler: When `true`, the link is also passed to ``linkHandler``, as for a link the
+    ///     app asks DashX to open. Leave it `false` for a link iOS delivered to the app, which the app routes
+    ///     itself.
+    public func processURL(_ url: URL, source: String? = nil, forwardToLinkHandler: Bool = false) {
+        if consumeReturningLink(url) {
+            return
+        }
         var data: [String: Any] = [
             "url": url.absoluteString,
             "timestamp": ISO8601DateFormatter().string(from: Date())
@@ -1648,17 +1852,148 @@ public class DashXClient {
         if let source {
             data["source"] = source
         }
-        track(Constants.EVENT_DEEP_LINK_OPENED, withData: data)
+        trackLive(Constants.EVENT_DEEP_LINK_OPENED, withData: data, settingCampaign: DashXCampaign(url: url))
         if forwardToLinkHandler {
+            let outerLink = swapForwardingLink(url)
             linkHandler?(url)
+            swapForwardingLink(outerLink)
         }
     }
 
+    @discardableResult
+    private func swapForwardingLink(_ url: URL?) -> URL? {
+        stateLock.lock(); defer { stateLock.unlock() }
+        let previous = _forwardingLink
+        _forwardingLink = url
+        return previous
+    }
+
+    /// Whether ``processURL(_:source:forwardToLinkHandler:)`` recorded `url` and is passing it to ``linkHandler``.
+    func isForwardingLink(_ url: URL) -> Bool {
+        stateLock.lock(); defer { stateLock.unlock() }
+        return _forwardingLink == url
+    }
+
+    /// Opens a link DashX opens itself, such as a notification's deep link, on the main queue:
+    /// - A universal link on one of ``universalLinkDomains`` goes to the app's `scene(_:continue:)`, or to
+    ///   `application(_:continue:restorationHandler:)` in an app without scenes. iOS would open it in Safari.
+    /// - A link with one of the app's URL schemes, from its Info.plist `CFBundleURLTypes`, is opened through
+    ///   iOS, which delivers it to the app's `scene(_:openURLContexts:)`.
+    /// - Any other link opens in the app iOS picks: Safari for a web page.
+    ///
+    /// `openLink` does not record the link. Called from ``linkHandler`` while
+    /// ``processURL(_:source:forwardToLinkHandler:)`` passes it a link it recorded, as
+    /// `DashXAppDelegate.handleLink(url:)` is, it keeps the app's link handling from recording the app's own
+    /// link again: ``DashXSceneDelegate`` and ``processURL(_:source:forwardToLinkHandler:)`` skip it once,
+    /// whether the app records it at once or later, within 10 seconds. Called on its own, it leaves the app's
+    /// own link to be recorded when it comes back.
+    public func openLink(_ url: URL) {
+        let isRecorded = isForwardingLink(url)
+        DispatchQueue.main.async {
+            let urlSchemes = Self.urlSchemes(in: Bundle.main.infoDictionary)
+            let kind = Self.ownLinkKind(of: url, universalLinkDomains: self.universalLinkDomains, urlSchemes: urlSchemes)
+            if isRecorded, kind != nil {
+                self.expectReturningLink(url)
+            }
+            if kind == .universalLink {
+                if self.continueUserActivity(with: url) { return }
+                self.endReturningLink(url)
+            }
+            UIApplication.shared.open(url, options: [:]) { opened in
+                if !opened {
+                    self.endReturningLink(url)
+                }
+            }
+        }
+    }
+
+    enum OwnLinkKind: Equatable {
+        case universalLink
+        case customScheme
+    }
+
+    /// Whether `url` is one of the app's own links: a web link on one of `universalLinkDomains`, or a link
+    /// with one of `urlSchemes`.
+    static func ownLinkKind(of url: URL, universalLinkDomains: Set<String>, urlSchemes: Set<String>) -> OwnLinkKind? {
+        guard let scheme = url.scheme?.lowercased() else { return nil }
+        guard scheme == "https" || scheme == "http" else {
+            return urlSchemes.contains(scheme) ? .customScheme : nil
+        }
+        guard let host = url.host?.lowercased() else { return nil }
+        let isOwnDomain = universalLinkDomains.contains { domain in
+            let domain = domain.lowercased()
+            if domain.hasPrefix("*.") {
+                return host.hasSuffix(String(domain.dropFirst()))
+            }
+            return host == domain
+        }
+        return isOwnDomain ? .universalLink : nil
+    }
+
+    /// The URL schemes an Info.plist registers in `CFBundleURLTypes`, lowercased.
+    static func urlSchemes(in infoDictionary: [String: Any]?) -> Set<String> {
+        let urlTypes = infoDictionary?["CFBundleURLTypes"] as? [[String: Any]] ?? []
+        return Set(urlTypes.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }.map { $0.lowercased() })
+    }
+
+    /// Hands `url` to the app as a universal link, as iOS does when another app opens one. False when
+    /// neither the window scene's delegate nor the app delegate takes universal links.
+    private func continueUserActivity(with url: URL) -> Bool {
+        let userActivity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+        userActivity.webpageURL = url
+        let application = UIApplication.shared
+        let windowScenes = application.connectedScenes.compactMap { $0 as? UIWindowScene }
+        if let scene = Self.linkScene(among: windowScenes, activationState: \.activationState),
+           scene.delegate?.scene?(scene, continue: userActivity) != nil
+        {
+            return true
+        }
+        return application.delegate?.application?(application, continue: userActivity, restorationHandler: { _ in }) ?? false
+    }
+
+    /// The scene a link belongs in: the active one, else one coming to the foreground, as after a
+    /// notification tap, else any.
+    static func linkScene<Scene>(among scenes: [Scene], activationState: (Scene) -> UIScene.ActivationState) -> Scene? {
+        scenes.first { activationState($0) == .foregroundActive }
+            ?? scenes.first { activationState($0) == .foregroundInactive }
+            ?? scenes.first
+    }
+
+    func expectReturningLink(_ url: URL, until expiresAt: Date = Date().addingTimeInterval(DashXClient.returningLinkTimeout)) {
+        stateLock.lock(); defer { stateLock.unlock() }
+        _returningLink = (url, expiresAt)
+    }
+
+    private func endReturningLink(_ url: URL? = nil) {
+        stateLock.lock(); defer { stateLock.unlock() }
+        if url == nil || _returningLink?.url == url {
+            _returningLink = nil
+        }
+    }
+
+    /// Whether `url` is the link ``openLink(_:)`` handed back to the app, coming back once before it expires.
+    private func consumeReturningLink(_ url: URL) -> Bool {
+        stateLock.lock(); defer { stateLock.unlock() }
+        guard let returning = _returningLink else { return false }
+        guard Date() < returning.expiresAt else {
+            _returningLink = nil
+            return false
+        }
+        guard returning.url == url else { return false }
+        _returningLink = nil
+        return true
+    }
+
     /// Records a `Push Notification Tapped` event for every notification tap, regardless of navigation type.
+    /// A deep link or rich landing URL with utm_* parameters sets the campaign first, as ``setCampaign(from:)``
+    /// does, so the event carries it even when the app handles the tap itself.
     public func trackNotificationNavigation(_ action: NavigationAction?, notificationId: String?) {
+        // A new tap's link must not be taken for the previous tap's link coming back.
+        endReturningLink()
         var data: [String: Any] = [
             "timestamp": ISO8601DateFormatter().string(from: Date())
         ]
+        var campaignURL: URL?
         if let notificationId {
             data["notification_id"] = notificationId
         }
@@ -1666,6 +2001,7 @@ public class DashXClient {
         case let .deepLink(url):
             data["type"] = "deep_link"
             data["url"] = url.absoluteString
+            campaignURL = url
         case let .screen(name, screenData):
             data["type"] = "screen"
             data["screen_name"] = name
@@ -1675,21 +2011,41 @@ public class DashXClient {
         case let .richLanding(url):
             data["type"] = "rich_landing"
             data["url"] = url.absoluteString
+            campaignURL = url
         case let .clickAction(action):
             data["type"] = "click_action"
             data["click_action"] = action
         case nil:
             data["type"] = "default"
         }
-        track(Constants.EVENT_NOTIFICATION_NAVIGATED, withData: data)
+        trackLive(
+            Constants.EVENT_NOTIFICATION_NAVIGATED,
+            withData: data,
+            settingCampaign: campaignURL.flatMap(DashXCampaign.init(url:))
+        )
     }
 
+    /// Records a universal link (`NSUserActivityTypeBrowsingWeb`) iOS delivered to the app as a
+    /// `Deep Link Opened` event, setting the campaign from its utm_* parameters. The app routes the link
+    /// itself: it is not passed to ``linkHandler``.
     public func handleUserActivity(userActivity: NSUserActivity?) {
         guard userActivity?.activityType == NSUserActivityTypeBrowsingWeb,
               let url = userActivity?.webpageURL else {
             return
         }
-        processURL(url, source: "universal_link")
+        processURL(url, source: "universal_link", forwardToLinkHandler: false)
+    }
+
+    /// Records the links a scene was launched with, as ``DashXSceneDelegate`` records the links a running
+    /// app is opened with. Call it from `scene(_:willConnectTo:options:)`, where iOS delivers a link that
+    /// launches the app, and route the link yourself: it is not passed to ``linkHandler``.
+    public func processConnectionOptions(_ connectionOptions: UIScene.ConnectionOptions) {
+        for context in connectionOptions.urlContexts {
+            processURL(context.url, source: "scene_url", forwardToLinkHandler: false)
+        }
+        for userActivity in connectionOptions.userActivities {
+            handleUserActivity(userActivity: userActivity)
+        }
     }
 }
 

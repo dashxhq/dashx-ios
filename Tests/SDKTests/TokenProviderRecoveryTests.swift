@@ -23,6 +23,14 @@ final class TokenProviderRecoveryTests: XCTestCase {
         super.tearDown()
     }
 
+    /// The identity is saved once the lock that installs the token is released, on the provider's
+    /// thread, so it can reach memory before it reaches `UserDefaults`.
+    private func awaitUntilProviderTokenSaved(file: StaticString = #filePath, line: UInt = #line) {
+        awaitUntil(what: "token saved", file: file, line: line) {
+            UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN) == "provider-token"
+        }
+    }
+
     private func isAuthFailed(_ state: DashXConnectionState) -> Bool {
         if case .authenticationFailed = state { return true }
         return false
@@ -344,7 +352,7 @@ final class TokenProviderRecoveryTests: XCTestCase {
         })
         awaitUntil(what: "token installed") { self.client.account.identityToken == "provider-token" }
         XCTAssertGreaterThan(client.account.tokenEpoch, before, "a load begun before the install is stale under the new epoch")
-        XCTAssertEqual(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN), "provider-token")
+        awaitUntilProviderTokenSaved()
         XCTAssertEqual(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID), uid)
     }
 
@@ -1014,12 +1022,16 @@ final class TokenProviderRecoveryTests: XCTestCase {
             callback.onToken("provider-token")
         })
         awaitUntil(what: "token installed") { self.client.account.identityToken == "provider-token" }
+        awaitUntilProviderTokenSaved()
 
         client.reset()
         XCTAssertNil(client.account.uid)
         XCTAssertFalse(client.hasIdentityToken)
-        XCTAssertNil(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID), "disk follows memory")
-        XCTAssertNil(UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN))
+        // reset() leaves its save to a save still running on the provider's thread, which writes it next.
+        awaitUntil(what: "disk follows memory") {
+            UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_ACCOUNT_UID) == nil
+                && UserDefaults.standard.string(forKey: Constants.USER_PREFERENCES_KEY_IDENTITY_TOKEN) == nil
+        }
         XCTAssertEqual(client.connectionState, .idle)
         XCTAssertFalse(refresh(), "no provider is bound after reset")
     }

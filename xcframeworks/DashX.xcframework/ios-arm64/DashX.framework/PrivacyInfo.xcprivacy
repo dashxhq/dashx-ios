@@ -63,8 +63,8 @@
 			</array>
 		</dict>
 
-		<!-- IPv4/IPv6 addresses collected via getifaddrs() and sent as part of
-		     SystemContextInput to infer approximate network location. -->
+		<!-- The IP address each request arrives from, which the DashX API uses to infer
+		     approximate network location. The SDK sends no address of its own. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeIPAddress</string>
