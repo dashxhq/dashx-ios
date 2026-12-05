@@ -498,13 +498,14 @@ extension DashXClient {
         let runtime = _realtimeRuntime
         let installedCredentials = _account.credentialVersion
         if installed && runtime == nil { setConnectionStateLocked(.idle) }
+        // Queued in the same hold, so it precedes anything queued by a thread that sees the token,
+        // such as a conversation's subscribe. Stamped: if another change lands before the runtime
+        // runs this, it is dropped rather than clear that change's state.
+        if installed { runtime?.onIdentityChanged(fromAuthRefresh: true, credentials: installedCredentials) }
         stateLock.unlock()
         persistIdentityPending()
 
         if installed {
-            // Stamped: if another change lands before the runtime runs this, it is dropped rather
-            // than clear that change's state.
-            runtime?.onIdentityChanged(fromAuthRefresh: true, credentials: installedCredentials)
             load.complete(token)
         } else {
             if !stale { reportCredentialsUnavailable(cause, bound: bound, requestSnapshot: requestSnapshot) }
