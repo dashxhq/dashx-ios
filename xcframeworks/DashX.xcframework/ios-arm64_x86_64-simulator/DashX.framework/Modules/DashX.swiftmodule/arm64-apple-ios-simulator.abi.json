@@ -15501,6 +15501,54 @@
                 "accessorKind": "get"
               }
             ]
+          },
+          {
+            "kind": "Var",
+            "name": "deliveryTracked",
+            "printedName": "deliveryTracked",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A17XNotificationKeysO15deliveryTrackedSSvpZ",
+            "mangledName": "$s5DashX0A17XNotificationKeysO15deliveryTrackedSSvpZ",
+            "moduleName": "DashX",
+            "static": true,
+            "declAttributes": [
+              "HasInitialValue",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A17XNotificationKeysO15deliveryTrackedSSvgZ",
+                "mangledName": "$s5DashX0A17XNotificationKeysO15deliveryTrackedSSvgZ",
+                "moduleName": "DashX",
+                "static": true,
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
           }
         ],
         "declKind": "Enum",
@@ -23923,7 +23971,7 @@
       "kind": "StringLiteral",
       "offset": 759,
       "length": 7,
-      "value": "\"1.8.1\""
+      "value": "\"1.8.2\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
@@ -24922,49 +24970,56 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 3350,
+      "offset": 550,
+      "length": 24,
+      "value": "\"dashx_delivery_tracked\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
+      "kind": "StringLiteral",
+      "offset": 3516,
       "length": 49,
       "value": "\"com.apple.UNNotificationDefaultActionIdentifier\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4257,
+      "offset": 4423,
       "length": 16,
       "value": "\"action_buttons\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4300,
+      "offset": 4466,
       "length": 13,
       "value": "\"screen_name\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4340,
+      "offset": 4506,
       "length": 13,
       "value": "\"screen_data\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4381,
+      "offset": 4547,
       "length": 14,
       "value": "\"click_action\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4423,
+      "offset": 4589,
       "length": 14,
       "value": "\"rich_landing\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4471,
+      "offset": 4637,
       "length": 20,
       "value": "\"interruption_level\""
     },
