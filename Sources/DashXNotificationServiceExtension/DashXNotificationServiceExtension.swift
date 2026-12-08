@@ -74,6 +74,10 @@ open class DashXNotificationService: UNNotificationServiceExtension {
         //    we wait on it AFTER firing the content handler — iOS keeps the NSE alive
         //    briefly post-handler, so this is the safest window to land the request.
         let deliveredSemaphore = (dashx?.id).flatMap { self.startTrackDelivered(notificationId: $0) }
+        if deliveredSemaphore != nil {
+            // Tells the app not to track this notification again when it presents it.
+            content.userInfo[DashXNotificationKeys.deliveryTracked] = true
+        }
 
         // 3. Attach the image (async). When the download completes or is skipped, we fire
         //    the content handler, then bounded-wait on the delivery semaphore.

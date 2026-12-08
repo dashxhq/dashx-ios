@@ -412,6 +412,7 @@ public enum DashXNotificationKeys {
   public static let payloadBlock: Swift::String
   public static let categoryIdentifier: Swift::String
   public static let iosSdkName: Swift::String
+  public static let deliveryTracked: Swift::String
 }
 extension Swift::KeyedDecodingContainer {
   public func decodeStringifiedJSONIfPresent<T>(_ type: T.Type, forKey key: Swift::KeyedDecodingContainer<K>.Swift::Key) -> T? where T : Swift::Decodable
