@@ -2,6 +2,25 @@
 
 All notable changes to `dashx-ios` are documented in this file. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- **A silent push is recorded as delivered when it arrives.** `DashXAppDelegate` tracked the
+  delivered status only when a notification was presented while the app was in the foreground, so
+  a silent push received in the background, or one with no title, body or image, was missing from
+  delivery metrics. `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` now
+  tracks it as soon as the `dashx` block is parsed, whether or not a notification is shown, and
+  holds its fetch result until that request has finished, for up to 3 seconds, so iOS does not
+  suspend the app before the status is sent.
+- **A notification presented in the foreground is recorded as delivered once.** The notification
+  `DashXAppDelegate` schedules for a silent push, and an alert push whose delivery
+  `DashXNotificationService` tracks, were tracked again by
+  `userNotificationCenter(_:willPresent:withCompletionHandler:)`. Both now carry
+  `DashXNotificationKeys.deliveryTracked` (`dashx_delivery_tracked`) set to `true` in `userInfo`,
+  and a notification with that key is not tracked again. An app sees the key in the `userInfo` it
+  receives for these notifications.
+
 ## [1.8.1] — 2026-12-08
 
 ### Fixed

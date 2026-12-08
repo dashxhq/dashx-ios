@@ -76,7 +76,11 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
         // Pass notification reciept information to Firebase
         Messaging.messaging().appDidReceiveMessage(message)
 
-        dashXClient.trackMessage(message: message, event: .delivered)
+        // Already tracked: when its silent push arrived, for a notification this delegate
+        // scheduled, or by the Notification Service Extension.
+        if (message[DashXNotificationKeys.deliveryTracked] as? Bool) != true {
+            dashXClient.trackMessage(message: message, event: .delivered)
+        }
 
         registerDashXNotificationCategoryIfNeeded(from: message)
 
@@ -136,8 +140,13 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
             return
         }
 
+        // Delivered as soon as the payload is recognised: the push reached the device whether
+        // or not a notification is shown for it. iOS may suspend the app once it has the fetch
+        // result, so that result waits for the request.
+        let reportResult = trackDelivered(userInfo, before: completionHandler)
+
         guard dashxData.hasDisplayableContent else {
-            completionHandler(.noData)
+            reportResult(.noData)
             return
         }
 
@@ -145,7 +154,7 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
         notificationContent.sound = UNNotificationSound.default
         notificationContent.title = dashxData.title
         notificationContent.body = dashxData.body
-        notificationContent.userInfo = userInfo
+        notificationContent.userInfo = userInfo.merging([DashXNotificationKeys.deliveryTracked: true]) { _, marked in marked }
         notificationContent.categoryIdentifier = Constants.DASHX_NOTIFICATION_CATEGORY_IDENTIFIER
 
         if #available(iOS 15.0, *), let level = dashxData.interruptionLevel {
@@ -166,17 +175,17 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
         registerDashXNotificationCategoryIfNeeded(from: userInfo)
 
         guard let imageURL = dashxData.imageURL else {
-            createNotification(id: dashxData.id, content: notificationContent, completionHandler: completionHandler)
+            createNotification(id: dashxData.id, content: notificationContent, completionHandler: reportResult)
             return
         }
 
         attachImage(from: imageURL, id: dashxData.id, to: notificationContent) {
             if notificationContent.attachments.isEmpty, dashxData.title.isEmpty, dashxData.body.isEmpty {
                 DashXLog.e(tag: #function, "Skipping notification \(dashxData.id): its image could not be attached and it has no title or body")
-                completionHandler(.failed)
+                reportResult(.failed)
                 return
             }
-            self.createNotification(id: dashxData.id, content: notificationContent, completionHandler: completionHandler)
+            self.createNotification(id: dashxData.id, content: notificationContent, completionHandler: reportResult)
         }
     }
 
@@ -274,6 +283,35 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
 }
 
 extension DashXAppDelegate {
+    /// How long a fetch result waits for the delivered request. Matches the Notification
+    /// Service Extension, and covers a request that is only queued until `configure`.
+    private static let deliveredTrackingTimeout: DispatchTimeInterval = .seconds(3)
+
+    /// Tracks `userInfo` as delivered and returns a completion handler that reports its fetch
+    /// result once that request has finished or ``deliveredTrackingTimeout`` has passed.
+    private func trackDelivered(
+        _ userInfo: [AnyHashable: Any],
+        before completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+    ) -> (UIBackgroundFetchResult) -> Void {
+        let tracking = DispatchGroup()
+        tracking.enter()
+
+        // Both callers run on the main queue.
+        var finished = false
+        let finish = {
+            guard !finished else { return }
+            finished = true
+            tracking.leave()
+        }
+
+        dashXClient.trackMessage(message: userInfo, event: .delivered) { _ in finish() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.deliveredTrackingTimeout, execute: finish)
+
+        return { result in
+            tracking.notify(queue: .main) { completionHandler(result) }
+        }
+    }
+
     /// iOS allows `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` 30 seconds
     /// to call its completion handler, so the image download gives up well before that.
     private static let imageDownloadSession: URLSession = {

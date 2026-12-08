@@ -6,6 +6,8 @@ public enum DashXNotificationKeys {
     public static let payloadBlock = "dashx"
     public static let categoryIdentifier = "DASHX_NOTIFICATION"
     public static let iosSdkName = "com.dashx.ios"
+    /// Set to `true` in the `userInfo` of a notification whose delivered status is already tracked.
+    public static let deliveryTracked = "dashx_delivery_tracked"
 }
 
 // MARK: - Decoding helpers
