@@ -71,7 +71,9 @@ private let unNotificationDefaultActionIdentifier = "com.apple.UNNotificationDef
 
 public struct DashXNotificationData: Decodable {
     public let id: String
+    /// Empty when the notification has no title: the payload then leaves the field out.
     public let title: String
+    /// Empty when the notification has no body: the payload then leaves the field out.
     public let body: String
     public let image: String?
     public let url: String?
@@ -98,8 +100,8 @@ public struct DashXNotificationData: Decodable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
         id = try container.decode(String.self, forKey: .id)
-        title = try container.decode(String.self, forKey: .title)
-        body = try container.decode(String.self, forKey: .body)
+        title = try container.decodeIfPresent(String.self, forKey: .title) ?? ""
+        body = try container.decodeIfPresent(String.self, forKey: .body) ?? ""
         image = try container.decodeIfPresent(String.self, forKey: .image)
         url = try container.decodeIfPresent(String.self, forKey: .url)
         screenName = try container.decodeIfPresent(String.self, forKey: .screenName)
@@ -108,6 +110,23 @@ public struct DashXNotificationData: Decodable {
         richLanding = container.decodeBoolFromStringIfPresent(forKey: .richLanding)
         actionButtons = container.decodeStringifiedJSONIfPresent([ActionButton].self, forKey: .actionButtons)
         interruptionLevel = try container.decodeIfPresent(String.self, forKey: .interruptionLevel)
+    }
+
+    /// `image` as a URL the SDK can download: absolute, `http` or `https`, with a host.
+    /// `nil` for anything else, such as a relative path, which `URL(string:)` would still accept.
+    public var imageURL: URL? {
+        guard let image,
+              let url = URL(string: image),
+              let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty
+        else { return nil }
+        return url
+    }
+
+    /// Whether there is anything to show: a title, a body or an ``imageURL``. A silent push whose
+    /// `dashx` block carries none of them must not be turned into a local notification.
+    public var hasDisplayableContent: Bool {
+        !title.isEmpty || !body.isEmpty || imageURL != nil
     }
 
     /// Resolves navigation for the main notification tap or an action button (when `actionIdentifier` matches ``ActionButton/identifier``).
