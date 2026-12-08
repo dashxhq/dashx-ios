@@ -2,7 +2,7 @@
 
 All notable changes to `dashx-ios` are documented in this file. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.8.1] — 2026-12-08
 
 ### Fixed
 
@@ -13,7 +13,18 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
   navigation action, and `dashxNotificationUrl()` returned `nil`. Both now decode to an empty string
   when absent. Their type is unchanged, so no code needs updating. A silent push whose `dashx` block
   has no title, body or image is still not shown: `DashXAppDelegate` skips it, and
-  `DashXNotificationData.hasDisplayableContent` tells you whether there is anything to show.
+  `DashXNotificationData.hasDisplayableContent` tells you whether there is anything to show. An
+  image counts only when the new `DashXNotificationData.imageURL` accepts it: an absolute `http` or
+  `https` URL with a host. `DashXAppDelegate` and `DashXNotificationServiceExtension` download only
+  that URL, so a relative path such as `image.png` no longer starts a download that cannot succeed.
+- **A silent push whose image cannot be attached is shown without it.** `DashXAppDelegate` posted
+  the notification only once its image had downloaded and attached, so a failed download, an HTTP
+  error, or a file iOS would not attach lost the notification. It now shows the title and body
+  without the image, and skips only a push that has nothing else to show. It also calls
+  `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)`'s completion handler once
+  the notification is added, with `.failed` when none is shown, instead of before the download
+  started, so iOS no longer suspends the app mid-download. The download gives up after 20 seconds,
+  inside the 30 seconds iOS allows.
 
 ## [1.8.0] — 2026-12-05
 

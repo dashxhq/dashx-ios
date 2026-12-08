@@ -112,12 +112,21 @@ public struct DashXNotificationData: Decodable {
         interruptionLevel = try container.decodeIfPresent(String.self, forKey: .interruptionLevel)
     }
 
-    /// Whether there is anything to show: a title, a body or an image. A silent push whose
+    /// `image` as a URL the SDK can download: absolute, `http` or `https`, with a host.
+    /// `nil` for anything else, such as a relative path, which `URL(string:)` would still accept.
+    public var imageURL: URL? {
+        guard let image,
+              let url = URL(string: image),
+              let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty
+        else { return nil }
+        return url
+    }
+
+    /// Whether there is anything to show: a title, a body or an ``imageURL``. A silent push whose
     /// `dashx` block carries none of them must not be turned into a local notification.
     public var hasDisplayableContent: Bool {
-        if !title.isEmpty || !body.isEmpty { return true }
-        guard let image else { return false }
-        return URL(string: image) != nil
+        !title.isEmpty || !body.isEmpty || imageURL != nil
     }
 
     /// Resolves navigation for the main notification tap or an action button (when `actionIdentifier` matches ``ActionButton/identifier``).

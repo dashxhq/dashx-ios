@@ -261,9 +261,28 @@ final class DashXNotificationDataTests: XCTestCase {
         XCTAssertFalse(try decode(#"{"id":"n7"}"#).hasDisplayableContent)
         XCTAssertFalse(try decode(#"{"id":"n7","title":"","body":"","url":"https://dashx.com"}"#).hasDisplayableContent)
         XCTAssertFalse(try decode(#"{"id":"n7","image":""}"#).hasDisplayableContent)
+        XCTAssertFalse(try decode(#"{"id":"n7","image":"image.png"}"#).hasDisplayableContent)
         XCTAssertTrue(try decode(#"{"id":"n7","title":"T"}"#).hasDisplayableContent)
         XCTAssertTrue(try decode(#"{"id":"n7","body":"B"}"#).hasDisplayableContent)
+        XCTAssertTrue(try decode(#"{"id":"n7","body":"B","image":"image.png"}"#).hasDisplayableContent)
         XCTAssertTrue(try decode(#"{"id":"n7","image":"https://example.com/img.png"}"#).hasDisplayableContent)
+    }
+
+    func testImageURLRequiresAnAbsoluteHTTPURLWithAHost() throws {
+        func imageURL(_ image: String) throws -> URL? {
+            let json = try JSONSerialization.data(withJSONObject: ["id": "n8", "image": image])
+            return try JSONDecoder().decode(DashXNotificationData.self, from: json).imageURL
+        }
+
+        XCTAssertNil(try JSONDecoder().decode(DashXNotificationData.self, from: #"{"id":"n8"}"#.data(using: .utf8)!).imageURL)
+        for rejected in ["", "image.png", "/img/a.png", "//example.com/a.png", "not a url",
+                         "ftp://example.com/a.png", "file:///tmp/a.png", "data:image/png;base64,AAAA", "https:///a.png"]
+        {
+            XCTAssertNil(try imageURL(rejected), rejected)
+        }
+        for accepted in ["https://example.com/img.png", "http://example.com/img.png", "HTTPS://Example.com/img.png"] {
+            XCTAssertEqual(try imageURL(accepted), URL(string: accepted), accepted)
+        }
     }
 
     func testPayloadWithoutIdIsNotDecoded() {

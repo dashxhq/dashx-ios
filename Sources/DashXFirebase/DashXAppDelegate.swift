@@ -165,15 +165,19 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
 
         registerDashXNotificationCategoryIfNeeded(from: userInfo)
 
-        if let imagePath = dashxData.image,
-           let imageURL = URL(string: imagePath)
-        {
-            createNotificationWithImage(id: dashxData.id, imageURL: imageURL, content: notificationContent)
-        } else {
-            createNotification(id: dashxData.id, content: notificationContent)
+        guard let imageURL = dashxData.imageURL else {
+            createNotification(id: dashxData.id, content: notificationContent, completionHandler: completionHandler)
+            return
         }
 
-        completionHandler(.newData)
+        attachImage(from: imageURL, id: dashxData.id, to: notificationContent) {
+            if notificationContent.attachments.isEmpty, dashxData.title.isEmpty, dashxData.body.isEmpty {
+                DashXLog.e(tag: #function, "Skipping notification \(dashxData.id): its image could not be attached and it has no title or body")
+                completionHandler(.failed)
+                return
+            }
+            self.createNotification(id: dashxData.id, content: notificationContent, completionHandler: completionHandler)
+        }
     }
 
     // MARK: - Push Notifications handlers
@@ -270,42 +274,58 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
 }
 
 extension DashXAppDelegate {
-    private func createNotification(id: String, content: UNMutableNotificationContent) {
+    /// iOS allows `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` 30 seconds
+    /// to call its completion handler, so the image download gives up well before that.
+    private static let imageDownloadSession: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForResource = 20
+        return URLSession(configuration: configuration)
+    }()
+
+    private func createNotification(id: String,
+                                    content: UNMutableNotificationContent,
+                                    completionHandler: @escaping (UIBackgroundFetchResult) -> Void)
+    {
         let request = UNNotificationRequest(identifier: id, content: content, trigger: nil)
 
         UNUserNotificationCenter.current().add(request) { error in
             if let error = error {
                 DashXLog.e(tag: #function, "Failed to schedule notification request: \(error.localizedDescription)")
+                completionHandler(.failed)
             } else {
                 DashXLog.d(tag: #function, "Notification request added successfully.")
+                completionHandler(.newData)
             }
         }
     }
 
-    private func createNotificationWithImage(id: String,
-                                             imageURL: URL,
-                                             content: UNMutableNotificationContent)
+    /// Attaches the image at `imageURL` to `content` when it can, then calls `completion` either way,
+    /// so a failed download leaves the notification to be shown without its image.
+    private func attachImage(from imageURL: URL,
+                             id: String,
+                             to content: UNMutableNotificationContent,
+                             completion: @escaping () -> Void)
     {
-        let task = URLSession.shared.downloadTask(with: imageURL) { location, _, error in
-            guard let location = location, error == nil else {
+        let task = Self.imageDownloadSession.downloadTask(with: imageURL) { location, response, error in
+            defer { completion() }
+
+            guard let location, error == nil else {
+                DashXLog.e(tag: #function, "Failed to download notification image: \(error?.localizedDescription ?? "no file")")
+                return
+            }
+            if let statusCode = (response as? HTTPURLResponse)?.statusCode, !(200 ..< 300).contains(statusCode) {
+                DashXLog.e(tag: #function, "Failed to download notification image: HTTP \(statusCode)")
                 return
             }
 
-            // Create a temporary file URL to save the downloaded image
-            let tmpDirectoryURL = FileManager.default.temporaryDirectory
-            let uuid = UUID().uuidString
-            let tmpFileURL = tmpDirectoryURL.appendingPathComponent(uuid + ".png")
+            let tmpFileURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
 
             do {
-                // Move the downloaded file to the temporary file URL
                 try FileManager.default.moveItem(at: location, to: tmpFileURL)
-
-                // Create the notification attachment from the temporary file URL
                 let attachment = try UNNotificationAttachment(identifier: "\(id)-attachment", url: tmpFileURL, options: nil)
                 content.attachments = [attachment]
-                self.createNotification(id: id, content: content)
             } catch {
-                DashXLog.e(tag: #function, "Error moving file: \(error.localizedDescription)")
+                DashXLog.e(tag: #function, "Failed to attach notification image: \(error.localizedDescription)")
             }
         }
         task.resume()

@@ -16466,7 +16466,8 @@
             "moduleName": "DashX",
             "declAttributes": [
               "HasStorage",
-              "AccessControl"
+              "AccessControl",
+              "RawDocComment"
             ],
             "isLet": true,
             "hasStorage": true,
@@ -16510,7 +16511,8 @@
             "moduleName": "DashX",
             "declAttributes": [
               "HasStorage",
-              "AccessControl"
+              "AccessControl",
+              "RawDocComment"
             ],
             "isLet": true,
             "hasStorage": true,
@@ -17829,6 +17831,104 @@
             ],
             "throwing": true,
             "init_kind": "Designated"
+          },
+          {
+            "kind": "Var",
+            "name": "imageURL",
+            "printedName": "imageURL",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.URL?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "URL",
+                    "printedName": "Foundation.URL",
+                    "usr": "s:10Foundation3URLV"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A17XNotificationDataV8imageURL10Foundation0E0VSgvp",
+            "mangledName": "$s5DashX0A17XNotificationDataV8imageURL10Foundation0E0VSgvp",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Foundation.URL?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "URL",
+                        "printedName": "Foundation.URL",
+                        "usr": "s:10Foundation3URLV"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A17XNotificationDataV8imageURL10Foundation0E0VSgvg",
+                "mangledName": "$s5DashX0A17XNotificationDataV8imageURL10Foundation0E0VSgvg",
+                "moduleName": "DashX",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "hasDisplayableContent",
+            "printedName": "hasDisplayableContent",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A17XNotificationDataV21hasDisplayableContentSbvp",
+            "mangledName": "$s5DashX0A17XNotificationDataV21hasDisplayableContentSbvp",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A17XNotificationDataV21hasDisplayableContentSbvg",
+                "mangledName": "$s5DashX0A17XNotificationDataV21hasDisplayableContentSbvg",
+                "moduleName": "DashX",
+                "accessorKind": "get"
+              }
+            ]
           },
           {
             "kind": "Function",
@@ -23823,7 +23923,7 @@
       "kind": "StringLiteral",
       "offset": 759,
       "length": 7,
-      "value": "\"1.8.0\""
+      "value": "\"1.8.1\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
@@ -24829,42 +24929,42 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4080,
+      "offset": 4257,
       "length": 16,
       "value": "\"action_buttons\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4123,
+      "offset": 4300,
       "length": 13,
       "value": "\"screen_name\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4163,
+      "offset": 4340,
       "length": 13,
       "value": "\"screen_data\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4204,
+      "offset": 4381,
       "length": 14,
       "value": "\"click_action\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4246,
+      "offset": 4423,
       "length": 14,
       "value": "\"rich_landing\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXCore\/DashXNotificationModels.swift",
       "kind": "StringLiteral",
-      "offset": 4294,
+      "offset": 4471,
       "length": 20,
       "value": "\"interruption_level\""
     },

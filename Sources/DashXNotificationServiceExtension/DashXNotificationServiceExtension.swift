@@ -85,7 +85,7 @@ open class DashXNotificationService: UNNotificationServiceExtension {
             }
         }
 
-        if let imageString = dashx?.image, let imageURL = URL(string: imageString) {
+        if let imageURL = dashx?.imageURL {
             downloadAttachment(from: imageURL) { attachment in
                 if let attachment {
                     content.attachments = [attachment]
