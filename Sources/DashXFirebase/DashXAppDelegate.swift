@@ -136,6 +136,11 @@ open class DashXAppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificat
             return
         }
 
+        guard dashxData.hasDisplayableContent else {
+            completionHandler(.noData)
+            return
+        }
+
         let notificationContent = UNMutableNotificationContent()
         notificationContent.sound = UNNotificationSound.default
         notificationContent.title = dashxData.title

@@ -2,6 +2,19 @@
 
 All notable changes to `dashx-ios` are documented in this file. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- **A notification without a title or without a body is recognised as a DashX notification.**
+  The payload's `dashx` block leaves out `title` and `body` when the notification has none, and
+  `DashXNotificationData` required both, so `dashxNotificationData()` returned `nil` for such a
+  notification: its delivered, clicked and dismissed statuses were not tracked, a tap resolved to no
+  navigation action, and `dashxNotificationUrl()` returned `nil`. Both now decode to an empty string
+  when absent. Their type is unchanged, so no code needs updating. A silent push whose `dashx` block
+  has no title, body or image is still not shown: `DashXAppDelegate` skips it, and
+  `DashXNotificationData.hasDisplayableContent` tells you whether there is anything to show.
+
 ## [1.8.0] — 2026-12-05
 
 ### Breaking
