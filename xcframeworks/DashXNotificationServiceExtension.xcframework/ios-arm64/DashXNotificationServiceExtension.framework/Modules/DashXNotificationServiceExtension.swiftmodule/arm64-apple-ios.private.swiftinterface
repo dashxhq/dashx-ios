@@ -72,6 +72,12 @@ public struct DashXNotificationData : Swift::Decodable {
     }
   }
   public init(from decoder: any Swift::Decoder) throws
+  public var imageURL: Foundation::URL? {
+    get
+  }
+  public var hasDisplayableContent: Swift::Bool {
+    get
+  }
   public func navigationAction(forActionIdentifier actionIdentifier: Swift::String) -> DashXNotificationServiceExtension::NavigationAction?
 }
 public typealias DashXNotificationMessage = [Swift::AnyHashable : Any]
