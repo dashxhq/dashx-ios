@@ -2,6 +2,7 @@
 // swift-compiler-version: Apple Swift version 6.4.2 effective-5.10 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
 // swift-module-flags: -target arm64-apple-ios15.0-simulator -enable-objc-interop -enable-library-evolution -language-mode 5 -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name DashX -package-name DashX
 // swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.2
+import ActivityKit
 import AdSupport
 import AppTrackingTransparency
 import Foundation
@@ -389,6 +390,11 @@ extension DashX::DashXConnectionState : Swift::CustomStringConvertible {
 }
 public protocol DashXConnectionStateListener : AnyObject {
   func onConnectionStateChanged(_ state: DashX::DashXConnectionState)
+}
+@available(iOS 16.1, *)
+public enum DashXLiveActivities {
+  public static func register<Attributes>(_ type: Attributes.Type, activityType: Swift::String = String(describing: Attributes.self), activityKey: Swift::KeyPath<Attributes, Swift::String>) where Attributes : ActivityKit::ActivityAttributes
+  public static func track<Attributes>(activityKey: Swift::String, activity: ActivityKit::Activity<Attributes>, activityType: Swift::String = String(describing: Attributes.self)) where Attributes : ActivityKit::ActivityAttributes
 }
 @_hasMissingDesignatedInitializers public class DashXLog {
   public enum LogLevel : Swift::Int {

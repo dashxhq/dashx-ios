@@ -16,14 +16,18 @@ extension DashXGql {
       longitude: GraphQLNullable<Decimal> = nil,
       city: GraphQLNullable<String> = nil,
       country: GraphQLNullable<String> = nil,
-      speed: GraphQLNullable<Decimal> = nil
+      speed: GraphQLNullable<Decimal> = nil,
+      countryCode: GraphQLNullable<String> = nil,
+      region: GraphQLNullable<String> = nil
     ) {
       __data = InputDict([
         "latitude": latitude,
         "longitude": longitude,
         "city": city,
         "country": country,
-        "speed": speed
+        "speed": speed,
+        "countryCode": countryCode,
+        "region": region
       ])
     }
 
@@ -50,6 +54,16 @@ extension DashXGql {
     var speed: GraphQLNullable<Decimal> {
       get { __data["speed"] }
       set { __data["speed"] = newValue }
+    }
+
+    var countryCode: GraphQLNullable<String> {
+      get { __data["countryCode"] }
+      set { __data["countryCode"] = newValue }
+    }
+
+    var region: GraphQLNullable<String> {
+      get { __data["region"] }
+      set { __data["region"] = newValue }
     }
   }
 

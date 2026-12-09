@@ -1,0 +1,5 @@
+mutation RegisterLiveActivityPushToStartToken($input: RegisterLiveActivityPushToStartTokenInput!) {
+    registerLiveActivityPushToStartToken(input: $input) {
+        success
+    }
+}

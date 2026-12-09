@@ -41,13 +41,16 @@ extension DashXGql {
       case "Message": return DashXGql.Objects.Message
       case "Mutation": return DashXGql.Objects.Mutation
       case "Query": return DashXGql.Objects.Query
+      case "RegisterLiveActivityPushToStartTokenResponse": return DashXGql.Objects.RegisterLiveActivityPushToStartTokenResponse
       case "SaveStoredPreferencesResponse": return DashXGql.Objects.SaveStoredPreferencesResponse
       case "SummarizeInAppChatConversationsResponse": return DashXGql.Objects.SummarizeInAppChatConversationsResponse
       case "SummarizeInAppChatMessagesResponse": return DashXGql.Objects.SummarizeInAppChatMessagesResponse
       case "SummarizeInAppChatUnreadResponse": return DashXGql.Objects.SummarizeInAppChatUnreadResponse
       case "TrackEventResponse": return DashXGql.Objects.TrackEventResponse
+      case "TrackLiveActivityEventResponse": return DashXGql.Objects.TrackLiveActivityEventResponse
       case "TrackMessageResponse": return DashXGql.Objects.TrackMessageResponse
       case "UnsubscribeContactResponse": return DashXGql.Objects.UnsubscribeContactResponse
+      case "UpsertLiveActivitySubscriptionResponse": return DashXGql.Objects.UpsertLiveActivitySubscriptionResponse
       default: return nil
       }
     }

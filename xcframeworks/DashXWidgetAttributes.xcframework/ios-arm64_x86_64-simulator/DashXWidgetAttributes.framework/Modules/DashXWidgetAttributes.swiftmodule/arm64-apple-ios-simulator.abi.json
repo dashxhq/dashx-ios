@@ -1,0 +1,3035 @@
+{
+  "ABIRoot": {
+    "kind": "Root",
+    "name": "DashXWidgetAttributes",
+    "printedName": "DashXWidgetAttributes",
+    "children": [
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "DashXWidgetAttributes"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "DashXAnyCodable",
+        "printedName": "DashXAnyCodable",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "null",
+            "printedName": "null",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(DashXWidgetAttributes.DashXAnyCodable.Type) -> DashXWidgetAttributes.DashXAnyCodable",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXAnyCodable",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                    "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO4nullyA2CmF",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO4nullyA2CmF",
+            "moduleName": "DashXWidgetAttributes"
+          },
+          {
+            "kind": "Var",
+            "name": "bool",
+            "printedName": "bool",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(DashXWidgetAttributes.DashXAnyCodable.Type) -> (Swift.Bool) -> DashXWidgetAttributes.DashXAnyCodable",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(Swift.Bool) -> DashXWidgetAttributes.DashXAnyCodable",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO4boolyACSbcACmF",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO4boolyACSbcACmF",
+            "moduleName": "DashXWidgetAttributes"
+          },
+          {
+            "kind": "Var",
+            "name": "int",
+            "printedName": "int",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(DashXWidgetAttributes.DashXAnyCodable.Type) -> (Swift.Int) -> DashXWidgetAttributes.DashXAnyCodable",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(Swift.Int) -> DashXWidgetAttributes.DashXAnyCodable",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Int",
+                        "printedName": "Swift.Int",
+                        "usr": "s:Si"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO3intyACSicACmF",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO3intyACSicACmF",
+            "moduleName": "DashXWidgetAttributes"
+          },
+          {
+            "kind": "Var",
+            "name": "double",
+            "printedName": "double",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(DashXWidgetAttributes.DashXAnyCodable.Type) -> (Swift.Double) -> DashXWidgetAttributes.DashXAnyCodable",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(Swift.Double) -> DashXWidgetAttributes.DashXAnyCodable",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Double",
+                        "printedName": "Swift.Double",
+                        "usr": "s:Sd"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO6doubleyACSdcACmF",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO6doubleyACSdcACmF",
+            "moduleName": "DashXWidgetAttributes"
+          },
+          {
+            "kind": "Var",
+            "name": "string",
+            "printedName": "string",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(DashXWidgetAttributes.DashXAnyCodable.Type) -> (Swift.String) -> DashXWidgetAttributes.DashXAnyCodable",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(Swift.String) -> DashXWidgetAttributes.DashXAnyCodable",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO6stringyACSScACmF",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO6stringyACSScACmF",
+            "moduleName": "DashXWidgetAttributes"
+          },
+          {
+            "kind": "Var",
+            "name": "array",
+            "printedName": "array",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(DashXWidgetAttributes.DashXAnyCodable.Type) -> ([DashXWidgetAttributes.DashXAnyCodable]) -> DashXWidgetAttributes.DashXAnyCodable",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "([DashXWidgetAttributes.DashXAnyCodable]) -> DashXWidgetAttributes.DashXAnyCodable",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Array",
+                        "printedName": "[DashXWidgetAttributes.DashXAnyCodable]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "DashXAnyCodable",
+                            "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                          }
+                        ],
+                        "usr": "s:Sa"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO5arrayyACSayACGcACmF",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO5arrayyACSayACGcACmF",
+            "moduleName": "DashXWidgetAttributes"
+          },
+          {
+            "kind": "Var",
+            "name": "object",
+            "printedName": "object",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(DashXWidgetAttributes.DashXAnyCodable.Type) -> ([Swift.String : DashXWidgetAttributes.DashXAnyCodable]) -> DashXWidgetAttributes.DashXAnyCodable",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "([Swift.String : DashXWidgetAttributes.DashXAnyCodable]) -> DashXWidgetAttributes.DashXAnyCodable",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Dictionary",
+                        "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "DashXAnyCodable",
+                            "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                          }
+                        ],
+                        "usr": "s:SD"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO6objectyACSDySSACGcACmF",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO6objectyACSDySSACGcACmF",
+            "moduleName": "DashXWidgetAttributes"
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(from:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DashXAnyCodable",
+                "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Decoder",
+                "printedName": "any Swift.Decoder",
+                "usr": "s:s7DecoderP"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO4fromACs7Decoder_p_tKcfc",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO4fromACs7Decoder_p_tKcfc",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "throwing": true,
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Function",
+            "name": "encode",
+            "printedName": "encode(to:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Encoder",
+                "printedName": "any Swift.Encoder",
+                "usr": "s:s7EncoderP"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO6encode2toys7Encoder_p_tKF",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO6encode2toys7Encoder_p_tKF",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Var",
+            "name": "stringValue",
+            "printedName": "stringValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO11stringValueSSSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO11stringValueSSSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.String?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO11stringValueSSSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO11stringValueSSSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "boolValue",
+            "printedName": "boolValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.Bool?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO9boolValueSbSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO9boolValueSbSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.Bool?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO9boolValueSbSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO9boolValueSbSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "intValue",
+            "printedName": "intValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.Int?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO8intValueSiSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO8intValueSiSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.Int?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Int",
+                        "printedName": "Swift.Int",
+                        "usr": "s:Si"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO8intValueSiSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO8intValueSiSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "doubleValue",
+            "printedName": "doubleValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.Double?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Double",
+                    "printedName": "Swift.Double",
+                    "usr": "s:Sd"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO11doubleValueSdSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO11doubleValueSdSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.Double?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Double",
+                        "printedName": "Swift.Double",
+                        "usr": "s:Sd"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO11doubleValueSdSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO11doubleValueSdSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "arrayValue",
+            "printedName": "arrayValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "[DashXWidgetAttributes.DashXAnyCodable]?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Array",
+                    "printedName": "[DashXWidgetAttributes.DashXAnyCodable]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:Sa"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO10arrayValueSayACGSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO10arrayValueSayACGSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "[DashXWidgetAttributes.DashXAnyCodable]?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Array",
+                        "printedName": "[DashXWidgetAttributes.DashXAnyCodable]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "DashXAnyCodable",
+                            "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                          }
+                        ],
+                        "usr": "s:Sa"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO10arrayValueSayACGSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO10arrayValueSayACGSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "objectValue",
+            "printedName": "objectValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Dictionary",
+                    "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:SD"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO11objectValueSDySSACGSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO11objectValueSDySSACGSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Dictionary",
+                        "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "DashXAnyCodable",
+                            "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                          }
+                        ],
+                        "usr": "s:SD"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO11objectValueSDySSACGSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO11objectValueSDySSACGSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Subscript",
+            "name": "subscript",
+            "printedName": "subscript(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "DashXWidgetAttributes.DashXAnyCodable?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXAnyCodable",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                    "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Subscript",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableOyACSgSScip",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableOyACSgSScip",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableOyACSgSScig",
+                "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableOyACSgSScig",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "hashValue",
+            "printedName": "hashValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO9hashValueSivp",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO9hashValueSivp",
+            "moduleName": "DashXWidgetAttributes",
+            "implicit": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO9hashValueSivg",
+                "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO9hashValueSivg",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Function",
+            "name": "hash",
+            "printedName": "hash(into:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Hasher",
+                "printedName": "Swift.Hasher",
+                "paramValueOwnership": "InOut",
+                "usr": "s:s6HasherV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO4hash4intoys6HasherVz_tF",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO4hash4intoys6HasherVz_tF",
+            "moduleName": "DashXWidgetAttributes",
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "==",
+            "printedName": "==(_:_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXAnyCodable",
+                "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXAnyCodable",
+                "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO2eeoiySbAC_ACtFZ",
+            "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO2eeoiySbAC_ACtFZ",
+            "moduleName": "DashXWidgetAttributes",
+            "static": true,
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Enum",
+        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO",
+        "mangledName": "$s21DashXWidgetAttributes0A11XAnyCodableO",
+        "moduleName": "DashXWidgetAttributes",
+        "declAttributes": [
+          "AccessControl",
+          "RawDocComment"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Encodable",
+            "printedName": "Encodable",
+            "usr": "s:SE",
+            "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Decodable",
+            "printedName": "Decodable",
+            "usr": "s:Se",
+            "mangledName": "$sSe"
+          }
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "ActivityKit",
+        "printedName": "ActivityKit",
+        "declKind": "Import",
+        "moduleName": "DashXWidgetAttributes"
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "DashXWidgetAttributes"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "DashXDefaultActivityAttributes",
+        "printedName": "DashXDefaultActivityAttributes",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "activityKey",
+            "printedName": "activityKey",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvp",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvg",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvg",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessorKind": "get"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Set",
+                "printedName": "Set()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvs",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvs",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessorKind": "set"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Modify",
+                "printedName": "Modify()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvM",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvM",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "intro_iOS": "16.1",
+                "declAttributes": [
+                  "Available"
+                ],
+                "accessorKind": "_modify"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "attributes",
+            "printedName": "attributes",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Dictionary",
+                "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXAnyCodable",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                    "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                  }
+                ],
+                "usr": "s:SD"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V10attributesSDySSAA0A11XAnyCodableOGvp",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V10attributesSDySSAA0A11XAnyCodableOGvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Dictionary",
+                    "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:SD"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V10attributesSDySSAA0A11XAnyCodableOGvg",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V10attributesSDySSAA0A11XAnyCodableOGvg",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessorKind": "get"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Set",
+                "printedName": "Set()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Dictionary",
+                    "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:SD"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V10attributesSDySSAA0A11XAnyCodableOGvs",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V10attributesSDySSAA0A11XAnyCodableOGvs",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessorKind": "set"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Modify",
+                "printedName": "Modify()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V10attributesSDySSAA0A11XAnyCodableOGvM",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V10attributesSDySSAA0A11XAnyCodableOGvM",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "intro_iOS": "16.1",
+                "declAttributes": [
+                  "Available"
+                ],
+                "accessorKind": "_modify"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(activityKey:attributes:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DashXDefaultActivityAttributes",
+                "printedName": "DashXWidgetAttributes.DashXDefaultActivityAttributes",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Dictionary",
+                "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXAnyCodable",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                    "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:SD"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKey10attributesACSS_SDySSAA0A11XAnyCodableOGtcfc",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKey10attributesACSS_SDySSAA0A11XAnyCodableOGtcfc",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Subscript",
+            "name": "subscript",
+            "printedName": "subscript(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "DashXWidgetAttributes.DashXAnyCodable?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXAnyCodable",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                    "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Subscript",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0VyAA0A11XAnyCodableOSgSScip",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0VyAA0A11XAnyCodableOSgSScip",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0VyAA0A11XAnyCodableOSgSScig",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0VyAA0A11XAnyCodableOSgSScig",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(from:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DashXDefaultActivityAttributes",
+                "printedName": "DashXWidgetAttributes.DashXDefaultActivityAttributes",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Decoder",
+                "printedName": "any Swift.Decoder",
+                "usr": "s:s7DecoderP"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V4fromACs7Decoder_p_tKcfc",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V4fromACs7Decoder_p_tKcfc",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "throwing": true,
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Function",
+            "name": "encode",
+            "printedName": "encode(to:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Encoder",
+                "printedName": "any Swift.Encoder",
+                "usr": "s:s7EncoderP"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V6encode2toys7Encoder_p_tKF",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V6encode2toys7Encoder_p_tKF",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Var",
+            "name": "hashValue",
+            "printedName": "hashValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V9hashValueSivp",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V9hashValueSivp",
+            "moduleName": "DashXWidgetAttributes",
+            "implicit": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V9hashValueSivg",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V9hashValueSivg",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Function",
+            "name": "hash",
+            "printedName": "hash(into:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Hasher",
+                "printedName": "Swift.Hasher",
+                "paramValueOwnership": "InOut",
+                "usr": "s:s6HasherV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V4hash4intoys6HasherVz_tF",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V4hash4intoys6HasherVz_tF",
+            "moduleName": "DashXWidgetAttributes",
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "==",
+            "printedName": "==(_:_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXDefaultActivityAttributes",
+                "printedName": "DashXWidgetAttributes.DashXDefaultActivityAttributes",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXDefaultActivityAttributes",
+                "printedName": "DashXWidgetAttributes.DashXDefaultActivityAttributes",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V2eeoiySbAC_ACtFZ",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V2eeoiySbAC_ACtFZ",
+            "moduleName": "DashXWidgetAttributes",
+            "static": true,
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Struct",
+        "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V",
+        "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V",
+        "moduleName": "DashXWidgetAttributes",
+        "intro_iOS": "16.1",
+        "declAttributes": [
+          "AccessControl",
+          "Available",
+          "RawDocComment"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "ActivityAttributes",
+            "printedName": "ActivityAttributes",
+            "children": [
+              {
+                "kind": "TypeWitness",
+                "name": "ContentState",
+                "printedName": "ContentState",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXLiveActivityState",
+                    "printedName": "DashXWidgetAttributes.DashXLiveActivityState",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV"
+                  }
+                ]
+              }
+            ],
+            "usr": "s:11ActivityKit0A10AttributesP",
+            "mangledName": "$s11ActivityKit0A10AttributesP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Decodable",
+            "printedName": "Decodable",
+            "usr": "s:Se",
+            "mangledName": "$sSe"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Encodable",
+            "printedName": "Encodable",
+            "usr": "s:SE",
+            "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          }
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "DashXWidgetAttributes"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "DashXLiveActivityState",
+        "printedName": "DashXLiveActivityState",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "values",
+            "printedName": "values",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Dictionary",
+                "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXAnyCodable",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                    "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                  }
+                ],
+                "usr": "s:SD"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvp",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Dictionary",
+                    "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:SD"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvg",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvg",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessorKind": "get"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Set",
+                "printedName": "Set()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Dictionary",
+                    "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:SD"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvs",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvs",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessorKind": "set"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Modify",
+                "printedName": "Modify()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvM",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvM",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessorKind": "_modify"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(values:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveActivityState",
+                "printedName": "DashXWidgetAttributes.DashXLiveActivityState",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Dictionary",
+                "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXAnyCodable",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                    "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:SD"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6valuesACSDySSAA0A11XAnyCodableOG_tcfc",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6valuesACSDySSAA0A11XAnyCodableOG_tcfc",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(from:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveActivityState",
+                "printedName": "DashXWidgetAttributes.DashXLiveActivityState",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Decoder",
+                "printedName": "any Swift.Decoder",
+                "usr": "s:s7DecoderP"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV4fromACs7Decoder_p_tKcfc",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV4fromACs7Decoder_p_tKcfc",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "throwing": true,
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Function",
+            "name": "encode",
+            "printedName": "encode(to:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Encoder",
+                "printedName": "any Swift.Encoder",
+                "usr": "s:s7EncoderP"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6encode2toys7Encoder_p_tKF",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6encode2toys7Encoder_p_tKF",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Subscript",
+            "name": "subscript",
+            "printedName": "subscript(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "DashXWidgetAttributes.DashXAnyCodable?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXAnyCodable",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                    "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Subscript",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateVyAA0A11XAnyCodableOSgSScip",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateVyAA0A11XAnyCodableOSgSScip",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "DashXWidgetAttributes.DashXAnyCodable?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateVyAA0A11XAnyCodableOSgSScig",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateVyAA0A11XAnyCodableOSgSScig",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "title",
+            "printedName": "title",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV5titleSSSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV5titleSSSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.String?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV5titleSSSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV5titleSSSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "body",
+            "printedName": "body",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV4bodySSSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV4bodySSSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.String?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV4bodySSSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV4bodySSSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "shortCriticalText",
+            "printedName": "shortCriticalText",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV17shortCriticalTextSSSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV17shortCriticalTextSSSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.String?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV17shortCriticalTextSSSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV17shortCriticalTextSSSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "eta",
+            "printedName": "eta",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.Date?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Date",
+                    "printedName": "Foundation.Date",
+                    "usr": "s:10Foundation4DateV"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV3eta10Foundation4DateVSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV3eta10Foundation4DateVSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Foundation.Date?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Date",
+                        "printedName": "Foundation.Date",
+                        "usr": "s:10Foundation4DateV"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV3eta10Foundation4DateVSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV3eta10Foundation4DateVSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "progress",
+            "printedName": "progress",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Progress",
+                    "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8progressAC8ProgressVSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8progressAC8ProgressVSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Progress",
+                        "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress",
+                        "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8progressAC8ProgressVSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8progressAC8ProgressVSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "custom",
+            "printedName": "custom",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Dictionary",
+                    "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:SD"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6customSDySSAA0A11XAnyCodableOGSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6customSDySSAA0A11XAnyCodableOGSgvp",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Dictionary",
+                        "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "DashXAnyCodable",
+                            "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                          }
+                        ],
+                        "usr": "s:SD"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6customSDySSAA0A11XAnyCodableOGSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6customSDySSAA0A11XAnyCodableOGSgvg",
+                "moduleName": "DashXWidgetAttributes",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "TypeDecl",
+            "name": "Progress",
+            "printedName": "Progress",
+            "children": [
+              {
+                "kind": "Var",
+                "name": "values",
+                "printedName": "values",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Dictionary",
+                    "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXAnyCodable",
+                        "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                        "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                      }
+                    ],
+                    "usr": "s:SD"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvp",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvp",
+                "moduleName": "DashXWidgetAttributes",
+                "declAttributes": [
+                  "HasStorage",
+                  "AccessControl"
+                ],
+                "hasStorage": true,
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Dictionary",
+                        "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "DashXAnyCodable",
+                            "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                          }
+                        ],
+                        "usr": "s:SD"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvg",
+                    "moduleName": "DashXWidgetAttributes",
+                    "implicit": true,
+                    "accessorKind": "get"
+                  },
+                  {
+                    "kind": "Accessor",
+                    "name": "Set",
+                    "printedName": "Set()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Dictionary",
+                        "printedName": "[Swift.String : DashXWidgetAttributes.DashXAnyCodable]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "DashXAnyCodable",
+                            "printedName": "DashXWidgetAttributes.DashXAnyCodable",
+                            "usr": "s:21DashXWidgetAttributes0A11XAnyCodableO"
+                          }
+                        ],
+                        "usr": "s:SD"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvs",
+                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvs",
+                    "moduleName": "DashXWidgetAttributes",
+                    "implicit": true,
+                    "accessorKind": "set"
+                  },
+                  {
+                    "kind": "Accessor",
+                    "name": "Modify",
+                    "printedName": "Modify()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvM",
+                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvM",
+                    "moduleName": "DashXWidgetAttributes",
+                    "implicit": true,
+                    "accessorKind": "_modify"
+                  }
+                ]
+              },
+              {
+                "kind": "Var",
+                "name": "current",
+                "printedName": "current",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.Double?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Double",
+                        "printedName": "Swift.Double",
+                        "usr": "s:Sd"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV7currentSdSgvp",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV7currentSdSgvp",
+                "moduleName": "DashXWidgetAttributes",
+                "declAttributes": [
+                  "AccessControl"
+                ],
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Swift.Double?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Double",
+                            "printedName": "Swift.Double",
+                            "usr": "s:Sd"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV7currentSdSgvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV7currentSdSgvg",
+                    "moduleName": "DashXWidgetAttributes",
+                    "accessorKind": "get"
+                  }
+                ]
+              },
+              {
+                "kind": "Var",
+                "name": "total",
+                "printedName": "total",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.Double?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Double",
+                        "printedName": "Swift.Double",
+                        "usr": "s:Sd"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5totalSdSgvp",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5totalSdSgvp",
+                "moduleName": "DashXWidgetAttributes",
+                "declAttributes": [
+                  "AccessControl"
+                ],
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Swift.Double?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Double",
+                            "printedName": "Swift.Double",
+                            "usr": "s:Sd"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5totalSdSgvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5totalSdSgvg",
+                    "moduleName": "DashXWidgetAttributes",
+                    "accessorKind": "get"
+                  }
+                ]
+              },
+              {
+                "kind": "Var",
+                "name": "isIndeterminate",
+                "printedName": "isIndeterminate",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV15isIndeterminateSbvp",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV15isIndeterminateSbvp",
+                "moduleName": "DashXWidgetAttributes",
+                "declAttributes": [
+                  "AccessControl"
+                ],
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV15isIndeterminateSbvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV15isIndeterminateSbvg",
+                    "moduleName": "DashXWidgetAttributes",
+                    "accessorKind": "get"
+                  }
+                ]
+              },
+              {
+                "kind": "Var",
+                "name": "color",
+                "printedName": "color",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.String?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5colorSSSgvp",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5colorSSSgvp",
+                "moduleName": "DashXWidgetAttributes",
+                "declAttributes": [
+                  "AccessControl"
+                ],
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Swift.String?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5colorSSSgvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5colorSSSgvg",
+                    "moduleName": "DashXWidgetAttributes",
+                    "accessorKind": "get"
+                  }
+                ]
+              },
+              {
+                "kind": "Var",
+                "name": "fraction",
+                "printedName": "fraction",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.Double?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Double",
+                        "printedName": "Swift.Double",
+                        "usr": "s:Sd"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV8fractionSdSgvp",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV8fractionSdSgvp",
+                "moduleName": "DashXWidgetAttributes",
+                "declAttributes": [
+                  "AccessControl",
+                  "RawDocComment"
+                ],
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Swift.Double?",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Double",
+                            "printedName": "Swift.Double",
+                            "usr": "s:Sd"
+                          }
+                        ],
+                        "usr": "s:Sq"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV8fractionSdSgvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV8fractionSdSgvg",
+                    "moduleName": "DashXWidgetAttributes",
+                    "accessorKind": "get"
+                  }
+                ]
+              },
+              {
+                "kind": "Var",
+                "name": "hashValue",
+                "printedName": "hashValue",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV9hashValueSivp",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV9hashValueSivp",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Int",
+                        "printedName": "Swift.Int",
+                        "usr": "s:Si"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV9hashValueSivg",
+                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV9hashValueSivg",
+                    "moduleName": "DashXWidgetAttributes",
+                    "implicit": true,
+                    "accessorKind": "get"
+                  }
+                ]
+              },
+              {
+                "kind": "Function",
+                "name": "hash",
+                "printedName": "hash(into:)",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Hasher",
+                    "printedName": "Swift.Hasher",
+                    "paramValueOwnership": "InOut",
+                    "usr": "s:s6HasherV"
+                  }
+                ],
+                "declKind": "Func",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV4hash4intoys6HasherVz_tF",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV4hash4intoys6HasherVz_tF",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "funcSelfKind": "NonMutating"
+              },
+              {
+                "kind": "Function",
+                "name": "==",
+                "printedName": "==(_:_:)",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Progress",
+                    "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Progress",
+                    "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress",
+                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV"
+                  }
+                ],
+                "declKind": "Func",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV2eeoiySbAE_AEtFZ",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV2eeoiySbAE_AEtFZ",
+                "moduleName": "DashXWidgetAttributes",
+                "static": true,
+                "implicit": true,
+                "funcSelfKind": "NonMutating"
+              }
+            ],
+            "declKind": "Struct",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV",
+            "moduleName": "DashXWidgetAttributes",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "conformances": [
+              {
+                "kind": "Conformance",
+                "name": "Copyable",
+                "printedName": "Copyable",
+                "usr": "s:s8CopyableP",
+                "mangledName": "$ss8CopyableP"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Escapable",
+                "printedName": "Escapable",
+                "usr": "s:s9EscapableP",
+                "mangledName": "$ss9EscapableP"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Hashable",
+                "printedName": "Hashable",
+                "usr": "s:SH",
+                "mangledName": "$sSH"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Sendable",
+                "printedName": "Sendable",
+                "usr": "s:s8SendableP",
+                "mangledName": "$ss8SendableP"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Equatable",
+                "printedName": "Equatable",
+                "usr": "s:SQ",
+                "mangledName": "$sSQ"
+              },
+              {
+                "kind": "Conformance",
+                "name": "SendableMetatype",
+                "printedName": "SendableMetatype",
+                "usr": "s:s16SendableMetatypeP",
+                "mangledName": "$ss16SendableMetatypeP"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "hashValue",
+            "printedName": "hashValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV9hashValueSivp",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV9hashValueSivp",
+            "moduleName": "DashXWidgetAttributes",
+            "implicit": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV9hashValueSivg",
+                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV9hashValueSivg",
+                "moduleName": "DashXWidgetAttributes",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Function",
+            "name": "hash",
+            "printedName": "hash(into:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Hasher",
+                "printedName": "Swift.Hasher",
+                "paramValueOwnership": "InOut",
+                "usr": "s:s6HasherV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV4hash4intoys6HasherVz_tF",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV4hash4intoys6HasherVz_tF",
+            "moduleName": "DashXWidgetAttributes",
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "==",
+            "printedName": "==(_:_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveActivityState",
+                "printedName": "DashXWidgetAttributes.DashXLiveActivityState",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveActivityState",
+                "printedName": "DashXWidgetAttributes.DashXLiveActivityState",
+                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV2eeoiySbAC_ACtFZ",
+            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV2eeoiySbAC_ACtFZ",
+            "moduleName": "DashXWidgetAttributes",
+            "static": true,
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Struct",
+        "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV",
+        "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV",
+        "moduleName": "DashXWidgetAttributes",
+        "declAttributes": [
+          "AccessControl",
+          "RawDocComment"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Encodable",
+            "printedName": "Encodable",
+            "usr": "s:SE",
+            "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Decodable",
+            "printedName": "Decodable",
+            "usr": "s:Se",
+            "mangledName": "$sSe"
+          }
+        ]
+      }
+    ],
+    "json_format_version": 8
+  },
+  "ConstValues": [
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXWidgetAttributes\/DashXDefaultActivityAttributes.swift",
+      "kind": "Dictionary",
+      "offset": 585,
+      "length": 3,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXWidgetAttributes\/DashXDefaultActivityAttributes.swift",
+      "kind": "StringLiteral",
+      "offset": 848,
+      "length": 13,
+      "value": "\"activityKey\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXWidgetAttributes\/DashXLiveActivityState.swift",
+      "kind": "Dictionary",
+      "offset": 298,
+      "length": 3,
+      "value": "[]"
+    }
+  ]
+}

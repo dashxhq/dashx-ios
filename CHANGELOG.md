@@ -2,6 +2,27 @@
 
 All notable changes to `dashx-ios` are documented in this file. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Live Activities.** `DashXLiveActivities.register(_:activityType:activityKey:)` connects an
+  `ActivityAttributes` type to DashX, which can then start (iOS 17.2+), update and end its
+  activities by push, over an iOS 18 broadcast channel where Direct APNs is configured. It reports
+  the push-to-start token, each activity's push token, and a card the user dismisses or that goes
+  stale. An activity the app starts itself is recorded in DashX with its attributes and state, so
+  the server can update and end it. `DashXLiveActivities.track(activityKey:activity:activityType:)`
+  reports one activity, for attributes that do not hold their key. Tokens are reported for the user
+  identified with `setIdentity` and held until there is one; after `reset()` or a switch to
+  another user, the push-to-start token is registered for the next user and the previous user's
+  activities are no longer reported.
+- **`DashXWidgetAttributes`**, a new product (SPM) and subspec `DashX/WidgetAttributes`
+  (CocoaPods), with `DashXDefaultActivityAttributes`, the attributes DashX starts activities with
+  by default, and `DashXLiveActivityState`, which reads the standard `state` fields (`title`,
+  `body`, `shortCriticalText`, `etaTimestamp`, `progress`, `custom`). Link it into both the app and
+  its widget extension: ActivityKit matches attributes across the two by module and type name.
+- ActivityKit is weakly linked, so the SDK still loads on iOS 15.
+
 ## [1.8.2] — 2026-12-08
 
 ### Fixed

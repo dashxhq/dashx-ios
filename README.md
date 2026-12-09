@@ -24,7 +24,7 @@ _DashX SDK for iOS_
 
 1. In Xcode: **File** → **Add Package Dependencies…**
 2. Enter `https://github.com/dashxhq/dashx-ios.git`
-3. Add **DashX** to your app target. For push notifications, add **DashXFirebase** as well, and set up a Notification Service Extension with **DashXNotificationServiceExtension**.
+3. Add **DashX** to your app target. For push notifications, add **DashXFirebase** as well, and set up a Notification Service Extension with **DashXNotificationServiceExtension**. For Live Activities, add **DashXWidgetAttributes** to both the app and its widget extension.
 
 SPM consumers get the same prebuilt XCFrameworks as CocoaPods consumers — `DashX` and `DashXNotificationServiceExtension` are `.binaryTarget` entries in `Package.swift`, with Apollo statically baked into `DashX.xcframework` and hidden behind `@_implementationOnly import`. **Your own Apollo version (if any) won't collide with ours.** `DashXFirebase` stays a source target so your app's `FirebaseMessaging` version is the one DashX talks to at runtime.
 
@@ -44,6 +44,8 @@ CocoaPods consumers pull a prebuilt XCFramework — source compilation (and any 
 pod 'DashX/SDK', :git => 'https://github.com/dashxhq/dashx-ios.git', :tag => '1.8.2'
 # For the Notification Service Extension target:
 pod 'DashX/NotificationServiceExtension', :git => 'https://github.com/dashxhq/dashx-ios.git', :tag => '1.8.2'
+# For Live Activities, in both the app and the widget extension targets:
+pod 'DashX/WidgetAttributes', :git => 'https://github.com/dashxhq/dashx-ios.git', :tag => '1.8.2'
 ```
 
 Apollo is statically baked into `DashX.xcframework`; no separate `Apollo` pod dependency is declared.

@@ -5,6 +5,7 @@
    <BuildAction
       parallelizeBuildables = "YES"
       buildImplicitDependencies = "YES"
+      buildArchitectures = "Automatic"
       runPostActionsOnFailure = "NO">
       <BuildActionEntries>
          <BuildActionEntry
@@ -49,6 +50,20 @@
                ReferencedContainer = "container:DashX.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "8391DED7E6255DD49D45C8F5"
+               BuildableName = "DashXWidgetAttributesTests.xctest"
+               BlueprintName = "DashXWidgetAttributesTests"
+               ReferencedContainer = "container:DashX.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -86,6 +101,17 @@
                BlueprintIdentifier = "9A6C1E2ADF2980FF7A104A5B"
                BuildableName = "DashXNotificationServiceExtensionTests.xctest"
                BlueprintName = "DashXNotificationServiceExtensionTests"
+               ReferencedContainer = "container:DashX.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "8391DED7E6255DD49D45C8F5"
+               BuildableName = "DashXWidgetAttributesTests.xctest"
+               BlueprintName = "DashXWidgetAttributesTests"
                ReferencedContainer = "container:DashX.xcodeproj">
             </BuildableReference>
          </TestableReference>

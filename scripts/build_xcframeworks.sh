@@ -6,6 +6,7 @@
 # Produces under xcframeworks/:
 #   - DashX.xcframework                              main SDK (Apollo + DashXCore baked in)
 #   - DashXNotificationServiceExtension.xcframework  NSE base class (DashXCore baked in)
+#   - DashXWidgetAttributes.xcframework              Live Activity attributes shared with widgets
 #   - manifest.sha256                                input/output fingerprints that
 #                                                    `check_xcframeworks.sh` verifies
 #
@@ -36,7 +37,7 @@ BUILD_DIR="$REPO_ROOT/build"
 OUTPUT_DIR="$REPO_ROOT/xcframeworks"
 PROJECT_DIR="$REPO_ROOT/build-project"
 PROJECT_PATH="$PROJECT_DIR/DashX.xcodeproj"
-SCHEMES=(DashX DashXNotificationServiceExtension)
+SCHEMES=(DashX DashXNotificationServiceExtension DashXWidgetAttributes)
 
 # Defensively re-run the implementation-only-import patch on every build.
 # Without it, `apollo-ios-cli generate` leaves the GraphQL files with

@@ -97,6 +97,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dashx.ios.DashX
+        # ActivityKit exists from iOS 16.1; a strong link would stop the SDK loading on iOS 15.
+        OTHER_LDFLAGS: ["$(inherited)", "-weak_framework", "ActivityKit"]
 
   DashXNotificationServiceExtension:
     type: framework
@@ -121,6 +123,22 @@ targets:
         # `inherit!`, no embed-frameworks hook, and no host-app leakage.
         MACH_O_TYPE: staticlib
 
+  # The Live Activity attributes the app and its widget extension share. ActivityKit matches
+  # them across the two processes by module and type name, so both must link this one module:
+  # static, so the extension needs no embedded framework, and extension-safe, with no DashX or
+  # Apollo dependency.
+  DashXWidgetAttributes:
+    type: framework
+    platform: iOS
+    sources:
+      - path: ../Sources/DashXWidgetAttributes
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dashx.ios.DashXWidgetAttributes
+        APPLICATION_EXTENSION_API_ONLY: YES
+        MACH_O_TYPE: staticlib
+        OTHER_LDFLAGS: ["$(inherited)", "-weak_framework", "ActivityKit"]
+
   # Unit tests live here rather than in `Package.swift`'s `.testTarget`
   # because binary SPM targets can't satisfy `@testable import` — the test
   # suite needs internal symbols from DashX/NSE source.
@@ -143,6 +161,18 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dashx.ios.DashXTests
+        GENERATE_INFOPLIST_FILE: YES
+
+  DashXWidgetAttributesTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ../Tests/WidgetAttributesTests
+    dependencies:
+      - target: DashXWidgetAttributes
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dashx.ios.DashXWidgetAttributesTests
         GENERATE_INFOPLIST_FILE: YES
 
   DashXNotificationServiceExtensionTests:
@@ -209,6 +239,12 @@ schemes:
         DashXNotificationServiceExtension: all
     archive:
       config: Release
+  DashXWidgetAttributes:
+    build:
+      targets:
+        DashXWidgetAttributes: all
+    archive:
+      config: Release
   # Aggregate scheme — run `xcodebuild test -scheme DashXTests` and every
   # test bundle executes in one pass.
   DashXTests:
@@ -216,10 +252,12 @@ schemes:
       targets:
         DashXTests: [test]
         DashXNotificationServiceExtensionTests: [test]
+        DashXWidgetAttributesTests: [test]
         DashXSmokeTests: [test]
     test:
       config: Debug
       targets:
         - DashXTests
         - DashXNotificationServiceExtensionTests
+        - DashXWidgetAttributesTests
         - DashXSmokeTests

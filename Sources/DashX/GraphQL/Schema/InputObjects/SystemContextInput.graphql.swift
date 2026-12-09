@@ -24,7 +24,9 @@ extension DashXGql {
       network: GraphQLNullable<SystemContextNetworkInput> = nil,
       screen: GraphQLNullable<SystemContextScreenInput> = nil,
       campaign: GraphQLNullable<SystemContextCampaignInput> = nil,
-      location: GraphQLNullable<SystemContextLocationInput> = nil
+      location: GraphQLNullable<SystemContextLocationInput> = nil,
+      page: GraphQLNullable<SystemContextPageInput> = nil,
+      sessionId: GraphQLNullable<String> = nil
     ) {
       __data = InputDict([
         "ipV4": ipV4,
@@ -39,7 +41,9 @@ extension DashXGql {
         "network": network,
         "screen": screen,
         "campaign": campaign,
-        "location": location
+        "location": location,
+        "page": page,
+        "sessionId": sessionId
       ])
     }
 
@@ -106,6 +110,16 @@ extension DashXGql {
     var location: GraphQLNullable<SystemContextLocationInput> {
       get { __data["location"] }
       set { __data["location"] = newValue }
+    }
+
+    var page: GraphQLNullable<SystemContextPageInput> {
+      get { __data["page"] }
+      set { __data["page"] = newValue }
+    }
+
+    var sessionId: GraphQLNullable<String> {
+      get { __data["sessionId"] }
+      set { __data["sessionId"] = newValue }
     }
   }
 
