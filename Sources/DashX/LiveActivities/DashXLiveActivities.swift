@@ -16,7 +16,9 @@ public enum DashXLiveActivities {
     ///   - activityType: The name DashX starts activities of this type with; push-to-start
     ///     requires the Swift type name, the default.
     ///   - activityKey: Where the attributes hold the key the activity is addressed by. DashX
-    ///     sends it as `activityKey` in the attributes of every activity it starts.
+    ///     sends it as `activityKey` in the attributes of every activity it starts, beside
+    ///     `liveActivityId`, its run: declare `liveActivityId: String?` in the attributes so a
+    ///     token or dismissal reported after a later run of the key started reaches the right one.
     public static func register<Attributes: ActivityAttributes>(
         _ type: Attributes.Type,
         activityType: String = String(describing: Attributes.self),
@@ -29,8 +31,23 @@ public enum DashXLiveActivities {
         let registry = LiveActivityRuntime.registry
 
         Task {
+            // Noted before the sign-out record is read, so a sign-out on either side of the scan's
+            // start ends the cards it finds: one before, through the record; one after, through
+            // the session they carry.
+            let scanSession = LiveActivityRuntime.currentScanSession()
+            let endsExisting = await LiveActivityRuntime.beginStartupScan(activityType: activityType)
             for activity in Activity<Attributes>.activities {
-                track(activityKey: activity.attributes[keyPath: activityKey], activity: activity, activityType: activityType)
+                // Still on screen from before a sign-out the registry was not running to see.
+                if endsExisting {
+                    await endImmediately(activity)
+                    continue
+                }
+                track(
+                    activityKey: activity.attributes[keyPath: activityKey],
+                    activity: activity,
+                    activityType: activityType,
+                    scanSession: scanSession
+                )
             }
             for await activity in Activity<Attributes>.activityUpdates {
                 track(activityKey: activity.attributes[keyPath: activityKey], activity: activity, activityType: activityType)
@@ -54,6 +71,15 @@ public enum DashXLiveActivities {
         activity: Activity<Attributes>,
         activityType: String = String(describing: Attributes.self)
     ) {
+        track(activityKey: activityKey, activity: activity, activityType: activityType, scanSession: nil)
+    }
+
+    static func track<Attributes: ActivityAttributes>(
+        activityKey: String,
+        activity: Activity<Attributes>,
+        activityType: String,
+        scanSession: LiveActivityScanSession?
+    ) {
         let registry = LiveActivityRuntime.registry
         let encoder = JSONEncoder()
         let start = LiveActivityStart(
@@ -63,12 +89,14 @@ public enum DashXLiveActivities {
             phase: LiveActivityPhase(activity.activityState),
             updateToken: activity.pushToken?.hexEncoded,
             attributes: try? encoder.encode(activity.attributes),
-            state: try? encoder.encode(currentState(of: activity))
+            state: try? encoder.encode(currentState(of: activity)),
+            scanSession: scanSession
         )
 
         Task {
             let observers = LiveActivityObservers()
-            guard await registry.activityStarted(start, stopObserving: observers.cancelAll) else { return }
+            let end: @Sendable () -> Void = { Task { await endImmediately(activity) } }
+            guard await registry.activityStarted(start, stopObserving: observers.cancelAll, end: end) else { return }
             observers.add(Task {
                 for await token in activity.pushTokenUpdates {
                     await registry.updateTokenChanged(activityId: start.id, token: token.hexEncoded)
@@ -86,6 +114,14 @@ public enum DashXLiveActivities {
                 guard !Task.isCancelled, activity.pushToken == nil else { return }
                 await registry.noUpdateTokenArrived(activityId: start.id)
             })
+        }
+    }
+
+    private static func endImmediately<Attributes>(_ activity: Activity<Attributes>) async {
+        if #available(iOS 16.2, *) {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        } else {
+            await activity.end(using: nil, dismissalPolicy: .immediate)
         }
     }
 
@@ -148,11 +184,23 @@ enum LiveActivityRuntime {
     private static let lock = NSLock()
     private static var _registry: LiveActivityRegistry?
     private static var claimedTypes: Set<String> = []
+    /// Orders the sign-out record against the scans that read it, with no lock held while writing:
+    /// a write posts UserDefaults' change notification synchronously, and an observer that updates
+    /// the identity reaches `stateDidChange`, which takes `lock`, or `reset()`, which queues here.
+    private static let signOutRecordQueue = DispatchQueue(label: "com.dashx.liveActivities.signOutRecord")
+    /// On `signOutRecordQueue`: types whose scan of the cards on screen has begun this launch,
+    /// which then handles a sign-out itself.
+    private static var scanStartedTypes: Set<String> = []
+
+    /// Set once the app connects Live Activities, so a sign-out in a later launch knows to retire them.
+    private static let usedKey = "dashx.liveActivities.used"
 
     static var registry: LiveActivityRegistry {
         lock.lock()
-        defer { lock.unlock() }
-        if let existing = _registry { return existing }
+        if let existing = _registry {
+            lock.unlock()
+            return existing
+        }
         let registry = LiveActivityRegistry(
             transport: ApolloLiveActivityTransport(),
             resolveDevice: currentDevice,
@@ -167,6 +215,10 @@ enum LiveActivityRuntime {
             }
         )
         _registry = registry
+        lock.unlock()
+        // Outside `lock`: the write posts UserDefaults' change notification synchronously, and an
+        // observer that updates the identity reaches `stateDidChange`, which takes it.
+        UserDefaults.standard.set(true, forKey: usedKey)
         return registry
     }
 
@@ -176,13 +228,76 @@ enum LiveActivityRuntime {
         return claimedTypes.insert(activityType).inserted
     }
 
+    /// From `reset()`, with the identity signing out, before the registry may exist: an app with no
+    /// push contact tells DashX of the sign-out only through this retirement, which the identity
+    /// change that follows sends.
+    static func identitySigningOut(
+        accountUid: String?,
+        hasIdentityToken: Bool,
+        store: LiveActivityRetirementStore = UserDefaultsLiveActivityRetirements(),
+        liveActivitiesUsed: Bool = UserDefaults.standard.bool(forKey: usedKey),
+        registeredTypes: Set<String>? = nil,
+        defaults: UserDefaults = .standard
+    ) {
+        guard liveActivitiesUsed, accountUid != nil || hasIdentityToken else { return }
+        // A type whose scan has begun ends the cards it finds itself; another type's cards, left on
+        // screen by an earlier launch, are ended when its scan begins.
+        signOutRecordQueue.async {
+            defaults.set(Array(registeredTypes ?? scanStartedTypes), forKey: typesEndedSinceSignOutKey)
+        }
+        guard let accountUid = accountUid ?? (hasIdentityToken ? store.loadOwner() : nil) else { return }
+        var pending = store.load()
+        guard !pending.contains(accountUid) else { return }
+        pending.append(accountUid)
+        store.save(pending)
+    }
+
+    /// Starts a type's scan of the cards on screen, returning whether they belong to a user who
+    /// signed out since they were last scanned, to be ended rather than tracked. Each type's are
+    /// ended once after a sign-out, which sees the scan in the order the two were queued.
+    static func beginStartupScan(activityType: String, defaults: UserDefaults = .standard) async -> Bool {
+        await withCheckedContinuation { continuation in
+            signOutRecordQueue.async {
+                scanStartedTypes.insert(activityType)
+                guard var ended = defaults.stringArray(forKey: typesEndedSinceSignOutKey),
+                      !ended.contains(activityType) else {
+                    continuation.resume(returning: false)
+                    return
+                }
+                ended.append(activityType)
+                defaults.set(ended, forKey: typesEndedSinceSignOutKey)
+                continuation.resume(returning: true)
+            }
+        }
+    }
+
+    /// Returns once every sign-out record queued before it is written.
+    static func signOutRecordWritten() {
+        signOutRecordQueue.sync {}
+    }
+
+    /// Read outside `lock`: `stateDidChange` takes it with the identity's lock held.
+    static func currentScanSession() -> LiveActivityScanSession {
+        let account = DashXClient.instance.account
+        return LiveActivityScanSession(
+            sessionGeneration: account.sessionGeneration,
+            identified: account.uid != nil || account.identityToken != nil
+        )
+    }
+
+    private static let typesEndedSinceSignOutKey = "dashx.liveActivities.typesEndedSinceSignOut"
+
     /// After `configure` or an identity change. Safe with `stateLock` held: it only schedules the
     /// work, which reads the identity later.
     static func stateDidChange() {
         lock.lock()
-        let registry = _registry
+        let existing = _registry
         lock.unlock()
-        guard let registry else { return }
+        // A retirement left by an earlier launch must reach DashX although nothing else starts the
+        // registry, as when the user stays signed out.
+        guard let registry = existing ?? (UserDefaultsLiveActivityRetirements().load().isEmpty ? nil : Self.registry) else {
+            return
+        }
         Task { await registry.identityChanged() }
     }
 

@@ -8,7 +8,7 @@ extension DashXGql {
     static let operationName: String = "UpsertLiveActivitySubscription"
     static let operationDocument: ApolloAPI.OperationDocument = .init(
       definition: .init(
-        #"mutation UpsertLiveActivitySubscription($input: UpsertLiveActivitySubscriptionInput!) { upsertLiveActivitySubscription(input: $input) { __typename success } }"#
+        #"mutation UpsertLiveActivitySubscription($input: UpsertLiveActivitySubscriptionInput!) { upsertLiveActivitySubscription(input: $input) { __typename success liveActivityId } }"#
       ))
 
     public var input: UpsertLiveActivitySubscriptionInput
@@ -53,19 +53,23 @@ extension DashXGql {
         static var __selections: [ApolloAPI.Selection] { [
           .field("__typename", String.self),
           .field("success", Bool.self),
+          .field("liveActivityId", DashXGql.UUID.self),
         ] }
         static var __fulfilledFragments: [any ApolloAPI.SelectionSet.Type] { [
           UpsertLiveActivitySubscriptionMutation.Data.UpsertLiveActivitySubscription.self
         ] }
 
         var success: Bool { __data["success"] }
+        var liveActivityId: DashXGql.UUID { __data["liveActivityId"] }
 
         init(
-          success: Bool
+          success: Bool,
+          liveActivityId: DashXGql.UUID
         ) {
           self.init(unsafelyWithData: [
             "__typename": DashXGql.Objects.UpsertLiveActivitySubscriptionResponse.typename,
             "success": success,
+            "liveActivityId": liveActivityId,
           ])
         }
       }

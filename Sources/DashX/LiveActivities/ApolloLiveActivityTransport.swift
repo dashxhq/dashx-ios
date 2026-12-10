@@ -7,26 +7,29 @@
 import Foundation
 
 struct ApolloLiveActivityTransport: LiveActivityTransport {
-    func registerPushToStartToken(_ registration: PushToStartRegistration) async throws {
+    func registerPushToStartToken(_ registration: PushToStartRegistration) async throws -> String? {
         let device = registration.device
-        try await perform(DashXGql.RegisterLiveActivityPushToStartTokenMutation(
+        // A retirement acts for an account signed out of, which the current token would not name.
+        let context: (any RequestContext)? = registration.token == nil ? DashXPublicKeyRequestContext() : nil
+        return try await perform(DashXGql.RegisterLiveActivityPushToStartTokenMutation(
             input: DashXGql.RegisterLiveActivityPushToStartTokenInput(
                 accountUid: registration.accountUid.map { .some($0) } ?? .null,
                 deviceUid: device.deviceUid,
                 appIdentifier: device.appIdentifier,
-                activityType: registration.activityType,
-                token: registration.token,
+                activityType: registration.activityType.map { .some($0) } ?? .null,
+                token: registration.token.map { .some($0) } ?? .null,
                 osVersion: .some(device.osVersion),
                 sdkVersion: .some(device.sdkVersion)
             )
-        ))
+        ), context: context)?.registerLiveActivityPushToStartToken.accountUid
     }
 
-    func upsertSubscription(_ upsert: LiveActivitySubscriptionUpsert) async throws {
+    func upsertSubscription(_ upsert: LiveActivitySubscriptionUpsert) async throws -> String? {
         try await perform(DashXGql.UpsertLiveActivitySubscriptionMutation(
             input: DashXGql.UpsertLiveActivitySubscriptionInput(
                 accountUid: upsert.accountUid.map { .some($0) } ?? .null,
                 activityKey: upsert.activityKey,
+                liveActivityId: upsert.liveActivityId.map { .some($0) } ?? .null,
                 activityType: upsert.activityType,
                 platform: GraphQLEnum(DashXGql.LiveActivitySubscriptionPlatform.ios),
                 deviceUid: upsert.device.deviceUid,
@@ -35,7 +38,7 @@ struct ApolloLiveActivityTransport: LiveActivityTransport {
                 attributes: Self.jsonObject(upsert.attributes),
                 state: Self.jsonObject(upsert.state)
             )
-        ))
+        ))?.upsertLiveActivitySubscription.liveActivityId
     }
 
     func trackEvent(_ event: LiveActivityDeviceEvent) async throws {
@@ -44,10 +47,11 @@ struct ApolloLiveActivityTransport: LiveActivityTransport {
         case .dismissed: kind = .dismissed
         case .stale: kind = .stale
         }
-        try await perform(DashXGql.TrackLiveActivityEventMutation(
+        _ = try await perform(DashXGql.TrackLiveActivityEventMutation(
             input: DashXGql.TrackLiveActivityEventInput(
                 accountUid: event.accountUid.map { .some($0) } ?? .null,
                 activityKey: event.activityKey,
+                liveActivityId: event.liveActivityId.map { .some($0) } ?? .null,
                 platform: GraphQLEnum(DashXGql.LiveActivitySubscriptionPlatform.ios),
                 deviceUid: event.device.deviceUid,
                 kind: GraphQLEnum(kind)
@@ -71,15 +75,18 @@ struct ApolloLiveActivityTransport: LiveActivityTransport {
         }
     }
 
-    private func perform<Mutation: GraphQLMutation>(_ mutation: Mutation) async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            Network.shared.apollo.perform(mutation: mutation) { result in
+    private func perform<Mutation: GraphQLMutation>(
+        _ mutation: Mutation,
+        context: (any RequestContext)? = nil
+    ) async throws -> Mutation.Data? {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Mutation.Data?, Error>) in
+            Network.shared.apollo.perform(mutation: mutation, context: context) { result in
                 switch result {
                 case .success(let graphQLResult):
                     if let errors = graphQLResult.errors, !errors.isEmpty {
                         continuation.resume(throwing: LiveActivitySendError(DashXGraphQLErrors(graphQLErrors: errors)))
                     } else {
-                        continuation.resume()
+                        continuation.resume(returning: graphQLResult.data)
                     }
                 case .failure(let error):
                     continuation.resume(throwing: LiveActivitySendError.unavailable(error))

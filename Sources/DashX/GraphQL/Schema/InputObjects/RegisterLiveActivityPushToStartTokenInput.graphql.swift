@@ -15,8 +15,8 @@ extension DashXGql {
       accountUid: GraphQLNullable<String> = nil,
       deviceUid: String,
       appIdentifier: String,
-      activityType: String,
-      token: String,
+      activityType: GraphQLNullable<String> = nil,
+      token: GraphQLNullable<String> = nil,
       osVersion: GraphQLNullable<String> = nil,
       sdkVersion: GraphQLNullable<String> = nil
     ) {
@@ -46,12 +46,12 @@ extension DashXGql {
       set { __data["appIdentifier"] = newValue }
     }
 
-    var activityType: String {
+    var activityType: GraphQLNullable<String> {
       get { __data["activityType"] }
       set { __data["activityType"] = newValue }
     }
 
-    var token: String {
+    var token: GraphQLNullable<String> {
       get { __data["token"] }
       set { __data["token"] = newValue }
     }

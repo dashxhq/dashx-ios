@@ -33,14 +33,52 @@ enum LiveActivityDeviceEventKind: Sendable {
 struct PushToStartRegistration: Equatable, Sendable {
     let accountUid: String?
     let device: LiveActivityDevice
-    let activityType: String
-    let token: String
+    /// Nil with no token retires every type.
+    let activityType: String?
+    /// Nil retires the account's tokens: the device no longer starts or shows its activities.
+    let token: String?
+}
+
+/// What signing out needs across launches, as the app may exit or relaunch offline first: the
+/// accounts DashX has yet to retire, and the account a session identified by an identity token
+/// alone registered for, which only DashX could name.
+protocol LiveActivityRetirementStore: Sendable {
+    func load() -> [String]
+    func save(_ accountUids: [String])
+    func loadOwner() -> String?
+    func saveOwner(_ accountUid: String?)
+}
+
+struct UserDefaultsLiveActivityRetirements: LiveActivityRetirementStore {
+    private static let key = "dashx.liveActivities.pendingRetirements"
+    private static let ownerKey = "dashx.liveActivities.registrationOwner"
+
+    func load() -> [String] {
+        UserDefaults.standard.stringArray(forKey: Self.key) ?? []
+    }
+
+    func save(_ accountUids: [String]) {
+        if accountUids.isEmpty {
+            UserDefaults.standard.removeObject(forKey: Self.key)
+        } else {
+            UserDefaults.standard.set(accountUids, forKey: Self.key)
+        }
+    }
+
+    func loadOwner() -> String? {
+        UserDefaults.standard.string(forKey: Self.ownerKey)
+    }
+
+    func saveOwner(_ accountUid: String?) {
+        UserDefaults.standard.set(accountUid, forKey: Self.ownerKey)
+    }
 }
 
 struct LiveActivitySubscriptionUpsert: Equatable, Sendable {
     let accountUid: String?
     let device: LiveActivityDevice
     let activityKey: String
+    let liveActivityId: String?
     let activityType: String
     let updateToken: String?
     /// JSON objects, for a run this device starts: DashX records it with them.
@@ -52,6 +90,7 @@ struct LiveActivityDeviceEvent: Equatable, Sendable {
     let accountUid: String?
     let device: LiveActivityDevice
     let activityKey: String
+    let liveActivityId: String?
     let kind: LiveActivityDeviceEventKind
 }
 
@@ -75,9 +114,17 @@ enum LiveActivitySendError: Error {
 }
 
 protocol LiveActivityTransport: Sendable {
-    func registerPushToStartToken(_ registration: PushToStartRegistration) async throws
-    func upsertSubscription(_ upsert: LiveActivitySubscriptionUpsert) async throws
+    /// Returns the uid of the account DashX registered it for.
+    func registerPushToStartToken(_ registration: PushToStartRegistration) async throws -> String?
+    /// Returns the run DashX joined the activity to.
+    func upsertSubscription(_ upsert: LiveActivitySubscriptionUpsert) async throws -> String?
     func trackEvent(_ event: LiveActivityDeviceEvent) async throws
+}
+
+/// The identity session a launch's scan of the cards on screen began in, whose user they belong to.
+struct LiveActivityScanSession: Equatable, Sendable {
+    let sessionGeneration: Int
+    let identified: Bool
 }
 
 struct LiveActivityStart: Sendable {
@@ -88,6 +135,16 @@ struct LiveActivityStart: Sendable {
     let updateToken: String?
     let attributes: Data?
     let state: Data?
+    /// Set for a card found on screen at launch, rather than one started while the app ran.
+    var scanSession: LiveActivityScanSession? = nil
+
+    /// The DashX run that started the activity, which DashX names in the attributes of every
+    /// activity it starts. The app's attributes type carries it only if it declares the key.
+    var liveActivityId: String? {
+        guard let attributes,
+              let object = try? JSONSerialization.jsonObject(with: attributes) as? [String: Any] else { return nil }
+        return object["liveActivityId"] as? String
+    }
 }
 
 /// Reports this device's Live Activity tokens and card events to DashX for the current identity.
@@ -96,11 +153,16 @@ struct LiveActivityStart: Sendable {
 actor LiveActivityRegistry {
     private struct TrackedActivity {
         let activityKey: String
+        /// Reported with the card, which may arrive after a later run of the key started. For an
+        /// activity the app started, the run DashX recorded it as once it joins.
+        var liveActivityId: String?
         let activityType: String
         let sessionGeneration: Int
         let attributes: Data?
         let state: Data?
         let stopObserving: @Sendable () -> Void
+        /// Ends the activity on the device, for a user who signed out of it.
+        let end: @Sendable () -> Void
         var phase: LiveActivityPhase
         var updateToken: String?
         /// Set once no token came: the activity may be on a broadcast channel, which has none.
@@ -121,12 +183,15 @@ actor LiveActivityRegistry {
     }
 
     private struct PendingEvent {
+        let activityId: String
         let activityKey: String
+        var liveActivityId: String?
         let kind: LiveActivityDeviceEventKind
         let sessionGeneration: Int
     }
 
     private let transport: LiveActivityTransport
+    private let retirementStore: LiveActivityRetirementStore
     private let currentIdentity: @Sendable () -> LiveActivityIdentity
     private let resolveDevice: @Sendable () -> LiveActivityDevice?
     private let retryDelay: TimeInterval
@@ -139,6 +204,12 @@ actor LiveActivityRegistry {
     private var registered: [String: Registered] = [:]
     private var activities: [String: TrackedActivity] = [:]
     private var pendingEvents: [PendingEvent] = []
+    /// Uids of accounts the device signed out of, whose tokens DashX is still to retire.
+    private var retirements: [String]
+    /// Whether the current session has a user, whose cards the device ends when they sign out.
+    private var sessionIdentified = false
+    /// The session's account, which an identity token alone names only once DashX answers.
+    private var sessionAccountUid: String?
     private var sessionGeneration: Int?
     private var isSending = false
     private var sendAgain = false
@@ -150,9 +221,12 @@ actor LiveActivityRegistry {
         transport: LiveActivityTransport,
         resolveDevice: @escaping @Sendable () -> LiveActivityDevice?,
         retryDelay: TimeInterval = 30,
+        retirementStore: LiveActivityRetirementStore = UserDefaultsLiveActivityRetirements(),
         currentIdentity: @escaping @Sendable () -> LiveActivityIdentity
     ) {
         self.transport = transport
+        self.retirementStore = retirementStore
+        self.retirements = retirementStore.load()
         self.resolveDevice = resolveDevice
         self.retryDelay = retryDelay
         self.currentIdentity = currentIdentity
@@ -165,18 +239,29 @@ actor LiveActivityRegistry {
 
     /// False when the activity is already tracked or no longer running, so the caller does not
     /// observe it.
-    func activityStarted(_ start: LiveActivityStart, stopObserving: @escaping @Sendable () -> Void) async -> Bool {
+    func activityStarted(
+        _ start: LiveActivityStart,
+        stopObserving: @escaping @Sendable () -> Void,
+        end: @escaping @Sendable () -> Void = {}
+    ) async -> Bool {
         guard activities[start.id] == nil, start.phase == .active || start.phase == .stale else {
             return false
         }
         let identity = identityChecked()
+        // Found on screen at launch, its user has signed out or switched since the scan began.
+        if let scan = start.scanSession, scan.identified, scan.sessionGeneration != identity.sessionGeneration {
+            end()
+            return false
+        }
         activities[start.id] = TrackedActivity(
             activityKey: start.activityKey,
+            liveActivityId: start.liveActivityId,
             activityType: start.activityType,
             sessionGeneration: identity.sessionGeneration,
             attributes: start.attributes,
             state: start.state,
             stopObserving: stopObserving,
+            end: end,
             phase: start.phase,
             updateToken: start.updateToken
         )
@@ -203,9 +288,9 @@ actor LiveActivityRegistry {
             activities[activityId]?.phase = phase
         case .stale:
             activities[activityId]?.phase = phase
-            queueEvent(.stale, for: activity)
+            queueEvent(.stale, for: activity, activityId: activityId)
         case .dismissed:
-            queueEvent(.dismissed, for: activity)
+            queueEvent(.dismissed, for: activity, activityId: activityId)
             forget(activityId)
         case .ended:
             // Forgotten here, so removing the ended card later reports no dismissal.
@@ -223,18 +308,46 @@ actor LiveActivityRegistry {
     private func identityChecked() -> LiveActivityIdentity {
         let identity = currentIdentity()
         if let sessionGeneration, sessionGeneration != identity.sessionGeneration {
+            // The previous user's cards would otherwise keep showing, a channel's updates included.
+            let endCards = sessionIdentified
             for (id, activity) in activities where activity.sessionGeneration != identity.sessionGeneration {
+                if endCards { activity.end() }
                 forget(id)
             }
             pendingEvents.removeAll { $0.sessionGeneration != identity.sessionGeneration }
+            for (activityType, previous) in registered where previous.sessionGeneration != identity.sessionGeneration {
+                registered.removeValue(forKey: activityType)
+            }
+            // Signing out reaches DashX through no push contact when the app has none, so the
+            // previous account is retired here: over direct APNs its tokens start activities alone.
+            // A user signing in instead registers the token, which retires other accounts' on the device.
+            let signedOut = identity.accountUid == nil && !identity.hasIdentityToken
+            // `reset()` may have queued one in the store since this registry loaded it.
+            for accountUid in retirementStore.load() where !retirements.contains(accountUid) {
+                retirements.append(accountUid)
+            }
+            if signedOut, endCards, let accountUid = sessionAccountUid, !retirements.contains(accountUid) {
+                retirements.append(accountUid)
+            }
+            if let accountUid = identity.accountUid { retirements.removeAll { $0 == accountUid } }
+            retirementStore.save(retirements)
+            retirementStore.saveOwner(nil)
         }
+        let sameSession = sessionGeneration == identity.sessionGeneration
+        // A launch continuing a session identified by an identity token alone takes the account
+        // DashX named for it before.
+        let carriedOver = sessionGeneration == nil && identity.hasIdentityToken ? retirementStore.loadOwner() : nil
+        sessionAccountUid = identity.accountUid ?? (sameSession ? sessionAccountUid : carriedOver)
         sessionGeneration = identity.sessionGeneration
+        sessionIdentified = identity.accountUid != nil || identity.hasIdentityToken
         return identity
     }
 
-    private func queueEvent(_ kind: LiveActivityDeviceEventKind, for activity: TrackedActivity) {
+    private func queueEvent(_ kind: LiveActivityDeviceEventKind, for activity: TrackedActivity, activityId: String) {
         pendingEvents.append(PendingEvent(
+            activityId: activityId,
             activityKey: activity.activityKey,
+            liveActivityId: activity.liveActivityId,
             kind: kind,
             sessionGeneration: activity.sessionGeneration
         ))
@@ -260,7 +373,7 @@ actor LiveActivityRegistry {
 
     private func sendPending() async {
         let identity = identityChecked()
-        guard identity.canRegister else { return }
+        guard identity.isConfigured, identity.canRegister || !retirements.isEmpty else { return }
         if device == nil { device = resolveDevice() }
         guard let device else {
             DashXLog.d(tag: "LiveActivities", "No device identifier yet; Live Activity registration will retry")
@@ -268,6 +381,26 @@ actor LiveActivityRegistry {
             return
         }
         var needsRetry = false
+
+        for accountUid in retirements {
+            let registration = PushToStartRegistration(
+                accountUid: accountUid,
+                device: device,
+                activityType: nil,
+                token: nil
+            )
+            switch await outcome(of: { try await self.transport.registerPushToStartToken(registration) }) {
+            case .sent, .rejected:
+                retirements.removeAll { $0 == accountUid }
+                retirementStore.save(retirements)
+            case .unavailable:
+                needsRetry = true
+            }
+        }
+        guard identity.canRegister else {
+            finishPass(needsRetry: needsRetry)
+            return
+        }
 
         for (activityType, token) in pushToStartTokens.sorted(by: { $0.key < $1.key }) {
             let wanted = Registered(token: token, accountUid: identity.accountUid, sessionGeneration: identity.sessionGeneration)
@@ -278,8 +411,16 @@ actor LiveActivityRegistry {
                 activityType: activityType,
                 token: token
             )
-            switch await outcome(of: { try await self.transport.registerPushToStartToken(registration) }) {
-            case .sent, .rejected: registered[activityType] = wanted
+            var registeredFor: String?
+            switch await outcome(of: { registeredFor = try await self.transport.registerPushToStartToken(registration) }) {
+            case .sent:
+                registered[activityType] = wanted
+                // An identity token alone names no uid, which signing out needs to retire the account.
+                if identity.accountUid == nil, let registeredFor, sessionAccountUid != registeredFor {
+                    sessionAccountUid = registeredFor
+                    retirementStore.saveOwner(registeredFor)
+                }
+            case .rejected: registered[activityType] = wanted
             case .unavailable: needsRetry = true
             }
         }
@@ -293,13 +434,23 @@ actor LiveActivityRegistry {
                 accountUid: identity.accountUid,
                 device: device,
                 activityKey: activity.activityKey,
+                liveActivityId: activity.liveActivityId,
                 activityType: activity.activityType,
                 updateToken: activity.updateToken,
                 attributes: activity.attributes,
                 state: activity.state
             )
-            switch await outcome(of: { try await self.transport.upsertSubscription(upsert) }) {
-            case .sent, .rejected: activities[id]?.joined = wanted
+            var joinedRun: String?
+            switch await outcome(of: { joinedRun = try await self.transport.upsertSubscription(upsert) }) {
+            case .sent:
+                activities[id]?.joined = wanted
+                if activities[id]?.liveActivityId == nil { activities[id]?.liveActivityId = joinedRun }
+                // A card dismissed while its join was in flight is reported with the run the join names.
+                for index in pendingEvents.indices
+                where pendingEvents[index].activityId == id && pendingEvents[index].liveActivityId == nil {
+                    pendingEvents[index].liveActivityId = joinedRun
+                }
+            case .rejected: activities[id]?.joined = wanted
             case .unavailable: needsRetry = true
             }
         }
@@ -307,10 +458,14 @@ actor LiveActivityRegistry {
         let events = pendingEvents
         pendingEvents.removeAll()
         for event in events where event.sessionGeneration == identity.sessionGeneration {
+            // A card DashX never named a run for has no subscription to reach, and a report by key
+            // alone would reach whatever run the key has now.
+            guard event.liveActivityId != nil else { continue }
             let deviceEvent = LiveActivityDeviceEvent(
                 accountUid: identity.accountUid,
                 device: device,
                 activityKey: event.activityKey,
+                liveActivityId: event.liveActivityId,
                 kind: event.kind
             )
             if case .unavailable = await outcome(of: { try await self.transport.trackEvent(deviceEvent) }) {
@@ -319,6 +474,10 @@ actor LiveActivityRegistry {
             }
         }
 
+        finishPass(needsRetry: needsRetry)
+    }
+
+    private func finishPass(needsRetry: Bool) {
         if needsRetry {
             scheduleRetry()
         } else {

@@ -130,6 +130,12 @@ final class AuthRetryInterceptor: ApolloInterceptor {
         response: HTTPResponse<Operation>?,
         completion: @escaping (Result<GraphQLResult<Operation.Data>, any Error>) -> Void
     ) {
+        // Made for an account the device has left: the current identity's token would name another.
+        if request.context is DashXPublicKeyRequestContext {
+            request.additionalHeaders.removeValue(forKey: Self.identityTokenHeader)
+            chain.proceedAsync(request: request, response: response, interceptor: self, completion: completion)
+            return
+        }
         let (tokenAtStart, versionAtStart) = credentials()
         let generationAtStart = versionAtStart.sessionGeneration
         // A request bound to the session it began in is refused under any other, judged by the same
@@ -268,3 +274,7 @@ extension DashXClientError {
         .graphQLErrors(DashXGraphQLErrors(graphQLErrors: errors))
     }
 }
+
+/// Marks a request the public key alone authorizes, sent with no identity token: it acts for an
+/// account the device has since left.
+struct DashXPublicKeyRequestContext: RequestContext {}

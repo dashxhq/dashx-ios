@@ -25023,7 +25023,7 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient+Identity.swift",
       "kind": "StringLiteral",
-      "offset": 14830,
+      "offset": 15381,
       "length": 76,
       "value": "\"The identity token provider supplied no token; the next call asks it again\""
     },
@@ -25254,30 +25254,58 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
       "kind": "Array",
-      "offset": 5022,
+      "offset": 6743,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
       "kind": "BooleanLiteral",
-      "offset": 5055,
+      "offset": 6776,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
       "kind": "IntegerLiteral",
-      "offset": 5569,
+      "offset": 7290,
       "length": 14,
       "value": "10000000000"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
       "kind": "Array",
-      "offset": 5731,
+      "offset": 7452,
       "length": 2,
       "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "kind": "StringLiteral",
+      "offset": 7820,
+      "length": 40,
+      "value": "\"com.dashx.liveActivities.signOutRecord\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "kind": "Array",
+      "offset": 8059,
+      "length": 2,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "kind": "StringLiteral",
+      "offset": 8201,
+      "length": 27,
+      "value": "\"dashx.liveActivities.used\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "kind": "StringLiteral",
+      "offset": 12334,
+      "length": 45,
+      "value": "\"dashx.liveActivities.typesEndedSinceSignOut\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXLog.swift",
@@ -25680,71 +25708,92 @@
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "kind": "StringLiteral",
+      "offset": 1662,
+      "length": 41,
+      "value": "\"dashx.liveActivities.pendingRetirements\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "kind": "StringLiteral",
+      "offset": 1738,
+      "length": 40,
+      "value": "\"dashx.liveActivities.registrationOwner\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 3561,
+      "offset": 6254,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
       "kind": "IntegerLiteral",
-      "offset": 4347,
+      "offset": 7168,
       "length": 1,
       "value": "5"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
       "kind": "IntegerLiteral",
-      "offset": 4425,
+      "offset": 7246,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
       "kind": "Dictionary",
-      "offset": 4482,
+      "offset": 7303,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
       "kind": "Dictionary",
-      "offset": 4537,
+      "offset": 7358,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
       "kind": "Dictionary",
-      "offset": 4597,
+      "offset": 7418,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
       "kind": "Array",
-      "offset": 4649,
+      "offset": 7470,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 4720,
+      "offset": 7733,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 4754,
+      "offset": 7942,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "kind": "BooleanLiteral",
+      "offset": 7976,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
       "kind": "IntegerLiteral",
-      "offset": 5106,
+      "offset": 8328,
       "length": 2,
       "value": "30"
     },
@@ -26144,8 +26193,8 @@
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/RegisterLiveActivityPushToStartTokenMutation.graphql.swift",
       "kind": "StringLiteral",
       "offset": 396,
-      "length": 180,
-      "value": "\"mutation RegisterLiveActivityPushToStartToken($input: RegisterLiveActivityPushToStartTokenInput!) { registerLiveActivityPushToStartToken(input: $input) { __typename success } }\""
+      "length": 191,
+      "value": "\"mutation RegisterLiveActivityPushToStartToken($input: RegisterLiveActivityPushToStartTokenInput!) { registerLiveActivityPushToStartToken(input: $input) { __typename success accountUid } }\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/RegisterLiveActivityPushToStartTokenResponse.graphql.swift",
@@ -26501,8 +26550,8 @@
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/UpsertLiveActivitySubscriptionMutation.graphql.swift",
       "kind": "StringLiteral",
       "offset": 384,
-      "length": 162,
-      "value": "\"mutation UpsertLiveActivitySubscription($input: UpsertLiveActivitySubscriptionInput!) { upsertLiveActivitySubscription(input: $input) { __typename success } }\""
+      "length": 177,
+      "value": "\"mutation UpsertLiveActivitySubscription($input: UpsertLiveActivitySubscriptionInput!) { upsertLiveActivitySubscription(input: $input) { __typename success liveActivityId } }\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/UpsertLiveActivitySubscriptionResponse.graphql.swift",

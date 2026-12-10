@@ -12,7 +12,15 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
   the push-to-start token, each activity's push token, and a card the user dismisses or that goes
   stale. An activity the app starts itself is recorded in DashX with its attributes and state, so
   the server can update and end it. `DashXLiveActivities.track(activityKey:activity:activityType:)`
-  reports one activity, for attributes that do not hold their key. Tokens are reported for the user
+  reports one activity, for attributes that do not hold their key. An activity DashX started is
+  reported with its run, which DashX sends as `liveActivityId` in the attributes (declare
+  `liveActivityId: String?` in custom attributes to keep it), so a token or dismissal reported after
+  a later run of the key started still reaches its own; a card with no run named is not reported.
+  Signing out retires the push-to-start token registered for the previous user, also one who was
+  identified by an identity token alone, and ends that user's activities on the device, so it stops
+  showing them. A retirement DashX has not received yet is kept across launches, and `reset()`, or `setIdentity` leaving
+  a signed-in user, queues it even before Live Activities are registered in that launch; an activity type registered after a
+  sign-out ends the cards it finds left on screen instead of reporting them. Tokens are reported for the user
   identified with `setIdentity` and held until there is one; after `reset()` or a switch to
   another user, the push-to-start token is registered for the next user and the previous user's
   activities are no longer reported.

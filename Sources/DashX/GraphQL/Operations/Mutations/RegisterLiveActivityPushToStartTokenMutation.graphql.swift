@@ -8,7 +8,7 @@ extension DashXGql {
     static let operationName: String = "RegisterLiveActivityPushToStartToken"
     static let operationDocument: ApolloAPI.OperationDocument = .init(
       definition: .init(
-        #"mutation RegisterLiveActivityPushToStartToken($input: RegisterLiveActivityPushToStartTokenInput!) { registerLiveActivityPushToStartToken(input: $input) { __typename success } }"#
+        #"mutation RegisterLiveActivityPushToStartToken($input: RegisterLiveActivityPushToStartTokenInput!) { registerLiveActivityPushToStartToken(input: $input) { __typename success accountUid } }"#
       ))
 
     public var input: RegisterLiveActivityPushToStartTokenInput
@@ -53,19 +53,23 @@ extension DashXGql {
         static var __selections: [ApolloAPI.Selection] { [
           .field("__typename", String.self),
           .field("success", Bool.self),
+          .field("accountUid", String?.self),
         ] }
         static var __fulfilledFragments: [any ApolloAPI.SelectionSet.Type] { [
           RegisterLiveActivityPushToStartTokenMutation.Data.RegisterLiveActivityPushToStartToken.self
         ] }
 
         var success: Bool { __data["success"] }
+        var accountUid: String? { __data["accountUid"] }
 
         init(
-          success: Bool
+          success: Bool,
+          accountUid: String? = nil
         ) {
           self.init(unsafelyWithData: [
             "__typename": DashXGql.Objects.RegisterLiveActivityPushToStartTokenResponse.typename,
             "success": success,
+            "accountUid": accountUid,
           ])
         }
       }

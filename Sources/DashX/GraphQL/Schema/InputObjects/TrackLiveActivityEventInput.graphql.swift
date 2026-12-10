@@ -14,6 +14,7 @@ extension DashXGql {
     init(
       accountUid: GraphQLNullable<String> = nil,
       activityKey: String,
+      liveActivityId: GraphQLNullable<UUID> = nil,
       platform: GraphQLEnum<LiveActivitySubscriptionPlatform>,
       deviceUid: String,
       kind: GraphQLEnum<LiveActivityEventKind>
@@ -21,6 +22,7 @@ extension DashXGql {
       __data = InputDict([
         "accountUid": accountUid,
         "activityKey": activityKey,
+        "liveActivityId": liveActivityId,
         "platform": platform,
         "deviceUid": deviceUid,
         "kind": kind
@@ -35,6 +37,11 @@ extension DashXGql {
     var activityKey: String {
       get { __data["activityKey"] }
       set { __data["activityKey"] = newValue }
+    }
+
+    var liveActivityId: GraphQLNullable<UUID> {
+      get { __data["liveActivityId"] }
+      set { __data["liveActivityId"] = newValue }
     }
 
     var platform: GraphQLEnum<LiveActivitySubscriptionPlatform> {
