@@ -17,8 +17,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     env:
-      # The xcframeworks are built with a newer Xcode than this image ships,
-      # so the DashXFirebase step doubles as an Xcode 26 consumer check.
+      # Keep the major in sync with REQUIRED_XCODE_MAJOR in build_xcframeworks.sh.
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       # Must match the XcodeGen version contributors run locally; another
       # version can emit a different pbxproj and fail the drift check.

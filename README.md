@@ -20,6 +20,13 @@
 
 _DashX SDK for iOS_
 
+## Requirements
+
+| Tool  | Minimum version |
+| :---- | :-------------- |
+| iOS   | 15.0+           |
+| Xcode | 26.0+           |
+
 ## Install (Swift Package Manager)
 
 1. In Xcode: **File** → **Add Package Dependencies…**
