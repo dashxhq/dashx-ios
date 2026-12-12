@@ -1,0 +1,6 @@
+mutation RegisterLiveNotificationPushToStartToken($input: RegisterLiveNotificationPushToStartTokenInput!) {
+    registerLiveNotificationPushToStartToken(input: $input) {
+        success
+        accountUid
+    }
+}

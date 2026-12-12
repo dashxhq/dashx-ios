@@ -2,6 +2,38 @@
 
 All notable changes to `dashx-ios` are documented in this file. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [1.9.0] — 2026-12-12
+
+### Added
+
+- **Live Notifications**, shown as iOS Live Activities.
+  `DashXLiveNotifications.register(_:notificationType:notificationKey:)` connects an
+  `ActivityAttributes` type to DashX, which can then start (iOS 17.2+), update and end its
+  activities by push, over an iOS 18 broadcast channel where Direct APNs is configured. It reports
+  the push-to-start token, each activity's push token, and a card the user dismisses or that goes
+  stale. An activity the app starts itself is recorded in DashX with its attributes and state, so
+  the server can update and end it.
+  `DashXLiveNotifications.track(notificationKey:activity:notificationType:)` reports one activity,
+  for attributes that do not hold their key. An activity DashX started is reported with its run,
+  which DashX sends as `liveNotificationId` in the attributes (declare
+  `liveNotificationId: String?` in custom attributes to keep it), so a token or dismissal reported
+  after a later run of the key started still reaches its own; a card with no run named is not
+  reported. Signing out retires the push-to-start token registered for the previous user, also one
+  who was identified by an identity token alone, and ends that user's activities on the device, so
+  it stops showing them. A retirement DashX has not received yet is kept across launches, and
+  `reset()`, or `setIdentity` leaving a signed-in user, queues it even before Live Notifications
+  are registered in that launch; a notification type registered after a sign-out ends the cards
+  it finds left on screen instead of reporting them. Tokens are reported for the user identified
+  with `setIdentity` and held until there is one; after `reset()` or a switch to another user, the
+  push-to-start token is registered for the next user and the previous user's activities are no
+  longer reported.
+- **`DashXWidgetAttributes`**, a new product (SPM) and subspec `DashX/WidgetAttributes`
+  (CocoaPods), with `DashXDefaultActivityAttributes`, the attributes DashX starts activities with
+  by default, and `DashXLiveNotificationState`, which reads the standard `state` fields (`title`,
+  `body`, `shortCriticalText`, `etaTimestamp`, `progress`, `custom`). Link it into both the app and
+  its widget extension: ActivityKit matches attributes across the two by module and type name.
+- ActivityKit is weakly linked, so the SDK still loads on iOS 15.
+
 ## [1.8.2] — 2026-12-08
 
 ### Fixed

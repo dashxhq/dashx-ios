@@ -225,8 +225,18 @@ extension DashXClient {
     func endIdentitySession<T>(afterwards: inout [() -> Void], commit: () -> T) -> T {
         stateLock.lock()
         let departing = _account.sessionGeneration
+        let outgoingUid = _account.uid
+        let outgoingHadToken = _account.identityToken != nil
         let runtime = _realtimeRuntime
         stateLock.unlock()
+        if outgoingUid != nil || outgoingHadToken {
+            // For any switch or sign-out, before Live Notifications may register this launch; the
+            // second notice wakes a registry for the retirement just queued.
+            afterwards.append {
+                LiveNotificationRuntime.identitySigningOut(accountUid: outgoingUid, hasIdentityToken: outgoingHadToken)
+                LiveNotificationRuntime.stateDidChange()
+            }
+        }
         // Queued ahead of the departing sessions' unsubscribes and of the superseded refresh's
         // outcome, so neither publishes or acts on the previous identity's auth state.
         runtime?.onIdentityEnded()
