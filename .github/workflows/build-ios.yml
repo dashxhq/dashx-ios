@@ -19,8 +19,8 @@ jobs:
     env:
       # Keep the major in sync with REQUIRED_XCODE_MAJOR in build_xcframeworks.sh.
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      # Must match the XcodeGen version contributors run locally; another
-      # version can emit a different pbxproj and fail the drift check.
+      # Keep in sync with REQUIRED_XCODEGEN_VERSION in build_xcframeworks.sh;
+      # another version can emit a different pbxproj and fail the drift check.
       XCODEGEN_VERSION: 2.46.0
       XCODEGEN_SHA256: 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
     steps:

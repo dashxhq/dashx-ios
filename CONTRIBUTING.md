@@ -116,7 +116,7 @@ The `DashXTests` scheme aggregates two bundles that ship as separate test target
 If you edit `Tests/SDKTests/**` or `build-project/project.yml`, regenerate the xcodeproj before running tests:
 
 ```sh
-cd build-project && xcodegen generate
+cd build-project && "${XCODEGEN:-xcodegen}" generate
 ```
 
 ## Publishing
@@ -128,20 +128,22 @@ The SDK ships two surfaces from the same tag, both binary:
 
 ### One-time setup
 
-Building the XCFrameworks requires [`xcodegen`](https://github.com/yonaskolb/XcodeGen) to regenerate `build-project/DashX.xcodeproj` from `build-project/project.yml`:
+Building the XCFrameworks requires [XcodeGen](https://github.com/yonaskolb/XcodeGen) **2.46.0** to regenerate `build-project/DashX.xcodeproj` from `build-project/project.yml`. CI regenerates the project with that version and fails on any diff, and `build_xcframeworks.sh` refuses any other. Homebrew installs only the latest XcodeGen, so install the release CI uses:
 
 ```sh
-brew install xcodegen
+curl -fsSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  /tmp/xcodegen.zip" | shasum -a 256 -c -
+unzip -q -o /tmp/xcodegen.zip -d "$HOME/.local/xcodegen-2.46.0"
 ```
 
-CI regenerates the project with XcodeGen 2.46.0 (`XCODEGEN_VERSION` in `.github/workflows/build-ios.yml`) and fails on any diff, so use the same version locally and bump both together.
+Then add `export XCODEGEN="$HOME/.local/xcodegen-2.46.0/xcodegen/bin/xcodegen"` to your shell profile; without it, the script uses `xcodegen` from `PATH`. To move to another XcodeGen, bump `XCODEGEN_VERSION` and `XCODEGEN_SHA256` in `.github/workflows/build-ios.yml`, `REQUIRED_XCODEGEN_VERSION` in `scripts/build_xcframeworks.sh` and the commands above together.
 
 `build-project/DashX.xcodeproj` is committed so PRs touching `project.yml` surface a reviewable pbxproj diff, and so a release can proceed on a machine without xcodegen if the project hasn't drifted. It lives in `build-project/` — not the repo root — so it doesn't shadow `Package.swift` when `xcodebuild -scheme …` runs in CI or locally.
 
 ### Cutting a release
 
 1. Bump version in `Sources/DashX/Constants.swift` (`PACKAGE_VERSION`), `DashX.podspec` (`s.version`), and `build-project/project.yml` (`MARKETING_VERSION`).
-2. Build the XCFrameworks with Xcode 26, the oldest Xcode apps can use (the script refuses any other): `DEVELOPER_DIR=/Applications/<Xcode 26>.app/Contents/Developer ./scripts/build_xcframeworks.sh` (regenerates `build-project/DashX.xcodeproj` if xcodegen is installed), then confirm with `./scripts/check_xcframeworks.sh`.
+2. Build the XCFrameworks with Xcode 26, the oldest Xcode apps can use (the script refuses any other): `DEVELOPER_DIR=/Applications/<Xcode 26>.app/Contents/Developer ./scripts/build_xcframeworks.sh` (regenerates `build-project/DashX.xcodeproj` with XcodeGen 2.46.0 when it is installed), then confirm with `./scripts/check_xcframeworks.sh`.
 3. Commit the version bumps + the refreshed xcodeproj + xcframeworks:
    ```sh
    git add Sources/DashX/Constants.swift DashX.podspec build-project/ xcframeworks/
