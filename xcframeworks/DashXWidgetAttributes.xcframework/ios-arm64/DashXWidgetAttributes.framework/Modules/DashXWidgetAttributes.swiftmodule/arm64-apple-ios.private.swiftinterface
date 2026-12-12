@@ -1,119 +1,119 @@
 // swift-interface-format-version: 1.0
-// swift-compiler-version: Apple Swift version 6.4.2 effective-5.10 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
-// swift-module-flags: -target arm64-apple-ios15.0 -enable-objc-interop -enable-library-evolution -language-mode 5 -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name DashXWidgetAttributes -package-name DashX
-// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.2
+// swift-compiler-version: Apple Swift version 6.3.3 effective-5.10 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
+// swift-module-flags: -target arm64-apple-ios15.0 -enable-objc-interop -enable-library-evolution -swift-version 5 -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name DashXWidgetAttributes -package-name DashX
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.3.3
 import ActivityKit
 import Foundation
 import Swift
 import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
-public enum DashXAnyCodable : Swift::Codable, Swift::Hashable, Swift::Sendable {
+public enum DashXAnyCodable : Swift.Codable, Swift.Hashable, Swift.Sendable {
   case null
-  case bool(Swift::Bool)
-  case int(Swift::Int)
-  case double(Swift::Double)
-  case string(Swift::String)
-  case array([DashXWidgetAttributes::DashXAnyCodable])
-  case object([Swift::String : DashXWidgetAttributes::DashXAnyCodable])
-  public init(from decoder: any Swift::Decoder) throws
-  public func encode(to encoder: any Swift::Encoder) throws
-  public var stringValue: Swift::String? {
+  case bool(Swift.Bool)
+  case int(Swift.Int)
+  case double(Swift.Double)
+  case string(Swift.String)
+  case array([DashXWidgetAttributes.DashXAnyCodable])
+  case object([Swift.String : DashXWidgetAttributes.DashXAnyCodable])
+  public init(from decoder: any Swift.Decoder) throws
+  public func encode(to encoder: any Swift.Encoder) throws
+  public var stringValue: Swift.String? {
     get
   }
-  public var boolValue: Swift::Bool? {
+  public var boolValue: Swift.Bool? {
     get
   }
-  public var intValue: Swift::Int? {
+  public var intValue: Swift.Int? {
     get
   }
-  public var doubleValue: Swift::Double? {
+  public var doubleValue: Swift.Double? {
     get
   }
-  public var arrayValue: [DashXWidgetAttributes::DashXAnyCodable]? {
+  public var arrayValue: [DashXWidgetAttributes.DashXAnyCodable]? {
     get
   }
-  public var objectValue: [Swift::String : DashXWidgetAttributes::DashXAnyCodable]? {
+  public var objectValue: [Swift.String : DashXWidgetAttributes.DashXAnyCodable]? {
     get
   }
-  public subscript(key: Swift::String) -> DashXWidgetAttributes::DashXAnyCodable? {
+  public subscript(key: Swift.String) -> DashXWidgetAttributes.DashXAnyCodable? {
     get
   }
-  public static func == (a: DashXWidgetAttributes::DashXAnyCodable, b: DashXWidgetAttributes::DashXAnyCodable) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
+  public static func == (a: DashXWidgetAttributes.DashXAnyCodable, b: DashXWidgetAttributes.DashXAnyCodable) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
     get
   }
 }
 @available(iOS 16.1, *)
-public struct DashXDefaultActivityAttributes : ActivityKit::ActivityAttributes, Swift::Hashable {
-  public typealias ContentState = DashXWidgetAttributes::DashXLiveNotificationState
-  public var notificationKey: Swift::String
-  public var attributes: [Swift::String : DashXWidgetAttributes::DashXAnyCodable]
-  public init(notificationKey: Swift::String, attributes: [Swift::String : DashXWidgetAttributes::DashXAnyCodable] = [:])
-  public subscript(key: Swift::String) -> DashXWidgetAttributes::DashXAnyCodable? {
+public struct DashXDefaultActivityAttributes : ActivityKit.ActivityAttributes, Swift.Hashable {
+  public typealias ContentState = DashXWidgetAttributes.DashXLiveNotificationState
+  public var notificationKey: Swift.String
+  public var attributes: [Swift.String : DashXWidgetAttributes.DashXAnyCodable]
+  public init(notificationKey: Swift.String, attributes: [Swift.String : DashXWidgetAttributes.DashXAnyCodable] = [:])
+  public subscript(key: Swift.String) -> DashXWidgetAttributes.DashXAnyCodable? {
     get
   }
-  public init(from decoder: any Swift::Decoder) throws
-  public func encode(to encoder: any Swift::Encoder) throws
-  public static func == (a: DashXWidgetAttributes::DashXDefaultActivityAttributes, b: DashXWidgetAttributes::DashXDefaultActivityAttributes) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
+  public init(from decoder: any Swift.Decoder) throws
+  public func encode(to encoder: any Swift.Encoder) throws
+  public static func == (a: DashXWidgetAttributes.DashXDefaultActivityAttributes, b: DashXWidgetAttributes.DashXDefaultActivityAttributes) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
     get
   }
 }
-public struct DashXLiveNotificationState : Swift::Codable, Swift::Hashable, Swift::Sendable {
-  public var values: [Swift::String : DashXWidgetAttributes::DashXAnyCodable]
-  public init(values: [Swift::String : DashXWidgetAttributes::DashXAnyCodable] = [:])
-  public init(from decoder: any Swift::Decoder) throws
-  public func encode(to encoder: any Swift::Encoder) throws
-  public subscript(key: Swift::String) -> DashXWidgetAttributes::DashXAnyCodable? {
+public struct DashXLiveNotificationState : Swift.Codable, Swift.Hashable, Swift.Sendable {
+  public var values: [Swift.String : DashXWidgetAttributes.DashXAnyCodable]
+  public init(values: [Swift.String : DashXWidgetAttributes.DashXAnyCodable] = [:])
+  public init(from decoder: any Swift.Decoder) throws
+  public func encode(to encoder: any Swift.Encoder) throws
+  public subscript(key: Swift.String) -> DashXWidgetAttributes.DashXAnyCodable? {
     get
   }
-  public var title: Swift::String? {
+  public var title: Swift.String? {
     get
   }
-  public var body: Swift::String? {
+  public var body: Swift.String? {
     get
   }
-  public var shortCriticalText: Swift::String? {
+  public var shortCriticalText: Swift.String? {
     get
   }
-  public var eta: Foundation::Date? {
+  public var eta: Foundation.Date? {
     get
   }
-  public var progress: DashXWidgetAttributes::DashXLiveNotificationState.DashXWidgetAttributes::Progress? {
+  public var progress: DashXWidgetAttributes.DashXLiveNotificationState.Progress? {
     get
   }
-  public var custom: [Swift::String : DashXWidgetAttributes::DashXAnyCodable]? {
+  public var custom: [Swift.String : DashXWidgetAttributes.DashXAnyCodable]? {
     get
   }
-  public struct Progress : Swift::Hashable, Swift::Sendable {
-    public var values: [Swift::String : DashXWidgetAttributes::DashXAnyCodable]
-    public var current: Swift::Double? {
+  public struct Progress : Swift.Hashable, Swift.Sendable {
+    public var values: [Swift.String : DashXWidgetAttributes.DashXAnyCodable]
+    public var current: Swift.Double? {
       get
     }
-    public var total: Swift::Double? {
+    public var total: Swift.Double? {
       get
     }
-    public var isIndeterminate: Swift::Bool {
+    public var isIndeterminate: Swift.Bool {
       get
     }
-    public var color: Swift::String? {
+    public var color: Swift.String? {
       get
     }
-    public var fraction: Swift::Double? {
+    public var fraction: Swift.Double? {
       get
     }
-    public static func == (a: DashXWidgetAttributes::DashXLiveNotificationState.DashXWidgetAttributes::Progress, b: DashXWidgetAttributes::DashXLiveNotificationState.DashXWidgetAttributes::Progress) -> Swift::Bool
-    public func hash(into hasher: inout Swift::Hasher)
-    public var hashValue: Swift::Int {
+    public static func == (a: DashXWidgetAttributes.DashXLiveNotificationState.Progress, b: DashXWidgetAttributes.DashXLiveNotificationState.Progress) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
       get
     }
   }
-  public static func == (a: DashXWidgetAttributes::DashXLiveNotificationState, b: DashXWidgetAttributes::DashXLiveNotificationState) -> Swift::Bool
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
+  public static func == (a: DashXWidgetAttributes.DashXLiveNotificationState, b: DashXWidgetAttributes.DashXLiveNotificationState) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
     get
   }
 }
