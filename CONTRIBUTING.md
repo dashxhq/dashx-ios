@@ -141,7 +141,7 @@ CI regenerates the project with XcodeGen 2.46.0 (`XCODEGEN_VERSION` in `.github/
 ### Cutting a release
 
 1. Bump version in `Sources/DashX/Constants.swift` (`PACKAGE_VERSION`), `DashX.podspec` (`s.version`), and `build-project/project.yml` (`MARKETING_VERSION`).
-2. Build the XCFrameworks: `./scripts/build_xcframeworks.sh` (regenerates `build-project/DashX.xcodeproj` if xcodegen is installed), then confirm with `./scripts/check_xcframeworks.sh`.
+2. Build the XCFrameworks with Xcode 26, the oldest Xcode apps can use (the script refuses any other): `DEVELOPER_DIR=/Applications/<Xcode 26>.app/Contents/Developer ./scripts/build_xcframeworks.sh` (regenerates `build-project/DashX.xcodeproj` if xcodegen is installed), then confirm with `./scripts/check_xcframeworks.sh`.
 3. Commit the version bumps + the refreshed xcodeproj + xcframeworks:
    ```sh
    git add Sources/DashX/Constants.swift DashX.podspec build-project/ xcframeworks/

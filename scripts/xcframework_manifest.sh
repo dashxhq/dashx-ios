@@ -22,7 +22,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
-FRAMEWORKS=(DashX DashXNotificationServiceExtension)
+FRAMEWORKS=(DashX DashXNotificationServiceExtension DashXWidgetAttributes)
 SHARED_INPUTS=(Sources/DashXCore build-project/project.yml scripts/build_xcframeworks.sh)
 
 fingerprint () {

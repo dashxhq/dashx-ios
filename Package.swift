@@ -14,6 +14,10 @@ import PackageDescription
 //   class with DashXCore baked in (shipped as a static `.framework` inside
 //   the xcframework so it links straight into the consumer's NSE target
 //   without a runtime `@rpath` hop).
+// - `DashXWidgetAttributes.xcframework` carries the Live Notification attributes the
+//   app and its widget extension share. ActivityKit matches them across the two
+//   processes by module and type name, so both targets link this one static
+//   module rather than each compiling its own copy.
 // - `DashXFirebase` stays a source target because `FirebaseMessaging` is a
 //   shared runtime dependency (singletons for `FirebaseApp`, `Messaging.delegate`,
 //   APNs token registration). The consumer's Firebase has to be the one in
@@ -44,6 +48,10 @@ let package = Package(
             name: "DashXNotificationServiceExtension",
             targets: ["DashXNotificationServiceExtension"]
         ),
+        .library(
+            name: "DashXWidgetAttributes",
+            targets: ["DashXWidgetAttributes"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", .upToNextMajor(from: "10.9.0")),
@@ -56,6 +64,10 @@ let package = Package(
         .binaryTarget(
             name: "DashXNotificationServiceExtension",
             path: "xcframeworks/DashXNotificationServiceExtension.xcframework"
+        ),
+        .binaryTarget(
+            name: "DashXWidgetAttributes",
+            path: "xcframeworks/DashXWidgetAttributes.xcframework"
         ),
         .target(
             name: "DashXFirebase",

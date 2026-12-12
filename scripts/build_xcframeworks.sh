@@ -6,6 +6,7 @@
 # Produces under xcframeworks/:
 #   - DashX.xcframework                              main SDK (Apollo + DashXCore baked in)
 #   - DashXNotificationServiceExtension.xcframework  NSE base class (DashXCore baked in)
+#   - DashXWidgetAttributes.xcframework              Live Notification attributes shared with widgets
 #   - manifest.sha256                                input/output fingerprints that
 #                                                    `check_xcframeworks.sh` verifies
 #
@@ -32,11 +33,21 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
+# The compiler that writes the `.swiftinterface` sets the oldest Xcode apps can
+# import DashX with. Keep in sync with README → Requirements and CI's DEVELOPER_DIR.
+REQUIRED_XCODE_MAJOR=26
+XCODE_VERSION="$(xcodebuild -version | awk 'NR == 1 { print $2 }')"
+if [ "${XCODE_VERSION%%.*}" != "$REQUIRED_XCODE_MAJOR" ]; then
+  echo "error: build with Xcode $REQUIRED_XCODE_MAJOR, not $XCODE_VERSION. Select it with" >&2
+  echo "  DEVELOPER_DIR=/Applications/<Xcode $REQUIRED_XCODE_MAJOR>.app/Contents/Developer $0" >&2
+  exit 1
+fi
+
 BUILD_DIR="$REPO_ROOT/build"
 OUTPUT_DIR="$REPO_ROOT/xcframeworks"
 PROJECT_DIR="$REPO_ROOT/build-project"
 PROJECT_PATH="$PROJECT_DIR/DashX.xcodeproj"
-SCHEMES=(DashX DashXNotificationServiceExtension)
+SCHEMES=(DashX DashXNotificationServiceExtension DashXWidgetAttributes)
 
 # Defensively re-run the implementation-only-import patch on every build.
 # Without it, `apollo-ios-cli generate` leaves the GraphQL files with

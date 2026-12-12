@@ -14,6 +14,7 @@ final class AuthRetryInterceptorTests: XCTestCase {
     private final class RejectingInterceptor: ApolloInterceptor {
         let id = "com.dashx.tests.rejectingInterceptor"
         private(set) var passes = 0
+        private(set) var sentTokens: [String?] = []
 
         func interceptAsync<Operation: GraphQLOperation>(
             chain: any RequestChain,
@@ -22,6 +23,7 @@ final class AuthRetryInterceptorTests: XCTestCase {
             completion: @escaping (Result<GraphQLResult<Operation.Data>, any Error>) -> Void
         ) {
             passes += 1
+            sentTokens.append(request.additionalHeaders[AuthRetryInterceptor.identityTokenHeader])
             let error = GraphQLError([
                 "message": AuthRetryInterceptorTests.expiredMessage,
                 "extensions": ["code": DashXGraphQLErrors.unauthorized] as [String: AnyHashable],
@@ -65,7 +67,7 @@ final class AuthRetryInterceptorTests: XCTestCase {
         context: (any RequestContext)? = nil,
         refresh: @escaping (_ account: Account) -> Bool,
         dropExpiredToken: @escaping (_ account: Account) -> CredentialVersion? = { _ in nil }
-    ) -> (passes: Int, onMain: Bool, messages: [String]) {
+    ) -> (passes: Int, onMain: Bool, messages: [String], sentTokens: [String?]) {
         let providerQueue = self.providerQueue
         let interceptor = AuthRetryInterceptor(
             refreshToken: { _, completion in providerQueue.async { completion(refresh(account)) } },
@@ -93,7 +95,22 @@ final class AuthRetryInterceptorTests: XCTestCase {
             completed.fulfill()
         }
         wait(for: [completed], timeout: 5)
-        return (rejecting.passes, onMain, messages)
+        return (rejecting.passes, onMain, messages, rejecting.sentTokens)
+    }
+
+    func testARequestForAnAccountTheDeviceLeftCarriesNoIdentityTokenAndIsNotRetried() {
+        let account = Account()
+        var refreshes = 0
+
+        let result = runRejectedRequest(
+            account: account,
+            context: DashXPublicKeyRequestContext(),
+            refresh: { _ in refreshes += 1; return true }
+        )
+
+        XCTAssertEqual(result.sentTokens, [nil], "the current token would name another account")
+        XCTAssertEqual(result.passes, 1)
+        XCTAssertEqual(refreshes, 0)
     }
 
     func testFailedRefreshDeliversTheRejectionOnTheCallbackQueue() {
