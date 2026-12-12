@@ -4,16 +4,16 @@ import XCTest
 @available(iOS 16.1, *)
 final class DashXWidgetAttributesTests: XCTestCase {
     func testAttributesDecodeFromTheFlatShapeDashXSends() throws {
-        let json = Data(##"{"orderNumber":"#98765","itemCount":3,"activityKey":"order_98765"}"##.utf8)
+        let json = Data(##"{"orderNumber":"#98765","itemCount":3,"notificationKey":"order_98765"}"##.utf8)
 
         let attributes = try JSONDecoder().decode(DashXDefaultActivityAttributes.self, from: json)
 
-        XCTAssertEqual(attributes.activityKey, "order_98765")
+        XCTAssertEqual(attributes.notificationKey, "order_98765")
         XCTAssertEqual(attributes.attributes, ["orderNumber": .string("#98765"), "itemCount": .int(3)])
         XCTAssertEqual(attributes["orderNumber"]?.stringValue, "#98765")
     }
 
-    func testAttributesWithoutAnActivityKeyAreRejected() {
+    func testAttributesWithoutANotificationKeyAreRejected() {
         let json = Data(##"{"orderNumber":"#98765"}"##.utf8)
 
         XCTAssertThrowsError(try JSONDecoder().decode(DashXDefaultActivityAttributes.self, from: json))
@@ -21,13 +21,13 @@ final class DashXWidgetAttributesTests: XCTestCase {
 
     func testAttributesEncodeBackToTheFlatShape() throws {
         let attributes = DashXDefaultActivityAttributes(
-            activityKey: "order_98765",
+            notificationKey: "order_98765",
             attributes: ["orderNumber": .string("#98765")]
         )
 
         let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(attributes)) as? [String: String]
 
-        XCTAssertEqual(object, ["orderNumber": "#98765", "activityKey": "order_98765"])
+        XCTAssertEqual(object, ["orderNumber": "#98765", "notificationKey": "order_98765"])
     }
 
     func testStateReadsTheStandardFieldsAndKeepsTheRest() throws {
@@ -43,7 +43,7 @@ final class DashXWidgetAttributesTests: XCTestCase {
         }
         """.utf8)
 
-        let state = try JSONDecoder().decode(DashXLiveActivityState.self, from: json)
+        let state = try JSONDecoder().decode(DashXLiveNotificationState.self, from: json)
 
         XCTAssertEqual(state.title, "Preparing your order")
         XCTAssertEqual(state.body, "Kitchen started 1 min ago")
@@ -57,7 +57,7 @@ final class DashXWidgetAttributesTests: XCTestCase {
 
     func testProgressHasNoFractionWhenIndeterminateOrIncomplete() throws {
         let decode = { (json: String) in
-            try JSONDecoder().decode(DashXLiveActivityState.self, from: Data(json.utf8)).progress
+            try JSONDecoder().decode(DashXLiveNotificationState.self, from: Data(json.utf8)).progress
         }
 
         XCTAssertNil(try decode(#"{"progress":{"current":1,"total":4,"indeterminate":true}}"#)?.fraction)

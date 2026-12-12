@@ -392,9 +392,9 @@ public protocol DashXConnectionStateListener : AnyObject {
   func onConnectionStateChanged(_ state: DashX::DashXConnectionState)
 }
 @available(iOS 16.1, *)
-public enum DashXLiveActivities {
-  public static func register<Attributes>(_ type: Attributes.Type, activityType: Swift::String = String(describing: Attributes.self), activityKey: Swift::KeyPath<Attributes, Swift::String>) where Attributes : ActivityKit::ActivityAttributes
-  public static func track<Attributes>(activityKey: Swift::String, activity: ActivityKit::Activity<Attributes>, activityType: Swift::String = String(describing: Attributes.self)) where Attributes : ActivityKit::ActivityAttributes
+public enum DashXLiveNotifications {
+  public static func register<Attributes>(_ type: Attributes.Type, notificationType: Swift::String = String(describing: Attributes.self), notificationKey: Swift::KeyPath<Attributes, Swift::String>) where Attributes : ActivityKit::ActivityAttributes
+  public static func track<Attributes>(notificationKey: Swift::String, activity: ActivityKit::Activity<Attributes>, notificationType: Swift::String = String(describing: Attributes.self)) where Attributes : ActivityKit::ActivityAttributes
 }
 @_hasMissingDesignatedInitializers public class DashXLog {
   public enum LogLevel : Swift::Int {

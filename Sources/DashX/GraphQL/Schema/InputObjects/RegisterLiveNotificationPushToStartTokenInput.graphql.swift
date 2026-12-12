@@ -4,7 +4,7 @@
 @_implementationOnly import ApolloAPI
 
 extension DashXGql {
-  struct RegisterLiveActivityPushToStartTokenInput: InputObject {
+  struct RegisterLiveNotificationPushToStartTokenInput: InputObject {
     private(set) var __data: InputDict
 
     init(_ data: InputDict) {
@@ -15,7 +15,7 @@ extension DashXGql {
       accountUid: GraphQLNullable<String> = nil,
       deviceUid: String,
       appIdentifier: String,
-      activityType: GraphQLNullable<String> = nil,
+      notificationType: GraphQLNullable<String> = nil,
       token: GraphQLNullable<String> = nil,
       osVersion: GraphQLNullable<String> = nil,
       sdkVersion: GraphQLNullable<String> = nil
@@ -24,7 +24,7 @@ extension DashXGql {
         "accountUid": accountUid,
         "deviceUid": deviceUid,
         "appIdentifier": appIdentifier,
-        "activityType": activityType,
+        "notificationType": notificationType,
         "token": token,
         "osVersion": osVersion,
         "sdkVersion": sdkVersion
@@ -46,9 +46,9 @@ extension DashXGql {
       set { __data["appIdentifier"] = newValue }
     }
 
-    var activityType: GraphQLNullable<String> {
-      get { __data["activityType"] }
-      set { __data["activityType"] = newValue }
+    var notificationType: GraphQLNullable<String> {
+      get { __data["notificationType"] }
+      set { __data["notificationType"] = newValue }
     }
 
     var token: GraphQLNullable<String> {

@@ -4,7 +4,7 @@
 @_implementationOnly import ApolloAPI
 
 extension DashXGql {
-  enum LiveActivityEventKind: String, EnumType {
+  enum LiveNotificationEventKind: String, EnumType {
     case started = "STARTED"
     case updated = "UPDATED"
     case ended = "ENDED"

@@ -4,7 +4,7 @@
 @_implementationOnly import ApolloAPI
 
 extension DashXGql {
-  struct UpsertLiveActivitySubscriptionInput: InputObject {
+  struct UpsertLiveNotificationSubscriptionInput: InputObject {
     private(set) var __data: InputDict
 
     init(_ data: InputDict) {
@@ -13,10 +13,10 @@ extension DashXGql {
 
     init(
       accountUid: GraphQLNullable<String> = nil,
-      activityKey: String,
-      liveActivityId: GraphQLNullable<UUID> = nil,
-      activityType: String,
-      platform: GraphQLEnum<LiveActivitySubscriptionPlatform>,
+      notificationKey: String,
+      liveNotificationId: GraphQLNullable<UUID> = nil,
+      notificationType: String,
+      platform: GraphQLEnum<LiveNotificationSubscriptionPlatform>,
       deviceUid: String,
       appIdentifier: String,
       updateToken: GraphQLNullable<String> = nil,
@@ -25,9 +25,9 @@ extension DashXGql {
     ) {
       __data = InputDict([
         "accountUid": accountUid,
-        "activityKey": activityKey,
-        "liveActivityId": liveActivityId,
-        "activityType": activityType,
+        "notificationKey": notificationKey,
+        "liveNotificationId": liveNotificationId,
+        "notificationType": notificationType,
         "platform": platform,
         "deviceUid": deviceUid,
         "appIdentifier": appIdentifier,
@@ -42,22 +42,22 @@ extension DashXGql {
       set { __data["accountUid"] = newValue }
     }
 
-    var activityKey: String {
-      get { __data["activityKey"] }
-      set { __data["activityKey"] = newValue }
+    var notificationKey: String {
+      get { __data["notificationKey"] }
+      set { __data["notificationKey"] = newValue }
     }
 
-    var liveActivityId: GraphQLNullable<UUID> {
-      get { __data["liveActivityId"] }
-      set { __data["liveActivityId"] = newValue }
+    var liveNotificationId: GraphQLNullable<UUID> {
+      get { __data["liveNotificationId"] }
+      set { __data["liveNotificationId"] = newValue }
     }
 
-    var activityType: String {
-      get { __data["activityType"] }
-      set { __data["activityType"] = newValue }
+    var notificationType: String {
+      get { __data["notificationType"] }
+      set { __data["notificationType"] = newValue }
     }
 
-    var platform: GraphQLEnum<LiveActivitySubscriptionPlatform> {
+    var platform: GraphQLEnum<LiveNotificationSubscriptionPlatform> {
       get { __data["platform"] }
       set { __data["platform"] = newValue }
     }

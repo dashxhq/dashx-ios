@@ -4,8 +4,8 @@
 @_implementationOnly import ApolloAPI
 
 extension DashXGql.Objects {
-  static let RegisterLiveActivityPushToStartTokenResponse = ApolloAPI.Object(
-    typename: "RegisterLiveActivityPushToStartTokenResponse",
+  static let UpsertLiveNotificationSubscriptionResponse = ApolloAPI.Object(
+    typename: "UpsertLiveNotificationSubscriptionResponse",
     implementedInterfaces: [],
     keyFields: nil
   )

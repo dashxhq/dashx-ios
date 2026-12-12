@@ -6,53 +6,53 @@
 #endif
 import Foundation
 
-struct ApolloLiveActivityTransport: LiveActivityTransport {
+struct ApolloLiveNotificationTransport: LiveNotificationTransport {
     func registerPushToStartToken(_ registration: PushToStartRegistration) async throws -> String? {
         let device = registration.device
         // A retirement acts for an account signed out of, which the current token would not name.
         let context: (any RequestContext)? = registration.token == nil ? DashXPublicKeyRequestContext() : nil
-        return try await perform(DashXGql.RegisterLiveActivityPushToStartTokenMutation(
-            input: DashXGql.RegisterLiveActivityPushToStartTokenInput(
+        return try await perform(DashXGql.RegisterLiveNotificationPushToStartTokenMutation(
+            input: DashXGql.RegisterLiveNotificationPushToStartTokenInput(
                 accountUid: registration.accountUid.map { .some($0) } ?? .null,
                 deviceUid: device.deviceUid,
                 appIdentifier: device.appIdentifier,
-                activityType: registration.activityType.map { .some($0) } ?? .null,
+                notificationType: registration.notificationType.map { .some($0) } ?? .null,
                 token: registration.token.map { .some($0) } ?? .null,
                 osVersion: .some(device.osVersion),
                 sdkVersion: .some(device.sdkVersion)
             )
-        ), context: context)?.registerLiveActivityPushToStartToken.accountUid
+        ), context: context)?.registerLiveNotificationPushToStartToken.accountUid
     }
 
-    func upsertSubscription(_ upsert: LiveActivitySubscriptionUpsert) async throws -> String? {
-        try await perform(DashXGql.UpsertLiveActivitySubscriptionMutation(
-            input: DashXGql.UpsertLiveActivitySubscriptionInput(
+    func upsertSubscription(_ upsert: LiveNotificationSubscriptionUpsert) async throws -> String? {
+        try await perform(DashXGql.UpsertLiveNotificationSubscriptionMutation(
+            input: DashXGql.UpsertLiveNotificationSubscriptionInput(
                 accountUid: upsert.accountUid.map { .some($0) } ?? .null,
-                activityKey: upsert.activityKey,
-                liveActivityId: upsert.liveActivityId.map { .some($0) } ?? .null,
-                activityType: upsert.activityType,
-                platform: GraphQLEnum(DashXGql.LiveActivitySubscriptionPlatform.ios),
+                notificationKey: upsert.notificationKey,
+                liveNotificationId: upsert.liveNotificationId.map { .some($0) } ?? .null,
+                notificationType: upsert.notificationType,
+                platform: GraphQLEnum(DashXGql.LiveNotificationSubscriptionPlatform.ios),
                 deviceUid: upsert.device.deviceUid,
                 appIdentifier: upsert.device.appIdentifier,
                 updateToken: upsert.updateToken.map { .some($0) } ?? .null,
                 attributes: Self.jsonObject(upsert.attributes),
                 state: Self.jsonObject(upsert.state)
             )
-        ))?.upsertLiveActivitySubscription.liveActivityId
+        ))?.upsertLiveNotificationSubscription.liveNotificationId
     }
 
-    func trackEvent(_ event: LiveActivityDeviceEvent) async throws {
-        let kind: DashXGql.LiveActivityEventKind
+    func trackEvent(_ event: LiveNotificationDeviceEvent) async throws {
+        let kind: DashXGql.LiveNotificationEventKind
         switch event.kind {
         case .dismissed: kind = .dismissed
         case .stale: kind = .stale
         }
-        _ = try await perform(DashXGql.TrackLiveActivityEventMutation(
-            input: DashXGql.TrackLiveActivityEventInput(
+        _ = try await perform(DashXGql.TrackLiveNotificationEventMutation(
+            input: DashXGql.TrackLiveNotificationEventInput(
                 accountUid: event.accountUid.map { .some($0) } ?? .null,
-                activityKey: event.activityKey,
-                liveActivityId: event.liveActivityId.map { .some($0) } ?? .null,
-                platform: GraphQLEnum(DashXGql.LiveActivitySubscriptionPlatform.ios),
+                notificationKey: event.notificationKey,
+                liveNotificationId: event.liveNotificationId.map { .some($0) } ?? .null,
+                platform: GraphQLEnum(DashXGql.LiveNotificationSubscriptionPlatform.ios),
                 deviceUid: event.device.deviceUid,
                 kind: GraphQLEnum(kind)
             )
@@ -84,12 +84,12 @@ struct ApolloLiveActivityTransport: LiveActivityTransport {
                 switch result {
                 case .success(let graphQLResult):
                     if let errors = graphQLResult.errors, !errors.isEmpty {
-                        continuation.resume(throwing: LiveActivitySendError(DashXGraphQLErrors(graphQLErrors: errors)))
+                        continuation.resume(throwing: LiveNotificationSendError(DashXGraphQLErrors(graphQLErrors: errors)))
                     } else {
                         continuation.resume(returning: graphQLResult.data)
                     }
                 case .failure(let error):
-                    continuation.resume(throwing: LiveActivitySendError.unavailable(error))
+                    continuation.resume(throwing: LiveNotificationSendError.unavailable(error))
                 }
             }
         }

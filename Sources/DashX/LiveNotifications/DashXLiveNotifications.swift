@@ -3,39 +3,39 @@ import UIKit
 #if canImport(ActivityKit)
 import ActivityKit
 
-/// Connects the app's Live Activities to DashX, which starts, updates and ends them by push.
+/// Connects the app's Live Notifications to DashX, which starts, updates and ends them by push.
 ///
 /// Register each `ActivityAttributes` type once at launch. Tokens are reported once the SDK is
 /// configured, for the identified user (`setIdentity`), and held until then.
 @available(iOS 16.1, *)
-public enum DashXLiveActivities {
+public enum DashXLiveNotifications {
     /// Observes every activity of `type`, whether the app or a DashX push started it, and on
     /// iOS 17.2+ lets DashX start one remotely.
     ///
     /// - Parameters:
-    ///   - activityType: The name DashX starts activities of this type with; push-to-start
+    ///   - notificationType: The name DashX starts activities of this type with; push-to-start
     ///     requires the Swift type name, the default.
-    ///   - activityKey: Where the attributes hold the key the activity is addressed by. DashX
-    ///     sends it as `activityKey` in the attributes of every activity it starts, beside
-    ///     `liveActivityId`, its run: declare `liveActivityId: String?` in the attributes so a
+    ///   - notificationKey: Where the attributes hold the key the activity is addressed by. DashX
+    ///     sends it as `notificationKey` in the attributes of every activity it starts, beside
+    ///     `liveNotificationId`, its run: declare `liveNotificationId: String?` in the attributes so a
     ///     token or dismissal reported after a later run of the key started reaches the right one.
     public static func register<Attributes: ActivityAttributes>(
         _ type: Attributes.Type,
-        activityType: String = String(describing: Attributes.self),
-        activityKey: KeyPath<Attributes, String>
+        notificationType: String = String(describing: Attributes.self),
+        notificationKey: KeyPath<Attributes, String>
     ) {
-        guard LiveActivityRuntime.claim(activityType: activityType) else {
-            DashXLog.d(tag: "LiveActivities", "\(activityType) is already registered")
+        guard LiveNotificationRuntime.claim(notificationType: notificationType) else {
+            DashXLog.d(tag: "LiveNotifications", "\(notificationType) is already registered")
             return
         }
-        let registry = LiveActivityRuntime.registry
+        let registry = LiveNotificationRuntime.registry
 
         Task {
             // Noted before the sign-out record is read, so a sign-out on either side of the scan's
             // start ends the cards it finds: one before, through the record; one after, through
             // the session they carry.
-            let scanSession = LiveActivityRuntime.currentScanSession()
-            let endsExisting = await LiveActivityRuntime.beginStartupScan(activityType: activityType)
+            let scanSession = LiveNotificationRuntime.currentScanSession()
+            let endsExisting = await LiveNotificationRuntime.beginStartupScan(notificationType: notificationType)
             for activity in Activity<Attributes>.activities {
                 // Still on screen from before a sign-out the registry was not running to see.
                 if endsExisting {
@@ -43,21 +43,21 @@ public enum DashXLiveActivities {
                     continue
                 }
                 track(
-                    activityKey: activity.attributes[keyPath: activityKey],
+                    notificationKey: activity.attributes[keyPath: notificationKey],
                     activity: activity,
-                    activityType: activityType,
+                    notificationType: notificationType,
                     scanSession: scanSession
                 )
             }
             for await activity in Activity<Attributes>.activityUpdates {
-                track(activityKey: activity.attributes[keyPath: activityKey], activity: activity, activityType: activityType)
+                track(notificationKey: activity.attributes[keyPath: notificationKey], activity: activity, notificationType: notificationType)
             }
         }
 
         if #available(iOS 17.2, *) {
             Task {
                 for await token in Activity<Attributes>.pushToStartTokenUpdates {
-                    await registry.pushToStartTokenChanged(activityType: activityType, token: token.hexEncoded)
+                    await registry.pushToStartTokenChanged(notificationType: notificationType, token: token.hexEncoded)
                 }
             }
         }
@@ -67,26 +67,26 @@ public enum DashXLiveActivities {
     /// this device started is recorded in DashX with its attributes and state, so the server can
     /// update and end it.
     public static func track<Attributes: ActivityAttributes>(
-        activityKey: String,
+        notificationKey: String,
         activity: Activity<Attributes>,
-        activityType: String = String(describing: Attributes.self)
+        notificationType: String = String(describing: Attributes.self)
     ) {
-        track(activityKey: activityKey, activity: activity, activityType: activityType, scanSession: nil)
+        track(notificationKey: notificationKey, activity: activity, notificationType: notificationType, scanSession: nil)
     }
 
     static func track<Attributes: ActivityAttributes>(
-        activityKey: String,
+        notificationKey: String,
         activity: Activity<Attributes>,
-        activityType: String,
-        scanSession: LiveActivityScanSession?
+        notificationType: String,
+        scanSession: LiveNotificationScanSession?
     ) {
-        let registry = LiveActivityRuntime.registry
+        let registry = LiveNotificationRuntime.registry
         let encoder = JSONEncoder()
-        let start = LiveActivityStart(
+        let start = LiveNotificationStart(
             id: activity.id,
-            activityKey: activityKey,
-            activityType: activityType,
-            phase: LiveActivityPhase(activity.activityState),
+            notificationKey: notificationKey,
+            notificationType: notificationType,
+            phase: LiveNotificationPhase(activity.activityState),
             updateToken: activity.pushToken?.hexEncoded,
             attributes: try? encoder.encode(activity.attributes),
             state: try? encoder.encode(currentState(of: activity)),
@@ -94,7 +94,7 @@ public enum DashXLiveActivities {
         )
 
         Task {
-            let observers = LiveActivityObservers()
+            let observers = LiveNotificationObservers()
             let end: @Sendable () -> Void = { Task { await endImmediately(activity) } }
             guard await registry.activityStarted(start, stopObserving: observers.cancelAll, end: end) else { return }
             observers.add(Task {
@@ -104,13 +104,13 @@ public enum DashXLiveActivities {
             })
             observers.add(Task {
                 for await state in activity.activityStateUpdates {
-                    await registry.phaseChanged(activityId: start.id, to: LiveActivityPhase(state))
+                    await registry.phaseChanged(activityId: start.id, to: LiveNotificationPhase(state))
                 }
             })
             // An activity on a broadcast channel never gets a token; one that has none by now joins
             // without it.
             observers.add(Task {
-                try? await Task.sleep(nanoseconds: LiveActivityRuntime.tokenGraceNanoseconds)
+                try? await Task.sleep(nanoseconds: LiveNotificationRuntime.tokenGraceNanoseconds)
                 guard !Task.isCancelled, activity.pushToken == nil else { return }
                 await registry.noUpdateTokenArrived(activityId: start.id)
             })
@@ -134,7 +134,7 @@ public enum DashXLiveActivities {
 }
 
 @available(iOS 16.1, *)
-extension LiveActivityPhase {
+extension LiveNotificationPhase {
     init(_ state: ActivityState) {
         if #available(iOS 16.2, *), state == .stale {
             self = .stale
@@ -152,7 +152,7 @@ extension LiveActivityPhase {
 
 /// Cancels observers added after `cancelAll` too, since the registry may drop an activity before
 /// its observers start.
-final class LiveActivityObservers: @unchecked Sendable {
+final class LiveNotificationObservers: @unchecked Sendable {
     private let lock = NSLock()
     private var tasks: [Task<Void, Never>] = []
     private var isCancelled = false
@@ -178,35 +178,35 @@ final class LiveActivityObservers: @unchecked Sendable {
     }
 }
 
-enum LiveActivityRuntime {
+enum LiveNotificationRuntime {
     static let tokenGraceNanoseconds: UInt64 = 10_000_000_000
 
     private static let lock = NSLock()
-    private static var _registry: LiveActivityRegistry?
+    private static var _registry: LiveNotificationRegistry?
     private static var claimedTypes: Set<String> = []
     /// Orders the sign-out record against the scans that read it, with no lock held while writing:
     /// a write posts UserDefaults' change notification synchronously, and an observer that updates
     /// the identity reaches `stateDidChange`, which takes `lock`, or `reset()`, which queues here.
-    private static let signOutRecordQueue = DispatchQueue(label: "com.dashx.liveActivities.signOutRecord")
+    private static let signOutRecordQueue = DispatchQueue(label: "com.dashx.liveNotifications.signOutRecord")
     /// On `signOutRecordQueue`: types whose scan of the cards on screen has begun this launch,
     /// which then handles a sign-out itself.
     private static var scanStartedTypes: Set<String> = []
 
-    /// Set once the app connects Live Activities, so a sign-out in a later launch knows to retire them.
-    private static let usedKey = "dashx.liveActivities.used"
+    /// Set once the app connects Live Notifications, so a sign-out in a later launch knows to retire them.
+    private static let usedKey = "dashx.liveNotifications.used"
 
-    static var registry: LiveActivityRegistry {
+    static var registry: LiveNotificationRegistry {
         lock.lock()
         if let existing = _registry {
             lock.unlock()
             return existing
         }
-        let registry = LiveActivityRegistry(
-            transport: ApolloLiveActivityTransport(),
+        let registry = LiveNotificationRegistry(
+            transport: ApolloLiveNotificationTransport(),
             resolveDevice: currentDevice,
             currentIdentity: {
                 let account = DashXClient.instance.account
-                return LiveActivityIdentity(
+                return LiveNotificationIdentity(
                     accountUid: account.uid,
                     hasIdentityToken: account.identityToken != nil,
                     sessionGeneration: account.sessionGeneration,
@@ -222,10 +222,10 @@ enum LiveActivityRuntime {
         return registry
     }
 
-    static func claim(activityType: String) -> Bool {
+    static func claim(notificationType: String) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        return claimedTypes.insert(activityType).inserted
+        return claimedTypes.insert(notificationType).inserted
     }
 
     /// From `reset()`, with the identity signing out, before the registry may exist: an app with no
@@ -234,12 +234,12 @@ enum LiveActivityRuntime {
     static func identitySigningOut(
         accountUid: String?,
         hasIdentityToken: Bool,
-        store: LiveActivityRetirementStore = UserDefaultsLiveActivityRetirements(),
-        liveActivitiesUsed: Bool = UserDefaults.standard.bool(forKey: usedKey),
+        store: LiveNotificationRetirementStore = UserDefaultsLiveNotificationRetirements(),
+        liveNotificationsUsed: Bool = UserDefaults.standard.bool(forKey: usedKey),
         registeredTypes: Set<String>? = nil,
         defaults: UserDefaults = .standard
     ) {
-        guard liveActivitiesUsed, accountUid != nil || hasIdentityToken else { return }
+        guard liveNotificationsUsed, accountUid != nil || hasIdentityToken else { return }
         // A type whose scan has begun ends the cards it finds itself; another type's cards, left on
         // screen by an earlier launch, are ended when its scan begins.
         signOutRecordQueue.async {
@@ -255,16 +255,16 @@ enum LiveActivityRuntime {
     /// Starts a type's scan of the cards on screen, returning whether they belong to a user who
     /// signed out since they were last scanned, to be ended rather than tracked. Each type's are
     /// ended once after a sign-out, which sees the scan in the order the two were queued.
-    static func beginStartupScan(activityType: String, defaults: UserDefaults = .standard) async -> Bool {
+    static func beginStartupScan(notificationType: String, defaults: UserDefaults = .standard) async -> Bool {
         await withCheckedContinuation { continuation in
             signOutRecordQueue.async {
-                scanStartedTypes.insert(activityType)
+                scanStartedTypes.insert(notificationType)
                 guard var ended = defaults.stringArray(forKey: typesEndedSinceSignOutKey),
-                      !ended.contains(activityType) else {
+                      !ended.contains(notificationType) else {
                     continuation.resume(returning: false)
                     return
                 }
-                ended.append(activityType)
+                ended.append(notificationType)
                 defaults.set(ended, forKey: typesEndedSinceSignOutKey)
                 continuation.resume(returning: true)
             }
@@ -277,15 +277,15 @@ enum LiveActivityRuntime {
     }
 
     /// Read outside `lock`: `stateDidChange` takes it with the identity's lock held.
-    static func currentScanSession() -> LiveActivityScanSession {
+    static func currentScanSession() -> LiveNotificationScanSession {
         let account = DashXClient.instance.account
-        return LiveActivityScanSession(
+        return LiveNotificationScanSession(
             sessionGeneration: account.sessionGeneration,
             identified: account.uid != nil || account.identityToken != nil
         )
     }
 
-    private static let typesEndedSinceSignOutKey = "dashx.liveActivities.typesEndedSinceSignOut"
+    private static let typesEndedSinceSignOutKey = "dashx.liveNotifications.typesEndedSinceSignOut"
 
     /// After `configure` or an identity change. Safe with `stateLock` held: it only schedules the
     /// work, which reads the identity later.
@@ -295,7 +295,7 @@ enum LiveActivityRuntime {
         lock.unlock()
         // A retirement left by an earlier launch must reach DashX although nothing else starts the
         // registry, as when the user stays signed out.
-        guard let registry = existing ?? (UserDefaultsLiveActivityRetirements().load().isEmpty ? nil : Self.registry) else {
+        guard let registry = existing ?? (UserDefaultsLiveNotificationRetirements().load().isEmpty ? nil : Self.registry) else {
             return
         }
         Task { await registry.identityChanged() }
@@ -303,7 +303,7 @@ enum LiveActivityRuntime {
 
     /// Test seam: replaces the registry identity changes reach, returning the one it replaced.
     @discardableResult
-    static func _install(_ registry: LiveActivityRegistry?) -> LiveActivityRegistry? {
+    static func _install(_ registry: LiveNotificationRegistry?) -> LiveNotificationRegistry? {
         lock.lock()
         defer { lock.unlock() }
         let previous = _registry
@@ -311,11 +311,11 @@ enum LiveActivityRuntime {
         return previous
     }
 
-    @Sendable private static func currentDevice() -> LiveActivityDevice? {
+    @Sendable private static func currentDevice() -> LiveNotificationDevice? {
         guard let deviceUid = UIDevice.current.identifierForVendor?.uuidString,
               let appIdentifier = Bundle.main.bundleIdentifier else { return nil }
         let version = ProcessInfo.processInfo.operatingSystemVersion
-        return LiveActivityDevice(
+        return LiveNotificationDevice(
             deviceUid: deviceUid,
             appIdentifier: appIdentifier,
             osVersion: "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)",

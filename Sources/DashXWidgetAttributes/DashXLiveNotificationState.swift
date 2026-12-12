@@ -2,7 +2,7 @@ import Foundation
 
 /// The `state` DashX sends, readable through its standard fields while any other key stays in
 /// `values`.
-public struct DashXLiveActivityState: Codable, Hashable, Sendable {
+public struct DashXLiveNotificationState: Codable, Hashable, Sendable {
     public var values: [String: DashXAnyCodable]
 
     public init(values: [String: DashXAnyCodable] = [:]) {

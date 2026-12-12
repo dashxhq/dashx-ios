@@ -14893,13 +14893,13 @@
       },
       {
         "kind": "TypeDecl",
-        "name": "DashXLiveActivities",
-        "printedName": "DashXLiveActivities",
+        "name": "DashXLiveNotifications",
+        "printedName": "DashXLiveNotifications",
         "children": [
           {
             "kind": "Function",
             "name": "register",
-            "printedName": "register(_:activityType:activityKey:)",
+            "printedName": "register(_:notificationType:notificationKey:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -14946,8 +14946,8 @@
               }
             ],
             "declKind": "Func",
-            "usr": "s:5DashX0A15XLiveActivitiesO8register_12activityType0E3Keyyxm_SSs0G4PathCyxSSGt11ActivityKit0I10AttributesRzlFZ",
-            "mangledName": "$s5DashX0A15XLiveActivitiesO8register_12activityType0E3Keyyxm_SSs0G4PathCyxSSGt11ActivityKit0I10AttributesRzlFZ",
+            "usr": "s:5DashX0A18XLiveNotificationsO8register_16notificationType0E3Keyyxm_SSs0G4PathCyxSSGt11ActivityKit0I10AttributesRzlFZ",
+            "mangledName": "$s5DashX0A18XLiveNotificationsO8register_16notificationType0E3Keyyxm_SSs0G4PathCyxSSGt11ActivityKit0I10AttributesRzlFZ",
             "moduleName": "DashX",
             "genericSig": "<τ_0_0 where τ_0_0 : ActivityKit.ActivityAttributes>",
             "sugared_genericSig": "<Attributes where Attributes : ActivityKit.ActivityAttributes>",
@@ -14961,7 +14961,7 @@
           {
             "kind": "Function",
             "name": "track",
-            "printedName": "track(activityKey:activity:activityType:)",
+            "printedName": "track(notificationKey:activity:notificationType:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -14996,8 +14996,8 @@
               }
             ],
             "declKind": "Func",
-            "usr": "s:5DashX0A15XLiveActivitiesO5track11activityKey0E00E4TypeySS_11ActivityKit0H0CyxGSStAH0H10AttributesRzlFZ",
-            "mangledName": "$s5DashX0A15XLiveActivitiesO5track11activityKey0E00E4TypeySS_11ActivityKit0H0CyxGSStAH0H10AttributesRzlFZ",
+            "usr": "s:5DashX0A18XLiveNotificationsO5track15notificationKey8activity0E4TypeySS_11ActivityKit0I0CyxGSStAH0I10AttributesRzlFZ",
+            "mangledName": "$s5DashX0A18XLiveNotificationsO5track15notificationKey8activity0E4TypeySS_11ActivityKit0I0CyxGSStAH0I10AttributesRzlFZ",
             "moduleName": "DashX",
             "genericSig": "<τ_0_0 where τ_0_0 : ActivityKit.ActivityAttributes>",
             "sugared_genericSig": "<Attributes where Attributes : ActivityKit.ActivityAttributes>",
@@ -15010,8 +15010,8 @@
           }
         ],
         "declKind": "Enum",
-        "usr": "s:5DashX0A15XLiveActivitiesO",
-        "mangledName": "$s5DashX0A15XLiveActivitiesO",
+        "usr": "s:5DashX0A18XLiveNotificationsO",
+        "mangledName": "$s5DashX0A18XLiveNotificationsO",
         "moduleName": "DashX",
         "intro_iOS": "16.1",
         "declAttributes": [
@@ -24304,7 +24304,7 @@
       "kind": "StringLiteral",
       "offset": 759,
       "length": 7,
-      "value": "\"1.8.2\""
+      "value": "\"1.9.0\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
@@ -25023,7 +25023,7 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient+Identity.swift",
       "kind": "StringLiteral",
-      "offset": 15381,
+      "offset": 15392,
       "length": 76,
       "value": "\"The identity token provider supplied no token; the next call asks it again\""
     },
@@ -25205,107 +25205,107 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "IntegerLiteral",
-      "offset": 75650,
+      "offset": 75658,
       "length": 1,
       "value": "5"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "FloatLiteral",
-      "offset": 75712,
+      "offset": 75720,
       "length": 3,
       "value": "2.0"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "BooleanLiteral",
-      "offset": 80139,
+      "offset": 80147,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "Array",
-      "offset": 83804,
+      "offset": 83812,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "IntegerLiteral",
-      "offset": 84655,
+      "offset": 84663,
       "length": 2,
       "value": "10"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "BooleanLiteral",
-      "offset": 85757,
+      "offset": 85765,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXClient.swift",
       "kind": "BooleanLiteral",
-      "offset": 96636,
+      "offset": 96644,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "Array",
-      "offset": 6743,
+      "offset": 6940,
       "length": 2,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "BooleanLiteral",
-      "offset": 6776,
+      "offset": 6973,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "IntegerLiteral",
-      "offset": 7290,
+      "offset": 7491,
       "length": 14,
       "value": "10000000000"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "Array",
-      "offset": 7452,
+      "offset": 7657,
       "length": 2,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "StringLiteral",
-      "offset": 7820,
-      "length": 40,
-      "value": "\"com.dashx.liveActivities.signOutRecord\""
+      "offset": 8025,
+      "length": 43,
+      "value": "\"com.dashx.liveNotifications.signOutRecord\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "Array",
-      "offset": 8059,
+      "offset": 8267,
       "length": 2,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "StringLiteral",
-      "offset": 8201,
-      "length": 27,
-      "value": "\"dashx.liveActivities.used\""
+      "offset": 8412,
+      "length": 30,
+      "value": "\"dashx.liveNotifications.used\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/DashXLiveActivities.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "StringLiteral",
-      "offset": 12334,
-      "length": 45,
-      "value": "\"dashx.liveActivities.typesEndedSinceSignOut\""
+      "offset": 12610,
+      "length": 48,
+      "value": "\"dashx.liveNotifications.typesEndedSinceSignOut\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/DashXLog.swift",
@@ -25658,156 +25658,156 @@
       "value": "\"mutation IdentifyAccount($input: IdentifyAccountInput!) { identifyAccount(input: $input) { __typename id } }\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveActivityEventKind.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationEventKind.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 210,
+      "offset": 214,
       "length": 9,
       "value": "\"STARTED\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveActivityEventKind.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationEventKind.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 239,
+      "offset": 243,
       "length": 9,
       "value": "\"UPDATED\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveActivityEventKind.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationEventKind.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 266,
+      "offset": 270,
       "length": 7,
       "value": "\"ENDED\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveActivityEventKind.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationEventKind.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 295,
+      "offset": 299,
       "length": 11,
       "value": "\"DISMISSED\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveActivityEventKind.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationEventKind.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 324,
+      "offset": 328,
       "length": 7,
       "value": "\"STALE\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveActivityEventKind.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationEventKind.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 350,
+      "offset": 354,
       "length": 8,
       "value": "\"FAILED\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 365,
+      "offset": 373,
       "length": 4,
       "value": "true"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "StringLiteral",
-      "offset": 1662,
-      "length": 41,
-      "value": "\"dashx.liveActivities.pendingRetirements\""
+      "offset": 1702,
+      "length": 44,
+      "value": "\"dashx.liveNotifications.pendingRetirements\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "StringLiteral",
-      "offset": 1738,
-      "length": 40,
-      "value": "\"dashx.liveActivities.registrationOwner\""
+      "offset": 1781,
+      "length": 43,
+      "value": "\"dashx.liveNotifications.registrationOwner\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 6254,
+      "offset": 6412,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "IntegerLiteral",
-      "offset": 7168,
+      "offset": 7354,
       "length": 1,
       "value": "5"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "IntegerLiteral",
-      "offset": 7246,
+      "offset": 7436,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "Dictionary",
-      "offset": 7303,
+      "offset": 7493,
       "length": 3,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "Dictionary",
-      "offset": 7358,
+      "offset": 7548,
       "length": 3,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "Dictionary",
-      "offset": 7418,
+      "offset": 7608,
       "length": 3,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "Array",
-      "offset": 7470,
+      "offset": 7660,
       "length": 2,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 7733,
+      "offset": 7923,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 7942,
+      "offset": 8132,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 7976,
+      "offset": 8166,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveActivities\/LiveActivityRegistry.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "IntegerLiteral",
-      "offset": 8328,
+      "offset": 8526,
       "length": 2,
       "value": "30"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveActivitySubscriptionPlatform.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationSubscriptionPlatform.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 217,
+      "offset": 221,
       "length": 5,
       "value": "\"IOS\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveActivitySubscriptionPlatform.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationSubscriptionPlatform.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 242,
+      "offset": 246,
       "length": 9,
       "value": "\"ANDROID\""
     },
@@ -26183,30 +26183,30 @@
       "value": "\"com.dashx.ios.realtime.ping\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/RegisterLiveActivityPushToStartTokenMutation.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/RegisterLiveNotificationPushToStartTokenMutation.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 253,
-      "length": 38,
-      "value": "\"RegisterLiveActivityPushToStartToken\""
+      "offset": 257,
+      "length": 42,
+      "value": "\"RegisterLiveNotificationPushToStartToken\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/RegisterLiveActivityPushToStartTokenMutation.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/RegisterLiveNotificationPushToStartTokenMutation.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 396,
-      "length": 191,
-      "value": "\"mutation RegisterLiveActivityPushToStartToken($input: RegisterLiveActivityPushToStartTokenInput!) { registerLiveActivityPushToStartToken(input: $input) { __typename success accountUid } }\""
+      "offset": 404,
+      "length": 203,
+      "value": "\"mutation RegisterLiveNotificationPushToStartToken($input: RegisterLiveNotificationPushToStartTokenInput!) { registerLiveNotificationPushToStartToken(input: $input) { __typename success accountUid } }\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/RegisterLiveActivityPushToStartTokenResponse.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/RegisterLiveNotificationPushToStartTokenResponse.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 242,
-      "length": 46,
-      "value": "\"RegisterLiveActivityPushToStartTokenResponse\""
+      "offset": 246,
+      "length": 50,
+      "value": "\"RegisterLiveNotificationPushToStartTokenResponse\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/RegisterLiveActivityPushToStartTokenResponse.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/RegisterLiveNotificationPushToStartTokenResponse.graphql.swift",
       "kind": "Array",
-      "offset": 317,
+      "offset": 325,
       "length": 2,
       "value": "[]"
     },
@@ -26414,30 +26414,30 @@
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/TrackLiveActivityEventMutation.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/TrackLiveNotificationEventMutation.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 239,
-      "length": 24,
-      "value": "\"TrackLiveActivityEvent\""
+      "offset": 243,
+      "length": 28,
+      "value": "\"TrackLiveNotificationEvent\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/TrackLiveActivityEventMutation.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/TrackLiveNotificationEventMutation.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 368,
-      "length": 138,
-      "value": "\"mutation TrackLiveActivityEvent($input: TrackLiveActivityEventInput!) { trackLiveActivityEvent(input: $input) { __typename success } }\""
+      "offset": 376,
+      "length": 150,
+      "value": "\"mutation TrackLiveNotificationEvent($input: TrackLiveNotificationEventInput!) { trackLiveNotificationEvent(input: $input) { __typename success } }\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/TrackLiveActivityEventResponse.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/TrackLiveNotificationEventResponse.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 228,
-      "length": 32,
-      "value": "\"TrackLiveActivityEventResponse\""
+      "offset": 232,
+      "length": 36,
+      "value": "\"TrackLiveNotificationEventResponse\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/TrackLiveActivityEventResponse.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/TrackLiveNotificationEventResponse.graphql.swift",
       "kind": "Array",
-      "offset": 289,
+      "offset": 297,
       "length": 2,
       "value": "[]"
     },
@@ -26540,30 +26540,30 @@
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/UpsertLiveActivitySubscriptionMutation.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/UpsertLiveNotificationSubscriptionMutation.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 247,
-      "length": 32,
-      "value": "\"UpsertLiveActivitySubscription\""
+      "offset": 251,
+      "length": 36,
+      "value": "\"UpsertLiveNotificationSubscription\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/UpsertLiveActivitySubscriptionMutation.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/UpsertLiveNotificationSubscriptionMutation.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 384,
-      "length": 177,
-      "value": "\"mutation UpsertLiveActivitySubscription($input: UpsertLiveActivitySubscriptionInput!) { upsertLiveActivitySubscription(input: $input) { __typename success liveActivityId } }\""
+      "offset": 392,
+      "length": 193,
+      "value": "\"mutation UpsertLiveNotificationSubscription($input: UpsertLiveNotificationSubscriptionInput!) { upsertLiveNotificationSubscription(input: $input) { __typename success liveNotificationId } }\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/UpsertLiveActivitySubscriptionResponse.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/UpsertLiveNotificationSubscriptionResponse.graphql.swift",
       "kind": "StringLiteral",
-      "offset": 236,
-      "length": 40,
-      "value": "\"UpsertLiveActivitySubscriptionResponse\""
+      "offset": 240,
+      "length": 44,
+      "value": "\"UpsertLiveNotificationSubscriptionResponse\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/UpsertLiveActivitySubscriptionResponse.graphql.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/UpsertLiveNotificationSubscriptionResponse.graphql.swift",
       "kind": "Array",
-      "offset": 305,
+      "offset": 313,
       "length": 2,
       "value": "[]"
     }

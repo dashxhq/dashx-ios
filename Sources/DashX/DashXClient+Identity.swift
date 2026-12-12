@@ -230,11 +230,11 @@ extension DashXClient {
         let runtime = _realtimeRuntime
         stateLock.unlock()
         if outgoingUid != nil || outgoingHadToken {
-            // For any switch or sign-out, before Live Activities may register this launch; the
+            // For any switch or sign-out, before Live Notifications may register this launch; the
             // second notice wakes a registry for the retirement just queued.
             afterwards.append {
-                LiveActivityRuntime.identitySigningOut(accountUid: outgoingUid, hasIdentityToken: outgoingHadToken)
-                LiveActivityRuntime.stateDidChange()
+                LiveNotificationRuntime.identitySigningOut(accountUid: outgoingUid, hasIdentityToken: outgoingHadToken)
+                LiveNotificationRuntime.stateDidChange()
             }
         }
         // Queued ahead of the departing sessions' unsubscribes and of the superseded refresh's

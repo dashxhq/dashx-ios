@@ -14,7 +14,7 @@ import PackageDescription
 //   class with DashXCore baked in (shipped as a static `.framework` inside
 //   the xcframework so it links straight into the consumer's NSE target
 //   without a runtime `@rpath` hop).
-// - `DashXWidgetAttributes.xcframework` carries the Live Activity attributes the
+// - `DashXWidgetAttributes.xcframework` carries the Live Notification attributes the
 //   app and its widget extension share. ActivityKit matches them across the two
 //   processes by module and type name, so both targets link this one static
 //   module rather than each compiling its own copy.

@@ -47,10 +47,10 @@ public enum DashXAnyCodable : Swift::Codable, Swift::Hashable, Swift::Sendable {
 }
 @available(iOS 16.1, *)
 public struct DashXDefaultActivityAttributes : ActivityKit::ActivityAttributes, Swift::Hashable {
-  public typealias ContentState = DashXWidgetAttributes::DashXLiveActivityState
-  public var activityKey: Swift::String
+  public typealias ContentState = DashXWidgetAttributes::DashXLiveNotificationState
+  public var notificationKey: Swift::String
   public var attributes: [Swift::String : DashXWidgetAttributes::DashXAnyCodable]
-  public init(activityKey: Swift::String, attributes: [Swift::String : DashXWidgetAttributes::DashXAnyCodable] = [:])
+  public init(notificationKey: Swift::String, attributes: [Swift::String : DashXWidgetAttributes::DashXAnyCodable] = [:])
   public subscript(key: Swift::String) -> DashXWidgetAttributes::DashXAnyCodable? {
     get
   }
@@ -62,7 +62,7 @@ public struct DashXDefaultActivityAttributes : ActivityKit::ActivityAttributes, 
     get
   }
 }
-public struct DashXLiveActivityState : Swift::Codable, Swift::Hashable, Swift::Sendable {
+public struct DashXLiveNotificationState : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public var values: [Swift::String : DashXWidgetAttributes::DashXAnyCodable]
   public init(values: [Swift::String : DashXWidgetAttributes::DashXAnyCodable] = [:])
   public init(from decoder: any Swift::Decoder) throws
@@ -82,7 +82,7 @@ public struct DashXLiveActivityState : Swift::Codable, Swift::Hashable, Swift::S
   public var eta: Foundation::Date? {
     get
   }
-  public var progress: DashXWidgetAttributes::DashXLiveActivityState.DashXWidgetAttributes::Progress? {
+  public var progress: DashXWidgetAttributes::DashXLiveNotificationState.DashXWidgetAttributes::Progress? {
     get
   }
   public var custom: [Swift::String : DashXWidgetAttributes::DashXAnyCodable]? {
@@ -105,13 +105,13 @@ public struct DashXLiveActivityState : Swift::Codable, Swift::Hashable, Swift::S
     public var fraction: Swift::Double? {
       get
     }
-    public static func == (a: DashXWidgetAttributes::DashXLiveActivityState.DashXWidgetAttributes::Progress, b: DashXWidgetAttributes::DashXLiveActivityState.DashXWidgetAttributes::Progress) -> Swift::Bool
+    public static func == (a: DashXWidgetAttributes::DashXLiveNotificationState.DashXWidgetAttributes::Progress, b: DashXWidgetAttributes::DashXLiveNotificationState.DashXWidgetAttributes::Progress) -> Swift::Bool
     public func hash(into hasher: inout Swift::Hasher)
     public var hashValue: Swift::Int {
       get
     }
   }
-  public static func == (a: DashXWidgetAttributes::DashXLiveActivityState, b: DashXWidgetAttributes::DashXLiveActivityState) -> Swift::Bool
+  public static func == (a: DashXWidgetAttributes::DashXLiveNotificationState, b: DashXWidgetAttributes::DashXLiveNotificationState) -> Swift::Bool
   public func hash(into hasher: inout Swift::Hasher)
   public var hashValue: Swift::Int {
     get

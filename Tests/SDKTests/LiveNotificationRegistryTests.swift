@@ -1,11 +1,11 @@
 import XCTest
 @testable import DashX
 
-private final class RecordingTransport: LiveActivityTransport, @unchecked Sendable {
+private final class RecordingTransport: LiveNotificationTransport, @unchecked Sendable {
     enum Call: Equatable {
         case register(PushToStartRegistration)
-        case upsert(LiveActivitySubscriptionUpsert)
-        case event(LiveActivityDeviceEvent)
+        case upsert(LiveNotificationSubscriptionUpsert)
+        case event(LiveNotificationDeviceEvent)
     }
 
     private let lock = NSLock()
@@ -41,18 +41,18 @@ private final class RecordingTransport: LiveActivityTransport, @unchecked Sendab
     /// Runs while a join is in flight.
     var duringJoin: (@Sendable () async -> Void)?
 
-    func upsertSubscription(_ upsert: LiveActivitySubscriptionUpsert) async throws -> String? {
+    func upsertSubscription(_ upsert: LiveNotificationSubscriptionUpsert) async throws -> String? {
         try record(.upsert(upsert))
         await duringJoin?()
         return joinedRun
     }
 
-    func trackEvent(_ event: LiveActivityDeviceEvent) async throws {
+    func trackEvent(_ event: LiveNotificationDeviceEvent) async throws {
         try record(.event(event))
     }
 }
 
-private final class InMemoryRetirements: LiveActivityRetirementStore, @unchecked Sendable {
+private final class InMemoryRetirements: LiveNotificationRetirementStore, @unchecked Sendable {
     private let lock = NSLock()
     private var accountUids: [String] = []
     private var owner: String?
@@ -80,16 +80,16 @@ private final class InMemoryRetirements: LiveActivityRetirementStore, @unchecked
 
 private final class IdentityBox: @unchecked Sendable {
     private let lock = NSLock()
-    private var identity = LiveActivityIdentity(accountUid: nil, hasIdentityToken: false, sessionGeneration: 0)
+    private var identity = LiveNotificationIdentity(accountUid: nil, hasIdentityToken: false, sessionGeneration: 0)
 
-    var current: LiveActivityIdentity {
+    var current: LiveNotificationIdentity {
         lock.lock(); defer { lock.unlock() }
         return identity
     }
 
     func set(uid: String?, token: Bool = false, generation: Int, configured: Bool = true) {
         lock.lock(); defer { lock.unlock() }
-        identity = LiveActivityIdentity(
+        identity = LiveNotificationIdentity(
             accountUid: uid,
             hasIdentityToken: token,
             sessionGeneration: generation,
@@ -125,8 +125,8 @@ private final class StopCounter: @unchecked Sendable {
     }
 }
 
-final class LiveActivityRegistryTests: XCTestCase {
-    private let device = LiveActivityDevice(
+final class LiveNotificationRegistryTests: XCTestCase {
+    private let device = LiveNotificationDevice(
         deviceUid: "device-1",
         appIdentifier: "com.example.app",
         osVersion: "18.2.0",
@@ -134,7 +134,7 @@ final class LiveActivityRegistryTests: XCTestCase {
     )
     private var transport: RecordingTransport!
     private var identity: IdentityBox!
-    private var registry: LiveActivityRegistry!
+    private var registry: LiveNotificationRegistry!
     private var retirements: InMemoryRetirements!
 
     override func setUp() {
@@ -145,10 +145,10 @@ final class LiveActivityRegistryTests: XCTestCase {
         registry = makeRegistry()
     }
 
-    private func makeRegistry() -> LiveActivityRegistry {
+    private func makeRegistry() -> LiveNotificationRegistry {
         let identity = identity!
         let device = device
-        return LiveActivityRegistry(
+        return LiveNotificationRegistry(
             transport: transport,
             resolveDevice: { device },
             retryDelay: 0.05,
@@ -160,14 +160,14 @@ final class LiveActivityRegistryTests: XCTestCase {
     private func start(
         id: String = "activity-1",
         key: String = "order_1",
-        phase: LiveActivityPhase = .active,
+        phase: LiveNotificationPhase = .active,
         token: String? = nil,
         run: String? = nil
-    ) -> LiveActivityStart {
-        LiveActivityStart(
+    ) -> LiveNotificationStart {
+        LiveNotificationStart(
             id: id,
-            activityKey: key,
-            activityType: "DashXDefaultActivityAttributes",
+            notificationKey: key,
+            notificationType: "DashXDefaultActivityAttributes",
             phase: phase,
             updateToken: token,
             attributes: attributes(run: run),
@@ -176,16 +176,16 @@ final class LiveActivityRegistryTests: XCTestCase {
     }
 
     private func attributes(run: String?) -> Data {
-        Data((run.map { #"{"activityKey":"order_1","liveActivityId":"\#($0)"}"# } ?? #"{"activityKey":"order_1"}"#).utf8)
+        Data((run.map { #"{"notificationKey":"order_1","liveNotificationId":"\#($0)"}"# } ?? #"{"notificationKey":"order_1"}"#).utf8)
     }
 
     private func upsert(uid: String?, key: String = "order_1", token: String?, run: String? = nil) -> RecordingTransport.Call {
-        .upsert(LiveActivitySubscriptionUpsert(
+        .upsert(LiveNotificationSubscriptionUpsert(
             accountUid: uid,
             device: device,
-            activityKey: key,
-            liveActivityId: run,
-            activityType: "DashXDefaultActivityAttributes",
+            notificationKey: key,
+            liveNotificationId: run,
+            notificationType: "DashXDefaultActivityAttributes",
             updateToken: token,
             attributes: attributes(run: run),
             state: Data(#"{"title":"Preparing"}"#.utf8)
@@ -196,32 +196,32 @@ final class LiveActivityRegistryTests: XCTestCase {
         .register(PushToStartRegistration(
             accountUid: uid,
             device: device,
-            activityType: token == nil ? nil : "DashXDefaultActivityAttributes",
+            notificationType: token == nil ? nil : "DashXDefaultActivityAttributes",
             token: token
         ))
     }
 
-    private func event(uid: String?, kind: LiveActivityDeviceEventKind, run: String? = nil) -> RecordingTransport.Call {
-        .event(LiveActivityDeviceEvent(
-            accountUid: uid, device: device, activityKey: "order_1", liveActivityId: run, kind: kind
+    private func event(uid: String?, kind: LiveNotificationDeviceEventKind, run: String? = nil) -> RecordingTransport.Call {
+        .event(LiveNotificationDeviceEvent(
+            accountUid: uid, device: device, notificationKey: "order_1", liveNotificationId: run, kind: kind
         ))
     }
 
     func testPushToStartTokensWaitForAnIdentifiedUserThenRegisterOnce() async {
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
         XCTAssertEqual(transport.calls, [])
 
         identity.set(uid: "user_42", generation: 0)
         await registry.identityChanged()
         await registry.identityChanged()
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
 
         XCTAssertEqual(transport.calls, [register(uid: "user_42")])
     }
 
     func testNothingIsSentBeforeConfigure() async {
         identity.set(uid: "user_42", generation: 0, configured: false)
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
         XCTAssertEqual(transport.calls, [])
 
         identity.set(uid: "user_42", generation: 0)
@@ -233,7 +233,7 @@ final class LiveActivityRegistryTests: XCTestCase {
     func testAnIdentityTokenWithoutAUidIsEnough() async {
         identity.set(uid: nil, token: true, generation: 0)
 
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
 
         XCTAssertEqual(transport.calls, [register(uid: nil)])
     }
@@ -241,7 +241,7 @@ final class LiveActivityRegistryTests: XCTestCase {
     func testANewUserGetsThePushToStartTokenAndThePreviousUsersActivitiesAreDropped() async {
         identity.set(uid: "user_42", generation: 0)
         let stops = StopCounter()
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
         _ = await registry.activityStarted(start(token: "aa"), stopObserving: stops.stop)
 
         identity.set(uid: "user_7", generation: 1)
@@ -342,12 +342,12 @@ final class LiveActivityRegistryTests: XCTestCase {
         await registry.updateTokenChanged(activityId: "activity-1", token: "bb")
         await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
 
-        let joinWithItsRun = LiveActivitySubscriptionUpsert(
+        let joinWithItsRun = LiveNotificationSubscriptionUpsert(
             accountUid: "user_42",
             device: device,
-            activityKey: "order_1",
-            liveActivityId: "run-9",
-            activityType: "DashXDefaultActivityAttributes",
+            notificationKey: "order_1",
+            liveNotificationId: "run-9",
+            notificationType: "DashXDefaultActivityAttributes",
             updateToken: "bb",
             attributes: attributes(run: nil),
             state: Data(#"{"title":"Preparing"}"#.utf8)
@@ -361,7 +361,7 @@ final class LiveActivityRegistryTests: XCTestCase {
 
     func testSigningOutRetiresThePreviousUsersPushToStartToken() async {
         identity.set(uid: "user_42", generation: 0)
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
 
         identity.set(uid: nil, generation: 1)
         await registry.identityChanged()
@@ -386,7 +386,7 @@ final class LiveActivityRegistryTests: XCTestCase {
     func testSigningOutRetiresATokenRegisteredByIdentityTokenAlone() async {
         identity.set(uid: nil, token: true, generation: 0)
         transport.registeredFor = "user_42"
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
         await registry.identityChanged()
 
         identity.set(uid: nil, generation: 1)
@@ -411,8 +411,8 @@ final class LiveActivityRegistryTests: XCTestCase {
 
     func testASignOutRetirementSurvivesTheAppExitingBeforeItReachesDashX() async {
         identity.set(uid: "user_42", generation: 0)
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
-        transport.failNext(with: LiveActivitySendError.unavailable(URLError(.notConnectedToInternet)))
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
+        transport.failNext(with: LiveNotificationSendError.unavailable(URLError(.notConnectedToInternet)))
         identity.set(uid: nil, generation: 1)
         await registry.identityChanged()
         XCTAssertEqual(retirements.load(), ["user_42"])
@@ -430,7 +430,7 @@ final class LiveActivityRegistryTests: XCTestCase {
     func testATokenOnlySessionRelaunchedOfflineRetiresTheAccountDashXNamedBefore() async {
         identity.set(uid: nil, token: true, generation: 0)
         transport.registeredFor = "user_42"
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
         XCTAssertEqual(retirements.loadOwner(), "user_42")
 
         registry = makeRegistry()
@@ -443,62 +443,62 @@ final class LiveActivityRegistryTests: XCTestCase {
         XCTAssertNil(retirements.loadOwner(), "used once the session ends")
     }
 
-    func testResetQueuesTheRetirementBeforeLiveActivitiesStartThisLaunch() {
+    func testResetQueuesTheRetirementBeforeLiveNotificationsStartThisLaunch() {
         let store = InMemoryRetirements()
         store.saveOwner("user_42")
 
-        let defaults = UserDefaults(suiteName: "LiveActivityRegistryTests.reset")!
-        LiveActivityRuntime.identitySigningOut(
-            accountUid: nil, hasIdentityToken: true, store: store, liveActivitiesUsed: true, defaults: defaults
+        let defaults = UserDefaults(suiteName: "LiveNotificationRegistryTests.reset")!
+        LiveNotificationRuntime.identitySigningOut(
+            accountUid: nil, hasIdentityToken: true, store: store, liveNotificationsUsed: true, defaults: defaults
         )
-        LiveActivityRuntime.identitySigningOut(
-            accountUid: "user_7", hasIdentityToken: false, store: store, liveActivitiesUsed: false, defaults: defaults
+        LiveNotificationRuntime.identitySigningOut(
+            accountUid: "user_7", hasIdentityToken: false, store: store, liveNotificationsUsed: false, defaults: defaults
         )
 
-        XCTAssertEqual(store.load(), ["user_42"], "an app that never used Live Activities has none to retire")
+        XCTAssertEqual(store.load(), ["user_42"], "an app that never used Live Notifications has none to retire")
     }
 
     func testCardsOnScreenAtLaunchAfterASignOutAreEndedOncePerType() async throws {
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: "LiveActivityRegistryTests.signOut"))
-        defaults.removePersistentDomain(forName: "LiveActivityRegistryTests.signOut")
-        let before = await LiveActivityRuntime.beginStartupScan(activityType: "Order", defaults: defaults)
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "LiveNotificationRegistryTests.signOut"))
+        defaults.removePersistentDomain(forName: "LiveNotificationRegistryTests.signOut")
+        let before = await LiveNotificationRuntime.beginStartupScan(notificationType: "Order", defaults: defaults)
         XCTAssertFalse(before)
 
-        LiveActivityRuntime.identitySigningOut(
+        LiveNotificationRuntime.identitySigningOut(
             accountUid: "user_42",
             hasIdentityToken: false,
             store: InMemoryRetirements(),
-            liveActivitiesUsed: true,
+            liveNotificationsUsed: true,
             registeredTypes: ["Ride"],
             defaults: defaults
         )
 
-        let ride = await LiveActivityRuntime.beginStartupScan(activityType: "Ride", defaults: defaults)
+        let ride = await LiveNotificationRuntime.beginStartupScan(notificationType: "Ride", defaults: defaults)
         XCTAssertFalse(ride, "its scan had begun, so it ends the cards it finds itself")
-        let order = await LiveActivityRuntime.beginStartupScan(activityType: "Order", defaults: defaults)
+        let order = await LiveNotificationRuntime.beginStartupScan(notificationType: "Order", defaults: defaults)
         XCTAssertTrue(order)
-        let orderAgain = await LiveActivityRuntime.beginStartupScan(activityType: "Order", defaults: defaults)
+        let orderAgain = await LiveNotificationRuntime.beginStartupScan(notificationType: "Order", defaults: defaults)
         XCTAssertFalse(orderAgain, "a later launch's cards are the next user's")
     }
 
     func testAPreferencesObserverThatUpdatesTheIdentityDoesNotHangTheSignOutRecord() async throws {
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: "LiveActivityRegistryTests.observer"))
-        defaults.removePersistentDomain(forName: "LiveActivityRegistryTests.observer")
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "LiveNotificationRegistryTests.observer"))
+        defaults.removePersistentDomain(forName: "LiveNotificationRegistryTests.observer")
         let observer = NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: defaults, queue: nil
-        ) { _ in LiveActivityRuntime.stateDidChange() }
+        ) { _ in LiveNotificationRuntime.stateDidChange() }
         defer { NotificationCenter.default.removeObserver(observer) }
 
-        LiveActivityRuntime.identitySigningOut(
+        LiveNotificationRuntime.identitySigningOut(
             accountUid: "user_42",
             hasIdentityToken: false,
             store: InMemoryRetirements(),
-            liveActivitiesUsed: true,
+            liveNotificationsUsed: true,
             registeredTypes: [],
             defaults: defaults
         )
-        let ends = await LiveActivityRuntime.beginStartupScan(activityType: "Order", defaults: defaults)
-        LiveActivityRuntime.signOutRecordWritten()
+        let ends = await LiveNotificationRuntime.beginStartupScan(notificationType: "Order", defaults: defaults)
+        LiveNotificationRuntime.signOutRecordWritten()
 
         XCTAssertTrue(ends)
     }
@@ -507,13 +507,13 @@ final class LiveActivityRegistryTests: XCTestCase {
         identity.set(uid: "user_42", generation: 1)
         let ended = StopCounter()
         var found = start(id: "kept", token: "aa")
-        found.scanSession = LiveActivityScanSession(sessionGeneration: 1, identified: true)
+        found.scanSession = LiveNotificationScanSession(sessionGeneration: 1, identified: true)
         let keptTracked = await registry.activityStarted(found, stopObserving: {}, end: ended.stop)
         XCTAssertTrue(keptTracked)
 
         identity.set(uid: nil, generation: 2)
         var late = start(id: "late", token: "bb")
-        late.scanSession = LiveActivityScanSession(sessionGeneration: 1, identified: true)
+        late.scanSession = LiveNotificationScanSession(sessionGeneration: 1, identified: true)
         let tracked = await registry.activityStarted(late, stopObserving: {}, end: ended.stop)
 
         XCTAssertFalse(tracked, "claimed at registration, scanned after the sign-out")
@@ -521,7 +521,7 @@ final class LiveActivityRegistryTests: XCTestCase {
 
         identity.set(uid: "user_7", generation: 3)
         var anonymous = start(id: "anonymous", token: "cc")
-        anonymous.scanSession = LiveActivityScanSession(sessionGeneration: 2, identified: false)
+        anonymous.scanSession = LiveNotificationScanSession(sessionGeneration: 2, identified: false)
         let anonymousTracked = await registry.activityStarted(anonymous, stopObserving: {}, end: ended.stop)
         XCTAssertTrue(anonymousTracked, "signing in keeps what was on screen before")
     }
@@ -556,10 +556,10 @@ final class LiveActivityRegistryTests: XCTestCase {
 
     func testAnUnreachableDashXIsRetriedWhileARefusalIsNot() async throws {
         identity.set(uid: "user_42", generation: 0)
-        transport.failNext(with: LiveActivitySendError.rejected(DashXClientError.customError(message: "refused")))
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        transport.failNext(with: LiveNotificationSendError.rejected(DashXClientError.customError(message: "refused")))
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
 
-        transport.failNext(with: LiveActivitySendError.unavailable(URLError(.notConnectedToInternet)))
+        transport.failNext(with: LiveNotificationSendError.unavailable(URLError(.notConnectedToInternet)))
         _ = await registry.activityStarted(start(token: "aa"), stopObserving: {})
         try await Task.sleep(nanoseconds: 300_000_000)
 
@@ -573,15 +573,15 @@ final class LiveActivityRegistryTests: XCTestCase {
     func testADeviceIdentifierUnavailableAtFirstIsAskedForAgain() async throws {
         let identity = identity!
         identity.set(uid: "user_42", generation: 0)
-        let available = Locked<LiveActivityDevice?>(nil)
-        let registry = LiveActivityRegistry(
+        let available = Locked<LiveNotificationDevice?>(nil)
+        let registry = LiveNotificationRegistry(
             transport: transport,
             resolveDevice: { available.value },
             retryDelay: 0.05,
             currentIdentity: { identity.current }
         )
 
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
         XCTAssertEqual(transport.calls, [])
         available.value = device
         try await Task.sleep(nanoseconds: 300_000_000)
@@ -591,7 +591,7 @@ final class LiveActivityRegistryTests: XCTestCase {
 
     func testOnlyARefusalOfTheRequestIsFinal() {
         func isFinal(_ code: String?) -> Bool {
-            if case .rejected = LiveActivitySendError(DashXGraphQLErrors(messages: ["x"], code: code)) { return true }
+            if case .rejected = LiveNotificationSendError(DashXGraphQLErrors(messages: ["x"], code: code)) { return true }
             return false
         }
 
@@ -608,7 +608,7 @@ final class LiveActivityRegistryTests: XCTestCase {
     }
 
     func testObserversAddedAfterCancellationAreCancelled() async {
-        let observers = LiveActivityObservers()
+        let observers = LiveNotificationObservers()
         observers.cancelAll()
         let task = Task<Void, Never> {
             try? await Task.sleep(nanoseconds: 5_000_000_000)
@@ -623,28 +623,28 @@ final class LiveActivityRegistryTests: XCTestCase {
         let client = DashXClient.instance
         client.setIdentity(uid: nil, token: nil)
         let device = device
-        let registry = LiveActivityRegistry(
+        let registry = LiveNotificationRegistry(
             transport: transport,
             resolveDevice: { device },
             currentIdentity: {
                 let account = DashXClient.instance.account
-                return LiveActivityIdentity(
+                return LiveNotificationIdentity(
                     accountUid: account.uid,
                     hasIdentityToken: account.identityToken != nil,
                     sessionGeneration: account.sessionGeneration
                 )
             }
         )
-        let previous = LiveActivityRuntime._install(registry)
+        let previous = LiveNotificationRuntime._install(registry)
         defer {
             client.setIdentity(uid: nil, token: nil)
-            LiveActivityRuntime._install(previous)
+            LiveNotificationRuntime._install(previous)
         }
         let first = "user-" + UUID().uuidString
         let second = "user-" + UUID().uuidString
         let provider = DashXClosureTokenProvider { _, callback in callback.onToken("provider-token") }
 
-        await registry.pushToStartTokenChanged(activityType: "DashXDefaultActivityAttributes", token: "abc123")
+        await registry.pushToStartTokenChanged(notificationType: "DashXDefaultActivityAttributes", token: "abc123")
         XCTAssertEqual(transport.calls, [])
         client.setIdentityTokenProvider(uid: first, provider: provider)
         try await waitForCalls(1)

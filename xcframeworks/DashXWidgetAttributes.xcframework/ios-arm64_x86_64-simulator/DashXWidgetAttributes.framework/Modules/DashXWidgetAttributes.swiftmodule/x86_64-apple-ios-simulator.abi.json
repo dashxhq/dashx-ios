@@ -1063,8 +1063,8 @@
         "children": [
           {
             "kind": "Var",
-            "name": "activityKey",
-            "printedName": "activityKey",
+            "name": "notificationKey",
+            "printedName": "notificationKey",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -1074,8 +1074,8 @@
               }
             ],
             "declKind": "Var",
-            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvp",
-            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvp",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V15notificationKeySSvp",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V15notificationKeySSvp",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "HasStorage",
@@ -1096,8 +1096,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvg",
-                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvg",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V15notificationKeySSvg",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V15notificationKeySSvg",
                 "moduleName": "DashXWidgetAttributes",
                 "implicit": true,
                 "accessorKind": "get"
@@ -1120,8 +1120,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvs",
-                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvs",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V15notificationKeySSvs",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V15notificationKeySSvs",
                 "moduleName": "DashXWidgetAttributes",
                 "implicit": true,
                 "accessorKind": "set"
@@ -1138,8 +1138,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvM",
-                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKeySSvM",
+                "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V15notificationKeySSvM",
+                "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V15notificationKeySSvM",
                 "moduleName": "DashXWidgetAttributes",
                 "implicit": true,
                 "intro_iOS": "16.1",
@@ -1284,7 +1284,7 @@
           {
             "kind": "Constructor",
             "name": "init",
-            "printedName": "init(activityKey:attributes:)",
+            "printedName": "init(notificationKey:attributes:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -1321,8 +1321,8 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKey10attributesACSS_SDySSAA0A11XAnyCodableOGtcfc",
-            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V11activityKey10attributesACSS_SDySSAA0A11XAnyCodableOGtcfc",
+            "usr": "s:21DashXWidgetAttributes0a16XDefaultActivityC0V15notificationKey10attributesACSS_SDySSAA0A11XAnyCodableOGtcfc",
+            "mangledName": "$s21DashXWidgetAttributes0a16XDefaultActivityC0V15notificationKey10attributesACSS_SDySSAA0A11XAnyCodableOGtcfc",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -1573,9 +1573,9 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "DashXLiveActivityState",
-                    "printedName": "DashXWidgetAttributes.DashXLiveActivityState",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV"
+                    "name": "DashXLiveNotificationState",
+                    "printedName": "DashXWidgetAttributes.DashXLiveNotificationState",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV"
                   }
                 ]
               }
@@ -1636,8 +1636,8 @@
       },
       {
         "kind": "TypeDecl",
-        "name": "DashXLiveActivityState",
-        "printedName": "DashXLiveActivityState",
+        "name": "DashXLiveNotificationState",
+        "printedName": "DashXLiveNotificationState",
         "children": [
           {
             "kind": "Var",
@@ -1666,8 +1666,8 @@
               }
             ],
             "declKind": "Var",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvp",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvp",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV6valuesSDySSAA0A11XAnyCodableOGvp",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV6valuesSDySSAA0A11XAnyCodableOGvp",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "HasStorage",
@@ -1702,8 +1702,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvg",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvg",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV6valuesSDySSAA0A11XAnyCodableOGvg",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV6valuesSDySSAA0A11XAnyCodableOGvg",
                 "moduleName": "DashXWidgetAttributes",
                 "implicit": true,
                 "accessorKind": "get"
@@ -1740,8 +1740,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvs",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvs",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV6valuesSDySSAA0A11XAnyCodableOGvs",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV6valuesSDySSAA0A11XAnyCodableOGvs",
                 "moduleName": "DashXWidgetAttributes",
                 "implicit": true,
                 "accessorKind": "set"
@@ -1758,8 +1758,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvM",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6valuesSDySSAA0A11XAnyCodableOGvM",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV6valuesSDySSAA0A11XAnyCodableOGvM",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV6valuesSDySSAA0A11XAnyCodableOGvM",
                 "moduleName": "DashXWidgetAttributes",
                 "implicit": true,
                 "accessorKind": "_modify"
@@ -1773,9 +1773,9 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "DashXLiveActivityState",
-                "printedName": "DashXWidgetAttributes.DashXLiveActivityState",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV"
+                "name": "DashXLiveNotificationState",
+                "printedName": "DashXWidgetAttributes.DashXLiveNotificationState",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV"
               },
               {
                 "kind": "TypeNominal",
@@ -1800,8 +1800,8 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6valuesACSDySSAA0A11XAnyCodableOG_tcfc",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6valuesACSDySSAA0A11XAnyCodableOG_tcfc",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV6valuesACSDySSAA0A11XAnyCodableOG_tcfc",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV6valuesACSDySSAA0A11XAnyCodableOG_tcfc",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -1815,9 +1815,9 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "DashXLiveActivityState",
-                "printedName": "DashXWidgetAttributes.DashXLiveActivityState",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV"
+                "name": "DashXLiveNotificationState",
+                "printedName": "DashXWidgetAttributes.DashXLiveNotificationState",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV"
               },
               {
                 "kind": "TypeNominal",
@@ -1827,8 +1827,8 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV4fromACs7Decoder_p_tKcfc",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV4fromACs7Decoder_p_tKcfc",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV4fromACs7Decoder_p_tKcfc",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV4fromACs7Decoder_p_tKcfc",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -1854,8 +1854,8 @@
               }
             ],
             "declKind": "Func",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6encode2toys7Encoder_p_tKF",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6encode2toys7Encoder_p_tKF",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV6encode2toys7Encoder_p_tKF",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV6encode2toys7Encoder_p_tKF",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -1890,8 +1890,8 @@
               }
             ],
             "declKind": "Subscript",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateVyAA0A11XAnyCodableOSgSScip",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateVyAA0A11XAnyCodableOSgSScip",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateVyAA0A11XAnyCodableOSgSScip",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateVyAA0A11XAnyCodableOSgSScip",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -1924,8 +1924,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateVyAA0A11XAnyCodableOSgSScig",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateVyAA0A11XAnyCodableOSgSScig",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateVyAA0A11XAnyCodableOSgSScig",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateVyAA0A11XAnyCodableOSgSScig",
                 "moduleName": "DashXWidgetAttributes",
                 "accessorKind": "get"
               }
@@ -1952,8 +1952,8 @@
               }
             ],
             "declKind": "Var",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV5titleSSSgvp",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV5titleSSSgvp",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV5titleSSSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV5titleSSSgvp",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -1980,8 +1980,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV5titleSSSgvg",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV5titleSSSgvg",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV5titleSSSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV5titleSSSgvg",
                 "moduleName": "DashXWidgetAttributes",
                 "accessorKind": "get"
               }
@@ -2008,8 +2008,8 @@
               }
             ],
             "declKind": "Var",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV4bodySSSgvp",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV4bodySSSgvp",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV4bodySSSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV4bodySSSgvp",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -2036,8 +2036,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV4bodySSSgvg",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV4bodySSSgvg",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV4bodySSSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV4bodySSSgvg",
                 "moduleName": "DashXWidgetAttributes",
                 "accessorKind": "get"
               }
@@ -2064,8 +2064,8 @@
               }
             ],
             "declKind": "Var",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV17shortCriticalTextSSSgvp",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV17shortCriticalTextSSSgvp",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV17shortCriticalTextSSSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV17shortCriticalTextSSSgvp",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -2092,8 +2092,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV17shortCriticalTextSSSgvg",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV17shortCriticalTextSSSgvg",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV17shortCriticalTextSSSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV17shortCriticalTextSSSgvg",
                 "moduleName": "DashXWidgetAttributes",
                 "accessorKind": "get"
               }
@@ -2120,8 +2120,8 @@
               }
             ],
             "declKind": "Var",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV3eta10Foundation4DateVSgvp",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV3eta10Foundation4DateVSgvp",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV3eta10Foundation4DateVSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV3eta10Foundation4DateVSgvp",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl",
@@ -2149,8 +2149,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV3eta10Foundation4DateVSgvg",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV3eta10Foundation4DateVSgvg",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV3eta10Foundation4DateVSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV3eta10Foundation4DateVSgvg",
                 "moduleName": "DashXWidgetAttributes",
                 "accessorKind": "get"
               }
@@ -2164,21 +2164,21 @@
               {
                 "kind": "TypeNominal",
                 "name": "Optional",
-                "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress?",
+                "printedName": "DashXWidgetAttributes.DashXLiveNotificationState.Progress?",
                 "children": [
                   {
                     "kind": "TypeNominal",
                     "name": "Progress",
-                    "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV"
+                    "printedName": "DashXWidgetAttributes.DashXLiveNotificationState.Progress",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV"
                   }
                 ],
                 "usr": "s:Sq"
               }
             ],
             "declKind": "Var",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8progressAC8ProgressVSgvp",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8progressAC8ProgressVSgvp",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8progressAC8ProgressVSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8progressAC8ProgressVSgvp",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -2192,21 +2192,21 @@
                   {
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress?",
+                    "printedName": "DashXWidgetAttributes.DashXLiveNotificationState.Progress?",
                     "children": [
                       {
                         "kind": "TypeNominal",
                         "name": "Progress",
-                        "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress",
-                        "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV"
+                        "printedName": "DashXWidgetAttributes.DashXLiveNotificationState.Progress",
+                        "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV"
                       }
                     ],
                     "usr": "s:Sq"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8progressAC8ProgressVSgvg",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8progressAC8ProgressVSgvg",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8progressAC8ProgressVSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8progressAC8ProgressVSgvg",
                 "moduleName": "DashXWidgetAttributes",
                 "accessorKind": "get"
               }
@@ -2247,8 +2247,8 @@
               }
             ],
             "declKind": "Var",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6customSDySSAA0A11XAnyCodableOGSgvp",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6customSDySSAA0A11XAnyCodableOGSgvp",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV6customSDySSAA0A11XAnyCodableOGSgvp",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV6customSDySSAA0A11XAnyCodableOGSgvp",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -2289,8 +2289,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV6customSDySSAA0A11XAnyCodableOGSgvg",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV6customSDySSAA0A11XAnyCodableOGSgvg",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV6customSDySSAA0A11XAnyCodableOGSgvg",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV6customSDySSAA0A11XAnyCodableOGSgvg",
                 "moduleName": "DashXWidgetAttributes",
                 "accessorKind": "get"
               }
@@ -2328,8 +2328,8 @@
                   }
                 ],
                 "declKind": "Var",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvp",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvp",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvp",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvp",
                 "moduleName": "DashXWidgetAttributes",
                 "declAttributes": [
                   "HasStorage",
@@ -2364,8 +2364,8 @@
                       }
                     ],
                     "declKind": "Accessor",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvg",
-                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvg",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvg",
                     "moduleName": "DashXWidgetAttributes",
                     "implicit": true,
                     "accessorKind": "get"
@@ -2402,8 +2402,8 @@
                       }
                     ],
                     "declKind": "Accessor",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvs",
-                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvs",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvs",
+                    "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvs",
                     "moduleName": "DashXWidgetAttributes",
                     "implicit": true,
                     "accessorKind": "set"
@@ -2420,8 +2420,8 @@
                       }
                     ],
                     "declKind": "Accessor",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvM",
-                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvM",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvM",
+                    "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV6valuesSDySSAA0A11XAnyCodableOGvM",
                     "moduleName": "DashXWidgetAttributes",
                     "implicit": true,
                     "accessorKind": "_modify"
@@ -2449,8 +2449,8 @@
                   }
                 ],
                 "declKind": "Var",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV7currentSdSgvp",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV7currentSdSgvp",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV7currentSdSgvp",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV7currentSdSgvp",
                 "moduleName": "DashXWidgetAttributes",
                 "declAttributes": [
                   "AccessControl"
@@ -2477,8 +2477,8 @@
                       }
                     ],
                     "declKind": "Accessor",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV7currentSdSgvg",
-                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV7currentSdSgvg",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV7currentSdSgvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV7currentSdSgvg",
                     "moduleName": "DashXWidgetAttributes",
                     "accessorKind": "get"
                   }
@@ -2505,8 +2505,8 @@
                   }
                 ],
                 "declKind": "Var",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5totalSdSgvp",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5totalSdSgvp",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV5totalSdSgvp",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV5totalSdSgvp",
                 "moduleName": "DashXWidgetAttributes",
                 "declAttributes": [
                   "AccessControl"
@@ -2533,8 +2533,8 @@
                       }
                     ],
                     "declKind": "Accessor",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5totalSdSgvg",
-                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5totalSdSgvg",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV5totalSdSgvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV5totalSdSgvg",
                     "moduleName": "DashXWidgetAttributes",
                     "accessorKind": "get"
                   }
@@ -2553,8 +2553,8 @@
                   }
                 ],
                 "declKind": "Var",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV15isIndeterminateSbvp",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV15isIndeterminateSbvp",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV15isIndeterminateSbvp",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV15isIndeterminateSbvp",
                 "moduleName": "DashXWidgetAttributes",
                 "declAttributes": [
                   "AccessControl"
@@ -2573,8 +2573,8 @@
                       }
                     ],
                     "declKind": "Accessor",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV15isIndeterminateSbvg",
-                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV15isIndeterminateSbvg",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV15isIndeterminateSbvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV15isIndeterminateSbvg",
                     "moduleName": "DashXWidgetAttributes",
                     "accessorKind": "get"
                   }
@@ -2601,8 +2601,8 @@
                   }
                 ],
                 "declKind": "Var",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5colorSSSgvp",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5colorSSSgvp",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV5colorSSSgvp",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV5colorSSSgvp",
                 "moduleName": "DashXWidgetAttributes",
                 "declAttributes": [
                   "AccessControl"
@@ -2629,8 +2629,8 @@
                       }
                     ],
                     "declKind": "Accessor",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5colorSSSgvg",
-                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV5colorSSSgvg",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV5colorSSSgvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV5colorSSSgvg",
                     "moduleName": "DashXWidgetAttributes",
                     "accessorKind": "get"
                   }
@@ -2657,8 +2657,8 @@
                   }
                 ],
                 "declKind": "Var",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV8fractionSdSgvp",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV8fractionSdSgvp",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV8fractionSdSgvp",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV8fractionSdSgvp",
                 "moduleName": "DashXWidgetAttributes",
                 "declAttributes": [
                   "AccessControl",
@@ -2686,8 +2686,8 @@
                       }
                     ],
                     "declKind": "Accessor",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV8fractionSdSgvg",
-                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV8fractionSdSgvg",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV8fractionSdSgvg",
+                    "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV8fractionSdSgvg",
                     "moduleName": "DashXWidgetAttributes",
                     "accessorKind": "get"
                   }
@@ -2706,8 +2706,8 @@
                   }
                 ],
                 "declKind": "Var",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV9hashValueSivp",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV9hashValueSivp",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV9hashValueSivp",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV9hashValueSivp",
                 "moduleName": "DashXWidgetAttributes",
                 "implicit": true,
                 "accessors": [
@@ -2724,8 +2724,8 @@
                       }
                     ],
                     "declKind": "Accessor",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV9hashValueSivg",
-                    "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV9hashValueSivg",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV9hashValueSivg",
+                    "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV9hashValueSivg",
                     "moduleName": "DashXWidgetAttributes",
                     "implicit": true,
                     "accessorKind": "get"
@@ -2751,8 +2751,8 @@
                   }
                 ],
                 "declKind": "Func",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV4hash4intoys6HasherVz_tF",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV4hash4intoys6HasherVz_tF",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV4hash4intoys6HasherVz_tF",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV4hash4intoys6HasherVz_tF",
                 "moduleName": "DashXWidgetAttributes",
                 "implicit": true,
                 "funcSelfKind": "NonMutating"
@@ -2771,19 +2771,19 @@
                   {
                     "kind": "TypeNominal",
                     "name": "Progress",
-                    "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV"
+                    "printedName": "DashXWidgetAttributes.DashXLiveNotificationState.Progress",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV"
                   },
                   {
                     "kind": "TypeNominal",
                     "name": "Progress",
-                    "printedName": "DashXWidgetAttributes.DashXLiveActivityState.Progress",
-                    "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV"
+                    "printedName": "DashXWidgetAttributes.DashXLiveNotificationState.Progress",
+                    "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV"
                   }
                 ],
                 "declKind": "Func",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV2eeoiySbAE_AEtFZ",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV2eeoiySbAE_AEtFZ",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV2eeoiySbAE_AEtFZ",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV2eeoiySbAE_AEtFZ",
                 "moduleName": "DashXWidgetAttributes",
                 "static": true,
                 "implicit": true,
@@ -2791,8 +2791,8 @@
               }
             ],
             "declKind": "Struct",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV8ProgressV",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV8ProgressV",
             "moduleName": "DashXWidgetAttributes",
             "declAttributes": [
               "AccessControl"
@@ -2855,8 +2855,8 @@
               }
             ],
             "declKind": "Var",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV9hashValueSivp",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV9hashValueSivp",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV9hashValueSivp",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV9hashValueSivp",
             "moduleName": "DashXWidgetAttributes",
             "implicit": true,
             "accessors": [
@@ -2873,8 +2873,8 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV9hashValueSivg",
-                "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV9hashValueSivg",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV9hashValueSivg",
+                "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV9hashValueSivg",
                 "moduleName": "DashXWidgetAttributes",
                 "implicit": true,
                 "accessorKind": "get"
@@ -2900,8 +2900,8 @@
               }
             ],
             "declKind": "Func",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV4hash4intoys6HasherVz_tF",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV4hash4intoys6HasherVz_tF",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV4hash4intoys6HasherVz_tF",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV4hash4intoys6HasherVz_tF",
             "moduleName": "DashXWidgetAttributes",
             "implicit": true,
             "funcSelfKind": "NonMutating"
@@ -2919,20 +2919,20 @@
               },
               {
                 "kind": "TypeNominal",
-                "name": "DashXLiveActivityState",
-                "printedName": "DashXWidgetAttributes.DashXLiveActivityState",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV"
+                "name": "DashXLiveNotificationState",
+                "printedName": "DashXWidgetAttributes.DashXLiveNotificationState",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV"
               },
               {
                 "kind": "TypeNominal",
-                "name": "DashXLiveActivityState",
-                "printedName": "DashXWidgetAttributes.DashXLiveActivityState",
-                "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV"
+                "name": "DashXLiveNotificationState",
+                "printedName": "DashXWidgetAttributes.DashXLiveNotificationState",
+                "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV"
               }
             ],
             "declKind": "Func",
-            "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV2eeoiySbAC_ACtFZ",
-            "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV2eeoiySbAC_ACtFZ",
+            "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV2eeoiySbAC_ACtFZ",
+            "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV2eeoiySbAC_ACtFZ",
             "moduleName": "DashXWidgetAttributes",
             "static": true,
             "implicit": true,
@@ -2940,8 +2940,8 @@
           }
         ],
         "declKind": "Struct",
-        "usr": "s:21DashXWidgetAttributes0A18XLiveActivityStateV",
-        "mangledName": "$s21DashXWidgetAttributes0A18XLiveActivityStateV",
+        "usr": "s:21DashXWidgetAttributes0A22XLiveNotificationStateV",
+        "mangledName": "$s21DashXWidgetAttributes0A22XLiveNotificationStateV",
         "moduleName": "DashXWidgetAttributes",
         "declAttributes": [
           "AccessControl",
@@ -3013,21 +3013,21 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXWidgetAttributes\/DashXDefaultActivityAttributes.swift",
       "kind": "Dictionary",
-      "offset": 585,
+      "offset": 597,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXWidgetAttributes\/DashXDefaultActivityAttributes.swift",
       "kind": "StringLiteral",
-      "offset": 848,
-      "length": 13,
-      "value": "\"activityKey\""
+      "offset": 872,
+      "length": 17,
+      "value": "\"notificationKey\""
     },
     {
-      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXWidgetAttributes\/DashXLiveActivityState.swift",
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashXWidgetAttributes\/DashXLiveNotificationState.swift",
       "kind": "Dictionary",
-      "offset": 298,
+      "offset": 302,
       "length": 3,
       "value": "[]"
     }

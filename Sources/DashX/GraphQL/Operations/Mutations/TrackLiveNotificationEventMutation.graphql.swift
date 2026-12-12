@@ -4,16 +4,16 @@
 @_implementationOnly import ApolloAPI
 
 extension DashXGql {
-  class TrackLiveActivityEventMutation: GraphQLMutation {
-    static let operationName: String = "TrackLiveActivityEvent"
+  class TrackLiveNotificationEventMutation: GraphQLMutation {
+    static let operationName: String = "TrackLiveNotificationEvent"
     static let operationDocument: ApolloAPI.OperationDocument = .init(
       definition: .init(
-        #"mutation TrackLiveActivityEvent($input: TrackLiveActivityEventInput!) { trackLiveActivityEvent(input: $input) { __typename success } }"#
+        #"mutation TrackLiveNotificationEvent($input: TrackLiveNotificationEventInput!) { trackLiveNotificationEvent(input: $input) { __typename success } }"#
       ))
 
-    public var input: TrackLiveActivityEventInput
+    public var input: TrackLiveNotificationEventInput
 
-    public init(input: TrackLiveActivityEventInput) {
+    public init(input: TrackLiveNotificationEventInput) {
       self.input = input
     }
 
@@ -25,37 +25,37 @@ extension DashXGql {
 
       static var __parentType: any ApolloAPI.ParentType { DashXGql.Objects.Mutation }
       static var __selections: [ApolloAPI.Selection] { [
-        .field("trackLiveActivityEvent", TrackLiveActivityEvent.self, arguments: ["input": .variable("input")]),
+        .field("trackLiveNotificationEvent", TrackLiveNotificationEvent.self, arguments: ["input": .variable("input")]),
       ] }
       static var __fulfilledFragments: [any ApolloAPI.SelectionSet.Type] { [
-        TrackLiveActivityEventMutation.Data.self
+        TrackLiveNotificationEventMutation.Data.self
       ] }
 
-      var trackLiveActivityEvent: TrackLiveActivityEvent { __data["trackLiveActivityEvent"] }
+      var trackLiveNotificationEvent: TrackLiveNotificationEvent { __data["trackLiveNotificationEvent"] }
 
       init(
-        trackLiveActivityEvent: TrackLiveActivityEvent
+        trackLiveNotificationEvent: TrackLiveNotificationEvent
       ) {
         self.init(unsafelyWithData: [
           "__typename": DashXGql.Objects.Mutation.typename,
-          "trackLiveActivityEvent": trackLiveActivityEvent._fieldData,
+          "trackLiveNotificationEvent": trackLiveNotificationEvent._fieldData,
         ])
       }
 
-      /// TrackLiveActivityEvent
+      /// TrackLiveNotificationEvent
       ///
-      /// Parent Type: `TrackLiveActivityEventResponse`
-      struct TrackLiveActivityEvent: DashXGql.SelectionSet {
+      /// Parent Type: `TrackLiveNotificationEventResponse`
+      struct TrackLiveNotificationEvent: DashXGql.SelectionSet {
         let __data: DataDict
         init(_dataDict: DataDict) { __data = _dataDict }
 
-        static var __parentType: any ApolloAPI.ParentType { DashXGql.Objects.TrackLiveActivityEventResponse }
+        static var __parentType: any ApolloAPI.ParentType { DashXGql.Objects.TrackLiveNotificationEventResponse }
         static var __selections: [ApolloAPI.Selection] { [
           .field("__typename", String.self),
           .field("success", Bool.self),
         ] }
         static var __fulfilledFragments: [any ApolloAPI.SelectionSet.Type] { [
-          TrackLiveActivityEventMutation.Data.TrackLiveActivityEvent.self
+          TrackLiveNotificationEventMutation.Data.TrackLiveNotificationEvent.self
         ] }
 
         var success: Bool { __data["success"] }
@@ -64,7 +64,7 @@ extension DashXGql {
           success: Bool
         ) {
           self.init(unsafelyWithData: [
-            "__typename": DashXGql.Objects.TrackLiveActivityEventResponse.typename,
+            "__typename": DashXGql.Objects.TrackLiveNotificationEventResponse.typename,
             "success": success,
           ])
         }

@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = "DashX"
-  s.version      = "1.8.2"
+  s.version      = "1.9.0"
   s.summary      = "DashX iOS SDK"
   s.homepage     = "https://github.com/dashxhq/dashx-ios"
   s.license      = { :type => "MIT" }
@@ -36,7 +36,7 @@ Pod::Spec.new do |s|
     nse.frameworks = "UserNotifications"
   end
 
-  # Live Activity attributes shared by the app and its widget extension. Add this
+  # Live Notification attributes shared by the app and its widget extension. Add this
   # subspec to both targets: ActivityKit matches attributes across the two by module
   # and type name, which a vendored framework keeps identical under SPM and CocoaPods.
   s.subspec "WidgetAttributes" do |widget|

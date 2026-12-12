@@ -6,13 +6,13 @@ import Foundation
 /// name, so it must be linked into both the app and its widget extension from this one module.
 @available(iOS 16.1, *)
 public struct DashXDefaultActivityAttributes: ActivityAttributes, Hashable {
-    public typealias ContentState = DashXLiveActivityState
+    public typealias ContentState = DashXLiveNotificationState
 
-    public var activityKey: String
+    public var notificationKey: String
     public var attributes: [String: DashXAnyCodable]
 
-    public init(activityKey: String, attributes: [String: DashXAnyCodable] = [:]) {
-        self.activityKey = activityKey
+    public init(notificationKey: String, attributes: [String: DashXAnyCodable] = [:]) {
+        self.notificationKey = notificationKey
         self.attributes = attributes
     }
 
@@ -21,7 +21,7 @@ public struct DashXDefaultActivityAttributes: ActivityAttributes, Hashable {
     }
 
     private struct Key: CodingKey {
-        static let activityKey = Key(stringValue: "activityKey")
+        static let notificationKey = Key(stringValue: "notificationKey")
 
         let stringValue: String
         var intValue: Int? { nil }
@@ -35,12 +35,12 @@ public struct DashXDefaultActivityAttributes: ActivityAttributes, Hashable {
         }
     }
 
-    /// DashX sends the attributes flat, with `activityKey` beside them.
+    /// DashX sends the attributes flat, with `notificationKey` beside them.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: Key.self)
-        activityKey = try container.decode(String.self, forKey: .activityKey)
+        notificationKey = try container.decode(String.self, forKey: .notificationKey)
         var attributes: [String: DashXAnyCodable] = [:]
-        for key in container.allKeys where key.stringValue != Key.activityKey.stringValue {
+        for key in container.allKeys where key.stringValue != Key.notificationKey.stringValue {
             attributes[key.stringValue] = try container.decode(DashXAnyCodable.self, forKey: key)
         }
         self.attributes = attributes
@@ -48,10 +48,10 @@ public struct DashXDefaultActivityAttributes: ActivityAttributes, Hashable {
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: Key.self)
-        for (key, value) in attributes where key != Key.activityKey.stringValue {
+        for (key, value) in attributes where key != Key.notificationKey.stringValue {
             try container.encode(value, forKey: Key(stringValue: key))
         }
-        try container.encode(activityKey, forKey: .activityKey)
+        try container.encode(notificationKey, forKey: .notificationKey)
     }
 }
 #endif

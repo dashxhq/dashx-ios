@@ -4,7 +4,7 @@
 @_implementationOnly import ApolloAPI
 
 extension DashXGql {
-  enum LiveActivitySubscriptionPlatform: String, EnumType {
+  enum LiveNotificationSubscriptionPlatform: String, EnumType {
     case ios = "IOS"
     case android = "ANDROID"
   }

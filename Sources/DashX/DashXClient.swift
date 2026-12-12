@@ -373,7 +373,7 @@ public class DashXClient {
         flushPendingMessageTracking()
         EventQueue.shared.flush()
         subscribeIfDeferred()
-        LiveActivityRuntime.stateDidChange()
+        LiveNotificationRuntime.stateDidChange()
 
         // Durable wakeup for the ad-info backfill: `AdvertisingMonitor.init()`
         // skips notifying the client (dispatch_once deadlock), and when ATT
@@ -512,7 +512,7 @@ public class DashXClient {
     /// call `persistIdentityPending()` once every lock is released.
     func markIdentityUnsavedLocked() {
         _isIdentityUnsaved = true
-        LiveActivityRuntime.stateDidChange()
+        LiveNotificationRuntime.stateDidChange()
     }
 
     /// Writes the latest uid, anonymous uid and token to `UserDefaults` with no lock held: a write posts
