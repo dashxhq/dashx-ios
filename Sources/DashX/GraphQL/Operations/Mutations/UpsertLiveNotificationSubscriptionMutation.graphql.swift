@@ -8,7 +8,7 @@ extension DashXGql {
     static let operationName: String = "UpsertLiveNotificationSubscription"
     static let operationDocument: ApolloAPI.OperationDocument = .init(
       definition: .init(
-        #"mutation UpsertLiveNotificationSubscription($input: UpsertLiveNotificationSubscriptionInput!) { upsertLiveNotificationSubscription(input: $input) { __typename success liveNotificationId } }"#
+        #"mutation UpsertLiveNotificationSubscription($input: UpsertLiveNotificationSubscriptionInput!) { upsertLiveNotificationSubscription(input: $input) { __typename success liveNotificationId dismissed dismissalScope dismissalHoldSeconds heldUntil } }"#
       ))
 
     public var input: UpsertLiveNotificationSubscriptionInput
@@ -54,6 +54,10 @@ extension DashXGql {
           .field("__typename", String.self),
           .field("success", Bool.self),
           .field("liveNotificationId", DashXGql.UUID.self),
+          .field("dismissed", Bool.self),
+          .field("dismissalScope", GraphQLEnum<DashXGql.LiveNotificationDismissalScope>.self),
+          .field("dismissalHoldSeconds", Int?.self),
+          .field("heldUntil", DashXGql.Timestamp?.self),
         ] }
         static var __fulfilledFragments: [any ApolloAPI.SelectionSet.Type] { [
           UpsertLiveNotificationSubscriptionMutation.Data.UpsertLiveNotificationSubscription.self
@@ -61,15 +65,27 @@ extension DashXGql {
 
         var success: Bool { __data["success"] }
         var liveNotificationId: DashXGql.UUID { __data["liveNotificationId"] }
+        var dismissed: Bool { __data["dismissed"] }
+        var dismissalScope: GraphQLEnum<DashXGql.LiveNotificationDismissalScope> { __data["dismissalScope"] }
+        var dismissalHoldSeconds: Int? { __data["dismissalHoldSeconds"] }
+        var heldUntil: DashXGql.Timestamp? { __data["heldUntil"] }
 
         init(
           success: Bool,
-          liveNotificationId: DashXGql.UUID
+          liveNotificationId: DashXGql.UUID,
+          dismissed: Bool,
+          dismissalScope: GraphQLEnum<DashXGql.LiveNotificationDismissalScope>,
+          dismissalHoldSeconds: Int? = nil,
+          heldUntil: DashXGql.Timestamp? = nil
         ) {
           self.init(unsafelyWithData: [
             "__typename": DashXGql.Objects.UpsertLiveNotificationSubscriptionResponse.typename,
             "success": success,
             "liveNotificationId": liveNotificationId,
+            "dismissed": dismissed,
+            "dismissalScope": dismissalScope,
+            "dismissalHoldSeconds": dismissalHoldSeconds,
+            "heldUntil": heldUntil,
           ])
         }
       }
