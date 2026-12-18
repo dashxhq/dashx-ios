@@ -84,6 +84,25 @@ struct LiveNotificationSubscriptionUpsert: Equatable, Sendable {
     /// JSON objects, for a run this device starts: DashX records it with them.
     let attributes: Data?
     let state: Data?
+    /// DashX applies it only when this join creates the run.
+    var dismissal = LiveNotificationDismissalSettings()
+}
+
+/// DashX's answer to a join.
+struct LiveNotificationJoin: Equatable, Sendable {
+    let liveNotificationId: String?
+    /// This device's subscription to the run is dismissed, by its own dismissal or a hold.
+    var dismissed = false
+    /// The run's settings.
+    var dismissal = LiveNotificationDismissalSettings()
+    /// The device's active hold of the key.
+    var heldUntil: Date? = nil
+}
+
+struct LiveNotificationDismissalCheck: Equatable, Sendable {
+    let accountUid: String?
+    let device: LiveNotificationDevice
+    let notificationKeys: [String]
 }
 
 struct LiveNotificationDeviceEvent: Equatable, Sendable {
@@ -116,9 +135,10 @@ enum LiveNotificationSendError: Error {
 protocol LiveNotificationTransport: Sendable {
     /// Returns the uid of the account DashX registered it for.
     func registerPushToStartToken(_ registration: PushToStartRegistration) async throws -> String?
-    /// Returns the run DashX joined the activity to.
-    func upsertSubscription(_ upsert: LiveNotificationSubscriptionUpsert) async throws -> String?
+    func upsertSubscription(_ upsert: LiveNotificationSubscriptionUpsert) async throws -> LiveNotificationJoin?
     func trackEvent(_ event: LiveNotificationDeviceEvent) async throws
+    /// Returns the device's active holds, by key, among the keys asked for.
+    func checkDismissals(_ check: LiveNotificationDismissalCheck) async throws -> [String: Date]
 }
 
 /// The identity session a launch's scan of the cards on screen began in, whose user they belong to.
@@ -137,6 +157,9 @@ struct LiveNotificationStart: Sendable {
     let state: Data?
     /// Set for a card found on screen at launch, rather than one started while the app ran.
     var scanSession: LiveNotificationScanSession? = nil
+    var dismissal = LiveNotificationDismissalSettings()
+    /// Set when the app chose `dismissal` for this activity, over its type's.
+    var choosesDismissal = false
 
     /// The DashX run that started the activity, which DashX names in the attributes of every
     /// activity it starts. The app's attributes type carries it only if it declares the key.
@@ -169,6 +192,17 @@ actor LiveNotificationRegistry {
         var joinsWithoutToken = false
         /// The token and account of the last join DashX answered.
         var joined: Joined?
+        /// Sent with the join, for a run the join creates.
+        var dismissalRequest: LiveNotificationDismissalSettings
+        /// The run's, once DashX answers a join.
+        var runDismissal: LiveNotificationDismissalSettings?
+    }
+
+    /// A dismissal of a card whose run's scope DashX had yet to answer.
+    private struct UndecidedDismissal {
+        let notificationKey: String
+        var liveNotificationId: String?
+        let sessionGeneration: Int
     }
 
     private struct Joined: Equatable {
@@ -192,10 +226,12 @@ actor LiveNotificationRegistry {
 
     private let transport: LiveNotificationTransport
     private let retirementStore: LiveNotificationRetirementStore
+    private let dismissalStore: LiveNotificationDismissalStore
     private let currentIdentity: @Sendable () -> LiveNotificationIdentity
     private let resolveDevice: @Sendable () -> LiveNotificationDevice?
     private let retryDelay: TimeInterval
     private static let maxRetryDoublings = 5
+    private static let maxCheckedKeys = 100
 
     private var device: LiveNotificationDevice?
     private var retryAttempt = 0
@@ -204,6 +240,10 @@ actor LiveNotificationRegistry {
     private var registered: [String: Registered] = [:]
     private var activities: [String: TrackedActivity] = [:]
     private var pendingEvents: [PendingEvent] = []
+    /// Events a pass is sending, still unreported until it ends.
+    private var eventsInFlight: [PendingEvent] = []
+    /// By activity id.
+    private var undecidedDismissals: [String: UndecidedDismissal] = [:]
     /// Uids of accounts the device signed out of, whose tokens DashX is still to retire.
     private var retirements: [String]
     /// Whether the current session has a user, whose cards the device ends when they sign out.
@@ -214,6 +254,8 @@ actor LiveNotificationRegistry {
     private var isSending = false
     private var sendAgain = false
     private var retry: Task<Void, Never>?
+    private var isSyncing = false
+    private var syncAgain = false
 
     /// - Parameter resolveDevice: Asked until it answers: the device identifier is unavailable
     ///   after a restart until the first unlock.
@@ -222,10 +264,12 @@ actor LiveNotificationRegistry {
         resolveDevice: @escaping @Sendable () -> LiveNotificationDevice?,
         retryDelay: TimeInterval = 30,
         retirementStore: LiveNotificationRetirementStore = UserDefaultsLiveNotificationRetirements(),
+        dismissalStore: LiveNotificationDismissalStore = LiveNotificationRuntime.dismissalStore,
         currentIdentity: @escaping @Sendable () -> LiveNotificationIdentity
     ) {
         self.transport = transport
         self.retirementStore = retirementStore
+        self.dismissalStore = dismissalStore
         self.retirements = retirementStore.load()
         self.resolveDevice = resolveDevice
         self.retryDelay = retryDelay
@@ -244,15 +288,31 @@ actor LiveNotificationRegistry {
         stopObserving: @escaping @Sendable () -> Void,
         end: @escaping @Sendable () -> Void = {}
     ) async -> Bool {
-        guard activities[start.id] == nil, start.phase == .active || start.phase == .stale else {
+        if activities[start.id] != nil {
+            // The type's observer and the app's own `track` both report an activity the app starts.
+            if start.choosesDismissal, activities[start.id]?.joined == nil {
+                activities[start.id]?.dismissalRequest = start.dismissal
+            }
             return false
         }
+        guard start.phase == .active || start.phase == .stale else { return false }
         let identity = identityChecked()
         // Found on screen at launch, its user has signed out or switched since the scan began.
         if let scan = start.scanSession, scan.identified, scan.sessionGeneration != identity.sessionGeneration {
             end()
             return false
         }
+        if let hold = dismissalStore.activeHold(for: start.notificationKey) {
+            let run = start.liveNotificationId
+            // Another run DashX started means it released the hold, unless it has yet to hear of the dismissal.
+            guard let run, run != hold.liveNotificationId, !hasUnreportedDismissal(of: start.notificationKey) else {
+                DashXLog.d(tag: "LiveNotifications", "\(start.notificationKey) is dismissed on this device; ending its activity")
+                end()
+                return false
+            }
+            dismissalStore.releaseHold(for: start.notificationKey)
+        }
+        dismissalStore.activityStarted(notificationKey: start.notificationKey)
         activities[start.id] = TrackedActivity(
             notificationKey: start.notificationKey,
             liveNotificationId: start.liveNotificationId,
@@ -263,7 +323,8 @@ actor LiveNotificationRegistry {
             stopObserving: stopObserving,
             end: end,
             phase: start.phase,
-            updateToken: start.updateToken
+            updateToken: start.updateToken,
+            dismissalRequest: start.dismissal
         )
         await send()
         return true
@@ -291,6 +352,7 @@ actor LiveNotificationRegistry {
             queueEvent(.stale, for: activity, activityId: activityId)
         case .dismissed:
             queueEvent(.dismissed, for: activity, activityId: activityId)
+            userDismissed(activity, activityId: activityId)
             forget(activityId)
         case .ended:
             // Forgotten here, so removing the ended card later reports no dismissal.
@@ -302,6 +364,12 @@ actor LiveNotificationRegistry {
     func identityChanged() async {
         _ = identityChecked()
         await send()
+        await syncDismissals()
+    }
+
+    func appBecameActive() async {
+        await send()
+        await syncDismissals()
     }
 
     /// The current identity, after dropping what an earlier session tracked.
@@ -315,6 +383,9 @@ actor LiveNotificationRegistry {
                 forget(id)
             }
             pendingEvents.removeAll { $0.sessionGeneration != identity.sessionGeneration }
+            undecidedDismissals = undecidedDismissals.filter { $0.value.sessionGeneration == identity.sessionGeneration }
+            // Holds are the account's on this device.
+            if endCards { dismissalStore.clear() }
             for (notificationType, previous) in registered where previous.sessionGeneration != identity.sessionGeneration {
                 registered.removeValue(forKey: notificationType)
             }
@@ -351,6 +422,68 @@ actor LiveNotificationRegistry {
             kind: kind,
             sessionGeneration: activity.sessionGeneration
         ))
+    }
+
+    private func userDismissed(_ activity: TrackedActivity, activityId: String) {
+        dismissalStore.recordDismissal(
+            DashXLiveNotificationDismissal(notificationKey: activity.notificationKey, liveNotificationId: activity.liveNotificationId),
+            byUser: true
+        )
+        guard let run = activity.runDismissal else {
+            // With no run named and no join that may name one, DashX has no subscription to hold.
+            guard activity.liveNotificationId != nil || activity.updateToken != nil || activity.joinsWithoutToken else { return }
+            undecidedDismissals[activityId] = UndecidedDismissal(
+                notificationKey: activity.notificationKey,
+                liveNotificationId: activity.liveNotificationId,
+                sessionGeneration: activity.sessionGeneration
+            )
+            return
+        }
+        if run.scope == .key {
+            hold(activity.notificationKey, run: activity.liveNotificationId, holdSeconds: run.holdSeconds)
+        }
+    }
+
+    private func hold(_ notificationKey: String, run: String?, holdSeconds: Int? = nil, until heldUntil: Date? = nil) {
+        let seconds = holdSeconds ?? LiveNotificationDismissalSettings.maxHoldSeconds
+        dismissalStore.setHold(
+            LiveNotificationHold(
+                liveNotificationId: run,
+                heldUntil: heldUntil ?? dismissalStore.now().addingTimeInterval(TimeInterval(seconds))
+            ),
+            for: notificationKey
+        )
+    }
+
+    private func hasUnreportedDismissal(of notificationKey: String) -> Bool {
+        (pendingEvents + eventsInFlight).contains { $0.kind == .dismissed && $0.notificationKey == notificationKey }
+    }
+
+    private func joinAnswered(_ join: LiveNotificationJoin, activityId: String) {
+        if let undecided = undecidedDismissals.removeValue(forKey: activityId) {
+            if join.dismissal.scope == .key {
+                hold(
+                    undecided.notificationKey,
+                    run: undecided.liveNotificationId ?? join.liveNotificationId,
+                    holdSeconds: join.dismissal.holdSeconds
+                )
+            }
+            return
+        }
+        guard let activity = activities[activityId] else { return }
+        activities[activityId]?.runDismissal = join.dismissal
+        guard join.dismissed else { return }
+        DashXLog.d(tag: "LiveNotifications", "\(activity.notificationKey) is dismissed on this device; ending its activity")
+        if let heldUntil = join.heldUntil {
+            hold(activity.notificationKey, run: activity.liveNotificationId, until: heldUntil)
+        } else {
+            dismissalStore.recordDismissal(
+                DashXLiveNotificationDismissal(notificationKey: activity.notificationKey, liveNotificationId: activity.liveNotificationId),
+                byUser: false
+            )
+        }
+        forget(activityId)
+        activity.end()
     }
 
     private func forget(_ activityId: String) {
@@ -438,18 +571,22 @@ actor LiveNotificationRegistry {
                 notificationType: activity.notificationType,
                 updateToken: activity.updateToken,
                 attributes: activity.attributes,
-                state: activity.state
+                state: activity.state,
+                dismissal: activity.dismissalRequest
             )
-            var joinedRun: String?
-            switch await outcome(of: { joinedRun = try await self.transport.upsertSubscription(upsert) }) {
+            var join: LiveNotificationJoin?
+            switch await outcome(of: { join = try await self.transport.upsertSubscription(upsert) }) {
             case .sent:
+                let joinedRun = join?.liveNotificationId
                 activities[id]?.joined = wanted
                 if activities[id]?.liveNotificationId == nil { activities[id]?.liveNotificationId = joinedRun }
+                if undecidedDismissals[id]?.liveNotificationId == nil { undecidedDismissals[id]?.liveNotificationId = joinedRun }
                 // A card dismissed while its join was in flight is reported with the run the join names.
                 for index in pendingEvents.indices
                 where pendingEvents[index].activityId == id && pendingEvents[index].liveNotificationId == nil {
                     pendingEvents[index].liveNotificationId = joinedRun
                 }
+                if let join { joinAnswered(join, activityId: id) }
             case .rejected: activities[id]?.joined = wanted
             case .unavailable: needsRetry = true
             }
@@ -457,6 +594,8 @@ actor LiveNotificationRegistry {
 
         let events = pendingEvents
         pendingEvents.removeAll()
+        eventsInFlight = events
+        defer { eventsInFlight.removeAll() }
         for event in events where event.sessionGeneration == identity.sessionGeneration {
             // A card DashX never named a run for has no subscription to reach, and a report by key
             // alone would reach whatever run the key has now.
@@ -475,6 +614,67 @@ actor LiveNotificationRegistry {
         }
 
         finishPass(needsRetry: needsRetry)
+    }
+
+    /// Single-flight, like `send`. A failure is silent: the next activation or identity change checks again.
+    private func syncDismissals() async {
+        guard !isSyncing else {
+            syncAgain = true
+            return
+        }
+        isSyncing = true
+        repeat {
+            syncAgain = false
+            await syncDismissalsPass()
+        } while syncAgain
+        isSyncing = false
+    }
+
+    /// Drops the holds DashX has released, and learns the scope of dismissals reported before a join answered.
+    private func syncDismissalsPass() async {
+        let identity = identityChecked()
+        guard identity.canRegister else { return }
+        let holds = dismissalStore.activeHolds()
+        let undecided = undecidedDismissals.filter {
+            $0.value.sessionGeneration == identity.sessionGeneration && $0.value.liveNotificationId != nil
+        }
+        let keys = Set(holds.keys).union(undecided.values.map(\.notificationKey)).sorted()
+        guard !keys.isEmpty else { return }
+        if device == nil { device = resolveDevice() }
+        guard let device else { return }
+
+        var answered: [String: Date] = [:]
+        for start in stride(from: 0, to: keys.count, by: Self.maxCheckedKeys) {
+            let check = LiveNotificationDismissalCheck(
+                accountUid: identity.accountUid,
+                device: device,
+                notificationKeys: Array(keys[start..<min(start + Self.maxCheckedKeys, keys.count)])
+            )
+            do {
+                answered.merge(try await transport.checkDismissals(check)) { $1 }
+            } catch {
+                DashXLog.d(tag: "LiveNotifications", "Live Notification dismissals not checked, will check again: \(error)")
+                return
+            }
+        }
+        guard identityChecked().sessionGeneration == identity.sessionGeneration else { return }
+
+        let current = dismissalStore.activeHolds()
+        for (key, hold) in holds where current[key] == hold {
+            if let heldUntil = answered[key] {
+                self.hold(key, run: hold.liveNotificationId, until: heldUntil)
+            } else if !hasUnreportedDismissal(of: key) {
+                dismissalStore.releaseHold(for: key)
+            }
+        }
+        for (activityId, dismissal) in undecided where undecidedDismissals[activityId] != nil {
+            if let heldUntil = answered[dismissal.notificationKey] {
+                undecidedDismissals.removeValue(forKey: activityId)
+                hold(dismissal.notificationKey, run: dismissal.liveNotificationId, until: heldUntil)
+            } else if !hasUnreportedDismissal(of: dismissal.notificationKey) {
+                undecidedDismissals.removeValue(forKey: activityId)
+            }
+        }
     }
 
     private func finishPass(needsRetry: Bool) {

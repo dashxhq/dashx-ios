@@ -6,6 +6,7 @@ private final class RecordingTransport: LiveNotificationTransport, @unchecked Se
         case register(PushToStartRegistration)
         case upsert(LiveNotificationSubscriptionUpsert)
         case event(LiveNotificationDeviceEvent)
+        case check(LiveNotificationDismissalCheck)
     }
 
     private let lock = NSLock()
@@ -38,17 +39,33 @@ private final class RecordingTransport: LiveNotificationTransport, @unchecked Se
 
     /// The run DashX answers a join with.
     var joinedRun: String?
+    var joinDismissal = LiveNotificationDismissalSettings()
+    var joinDismissed = false
+    var joinHeldUntil: Date?
     /// Runs while a join is in flight.
     var duringJoin: (@Sendable () async -> Void)?
 
-    func upsertSubscription(_ upsert: LiveNotificationSubscriptionUpsert) async throws -> String? {
+    func upsertSubscription(_ upsert: LiveNotificationSubscriptionUpsert) async throws -> LiveNotificationJoin? {
         try record(.upsert(upsert))
         await duringJoin?()
-        return joinedRun
+        return LiveNotificationJoin(
+            liveNotificationId: joinedRun,
+            dismissed: joinDismissed,
+            dismissal: joinDismissal,
+            heldUntil: joinHeldUntil
+        )
     }
 
     func trackEvent(_ event: LiveNotificationDeviceEvent) async throws {
         try record(.event(event))
+    }
+
+    /// The holds DashX answers a check with.
+    var holds: [String: Date] = [:]
+
+    func checkDismissals(_ check: LiveNotificationDismissalCheck) async throws -> [String: Date] {
+        try record(.check(check))
+        return holds.filter { check.notificationKeys.contains($0.key) }
     }
 }
 
@@ -136,23 +153,41 @@ final class LiveNotificationRegistryTests: XCTestCase {
     private var identity: IdentityBox!
     private var registry: LiveNotificationRegistry!
     private var retirements: InMemoryRetirements!
+    private var dismissals: LiveNotificationDismissalStore!
+    private var dismissalDefaults: UserDefaults!
+    private let clock = Locked(Date(timeIntervalSince1970: 1_800_000_000))
 
     override func setUp() {
         super.setUp()
         transport = RecordingTransport()
         identity = IdentityBox()
         retirements = InMemoryRetirements()
+        dismissalDefaults = UserDefaults(suiteName: "LiveNotificationRegistryTests.dismissals")
+        dismissalDefaults.removePersistentDomain(forName: "LiveNotificationRegistryTests.dismissals")
+        dismissals = makeDismissalStore()
         registry = makeRegistry()
     }
 
-    private func makeRegistry() -> LiveNotificationRegistry {
+    override func tearDown() {
+        dismissals.flush()
+        dismissalDefaults.removePersistentDomain(forName: "LiveNotificationRegistryTests.dismissals")
+        super.tearDown()
+    }
+
+    private func makeDismissalStore() -> LiveNotificationDismissalStore {
+        let clock = clock
+        return LiveNotificationDismissalStore(defaults: dismissalDefaults, now: { clock.value })
+    }
+
+    private func makeRegistry(retryDelay: TimeInterval = 0.05) -> LiveNotificationRegistry {
         let identity = identity!
         let device = device
         return LiveNotificationRegistry(
             transport: transport,
             resolveDevice: { device },
-            retryDelay: 0.05,
+            retryDelay: retryDelay,
             retirementStore: retirements,
+            dismissalStore: dismissals,
             currentIdentity: { identity.current }
         )
     }
@@ -652,6 +687,309 @@ final class LiveNotificationRegistryTests: XCTestCase {
         try await waitForCalls(2)
 
         XCTAssertEqual(transport.calls, [register(uid: first), register(uid: second)])
+    }
+
+    private func check(uid: String? = "user_42", keys: [String]) -> RecordingTransport.Call {
+        .check(LiveNotificationDismissalCheck(accountUid: uid, device: device, notificationKeys: keys))
+    }
+
+    private func keyScoped(holdSeconds: Int? = 3_600) -> LiveNotificationDismissalSettings {
+        LiveNotificationDismissalSettings(scope: .key, holdSeconds: holdSeconds)
+    }
+
+    func testAKeyScopedDismissalHoldsTheKeyAndEndsTheNextCardTheAppStarts() async {
+        identity.set(uid: "user_42", generation: 0)
+        transport.joinedRun = "run-1"
+        transport.joinDismissal = keyScoped()
+        _ = await registry.activityStarted(start(token: "aa"), stopObserving: {})
+        await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
+
+        XCTAssertEqual(
+            dismissals.activeHold(for: "order_1"),
+            LiveNotificationHold(liveNotificationId: "run-1", heldUntil: clock.value.addingTimeInterval(3_600))
+        )
+        XCTAssertTrue(dismissals.isDismissed("order_1"))
+
+        let ended = StopCounter()
+        let tracked = await registry.activityStarted(start(id: "activity-2", token: "bb"), stopObserving: {}, end: ended.stop)
+
+        XCTAssertFalse(tracked)
+        XCTAssertEqual(ended.count, 1)
+        XCTAssertEqual(transport.calls, [
+            upsert(uid: "user_42", token: "aa"),
+            event(uid: "user_42", kind: .dismissed, run: "run-1"),
+        ])
+    }
+
+    func testAKeyScopedHoldWithNoLengthLastsThirtyDaysAndThenExpires() async {
+        identity.set(uid: "user_42", generation: 0)
+        transport.joinedRun = "run-1"
+        transport.joinDismissal = keyScoped(holdSeconds: nil)
+        _ = await registry.activityStarted(start(token: "aa"), stopObserving: {})
+        await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
+
+        clock.value = clock.value.addingTimeInterval(2_592_000 - 1)
+        XCTAssertTrue(dismissals.isDismissed("order_1"))
+        clock.value = clock.value.addingTimeInterval(1)
+        XCTAssertFalse(dismissals.isDismissed("order_1"), "the run's expiry does not end a hold, but its time does")
+
+        let tracked = await registry.activityStarted(start(id: "activity-2", token: "bb"), stopObserving: {})
+        XCTAssertTrue(tracked)
+    }
+
+    func testARunScopedDismissalHoldsNothingAndANewerCardClearsIt() async {
+        identity.set(uid: "user_42", generation: 0)
+        transport.joinedRun = "run-1"
+        _ = await registry.activityStarted(start(token: "aa"), stopObserving: {})
+        await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
+
+        XCTAssertNil(dismissals.activeHold(for: "order_1"))
+        XCTAssertTrue(dismissals.isDismissed("order_1"), "its latest card was dismissed")
+
+        let tracked = await registry.activityStarted(start(id: "activity-2", token: "bb"), stopObserving: {})
+
+        XCTAssertTrue(tracked)
+        XCTAssertFalse(dismissals.isDismissed("order_1"))
+    }
+
+    func testTheDismissalScopeTheAppChoseIsSentWithTheJoin() async {
+        identity.set(uid: "user_42", generation: 0)
+        var started = start()
+        _ = await registry.activityStarted(start(), stopObserving: {})
+        started.dismissal = keyScoped(holdSeconds: 600)
+        started.choosesDismissal = true
+        let again = await registry.activityStarted(started, stopObserving: {})
+        await registry.updateTokenChanged(activityId: "activity-1", token: "aa")
+
+        XCTAssertFalse(again)
+        guard case .upsert(let join) = transport.calls.first else { return XCTFail("no join") }
+        XCTAssertEqual(join.dismissal, keyScoped(holdSeconds: 600), "the app's own track wins over its type's observer")
+    }
+
+    func testAHoldLengthOnlyAppliesToAKeyScopeWithinThirtyDays() {
+        XCTAssertNil(LiveNotificationDismissalSettings(scope: .run, holdSeconds: 60).holdSeconds)
+        XCTAssertEqual(LiveNotificationDismissalSettings(scope: .key, holdSeconds: 0).holdSeconds, 1)
+        XCTAssertEqual(LiveNotificationDismissalSettings(scope: .key, holdSeconds: 3_000_000).holdSeconds, 2_592_000)
+    }
+
+    func testARunDashXStartsAfterTheDismissalReachedItReleasesTheHold() async {
+        identity.set(uid: "user_42", generation: 0)
+        dismissals.setHold(LiveNotificationHold(liveNotificationId: "run-1", heldUntil: clock.value.addingTimeInterval(60)), for: "order_1")
+        let ended = StopCounter()
+
+        let sameRun = await registry.activityStarted(start(id: "same", token: "aa", run: "run-1"), stopObserving: {}, end: ended.stop)
+        let nextRun = await registry.activityStarted(start(id: "next", token: "bb", run: "run-2"), stopObserving: {}, end: ended.stop)
+
+        XCTAssertFalse(sameRun)
+        XCTAssertTrue(nextRun)
+        XCTAssertEqual(ended.count, 1)
+        XCTAssertNil(dismissals.activeHold(for: "order_1"))
+    }
+
+    func testARunDashXStartsBeforeTheDismissalReachedItIsEnded() async {
+        identity.set(uid: "user_42", generation: 0)
+        registry = makeRegistry(retryDelay: 60)
+        transport.joinDismissal = keyScoped()
+        _ = await registry.activityStarted(start(token: "aa", run: "run-1"), stopObserving: {})
+        transport.failNext(with: LiveNotificationSendError.unavailable(URLError(.notConnectedToInternet)))
+        await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
+        let ended = StopCounter()
+
+        let tracked = await registry.activityStarted(start(id: "next", token: "bb", run: "run-2"), stopObserving: {}, end: ended.stop)
+
+        XCTAssertFalse(tracked)
+        XCTAssertEqual(ended.count, 1)
+        XCTAssertNotNil(dismissals.activeHold(for: "order_1"))
+    }
+
+    func testACardDismissedWhileItsJoinIsInFlightIsHeldOnceDashXNamesTheKeyScope() async {
+        identity.set(uid: "user_42", generation: 0)
+        transport.joinedRun = "run-9"
+        transport.joinDismissal = keyScoped(holdSeconds: 120)
+        let registry = self.registry!
+        transport.duringJoin = { await registry.phaseChanged(activityId: "activity-1", to: .dismissed) }
+
+        _ = await registry.activityStarted(start(token: "aa"), stopObserving: {})
+
+        XCTAssertEqual(
+            dismissals.activeHold(for: "order_1"),
+            LiveNotificationHold(liveNotificationId: "run-9", heldUntil: clock.value.addingTimeInterval(120))
+        )
+    }
+
+    func testAJoinDashXAnswersAsDismissedEndsTheCardAndRecordsItsHold() async {
+        identity.set(uid: "user_42", generation: 0)
+        transport.joinedRun = "run-1"
+        transport.joinDismissed = true
+        transport.joinHeldUntil = clock.value.addingTimeInterval(900)
+        let ended = StopCounter()
+        let stops = StopCounter()
+
+        _ = await registry.activityStarted(start(token: "aa"), stopObserving: stops.stop, end: ended.stop)
+        await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
+
+        XCTAssertEqual(ended.count, 1)
+        XCTAssertEqual(stops.count, 1)
+        XCTAssertEqual(
+            dismissals.activeHold(for: "order_1"),
+            LiveNotificationHold(liveNotificationId: "run-1", heldUntil: clock.value.addingTimeInterval(900))
+        )
+        XCTAssertEqual(transport.calls, [upsert(uid: "user_42", token: "aa")], "ending it is not the user's dismissal")
+    }
+
+    func testAJoinDashXAnswersAsDismissedWithoutAHoldKeepsTheKeyDismissed() async {
+        identity.set(uid: "user_42", generation: 0)
+        transport.joinedRun = "run-1"
+        transport.joinDismissed = true
+        let ended = StopCounter()
+
+        _ = await registry.activityStarted(start(token: "aa"), stopObserving: {}, end: ended.stop)
+
+        XCTAssertEqual(ended.count, 1)
+        XCTAssertNil(dismissals.activeHold(for: "order_1"))
+        XCTAssertTrue(dismissals.isDismissed("order_1"))
+    }
+
+    func testSyncDropsTheHoldsDashXReleasedAndUpdatesTheRest() async {
+        identity.set(uid: "user_42", generation: 0)
+        dismissals.setHold(LiveNotificationHold(liveNotificationId: "run-1", heldUntil: clock.value.addingTimeInterval(60)), for: "order_1")
+        dismissals.setHold(LiveNotificationHold(liveNotificationId: "run-2", heldUntil: clock.value.addingTimeInterval(60)), for: "order_2")
+        let extended = clock.value.addingTimeInterval(7_200)
+        transport.holds = ["order_1": extended]
+
+        await registry.appBecameActive()
+
+        XCTAssertEqual(transport.calls, [check(keys: ["order_1", "order_2"])])
+        XCTAssertEqual(dismissals.activeHold(for: "order_1"), LiveNotificationHold(liveNotificationId: "run-1", heldUntil: extended))
+        XCTAssertNil(dismissals.activeHold(for: "order_2"))
+    }
+
+    func testSyncRunsOnIdentityChangeOnlyWithHoldsAndIsSilentOnFailure() async {
+        identity.set(uid: "user_42", generation: 0)
+        await registry.appBecameActive()
+        XCTAssertEqual(transport.calls, [], "nothing to check")
+
+        dismissals.setHold(LiveNotificationHold(liveNotificationId: "run-1", heldUntil: clock.value.addingTimeInterval(60)), for: "order_1")
+        transport.failNext(with: LiveNotificationSendError.unavailable(URLError(.notConnectedToInternet)))
+        await registry.identityChanged()
+
+        XCTAssertEqual(transport.calls, [check(keys: ["order_1"])])
+        XCTAssertNotNil(dismissals.activeHold(for: "order_1"), "kept until DashX answers")
+    }
+
+    func testSyncKeepsAHoldWhoseDismissalHasNotReachedDashX() async {
+        identity.set(uid: "user_42", generation: 0)
+        registry = makeRegistry(retryDelay: 60)
+        transport.joinedRun = "run-1"
+        transport.joinDismissal = keyScoped()
+        _ = await registry.activityStarted(start(token: "aa"), stopObserving: {})
+        transport.failNext(with: LiveNotificationSendError.unavailable(URLError(.notConnectedToInternet)))
+        await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
+        transport.failNext(with: LiveNotificationSendError.unavailable(URLError(.notConnectedToInternet)))
+
+        await registry.appBecameActive()
+
+        XCTAssertEqual(transport.calls.last, check(keys: ["order_1"]))
+        XCTAssertNotNil(dismissals.activeHold(for: "order_1"))
+    }
+
+    func testSyncLearnsTheScopeOfACardDismissedBeforeItJoined() async {
+        identity.set(uid: "user_42", generation: 0)
+        _ = await registry.activityStarted(start(run: "run-1"), stopObserving: {})
+        await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
+        let heldUntil = clock.value.addingTimeInterval(300)
+        transport.holds = ["order_1": heldUntil]
+
+        await registry.appBecameActive()
+
+        XCTAssertEqual(transport.calls, [
+            event(uid: "user_42", kind: .dismissed, run: "run-1"),
+            check(keys: ["order_1"]),
+        ])
+        XCTAssertEqual(dismissals.activeHold(for: "order_1"), LiveNotificationHold(liveNotificationId: "run-1", heldUntil: heldUntil))
+
+        await registry.appBecameActive()
+        XCTAssertEqual(transport.calls.last, check(keys: ["order_1"]), "decided once, then checked as a hold")
+    }
+
+    func testSigningOutDropsTheHolds() async {
+        identity.set(uid: "user_42", generation: 0)
+        await registry.identityChanged()
+        dismissals.setHold(LiveNotificationHold(liveNotificationId: "run-1", heldUntil: clock.value.addingTimeInterval(60)), for: "order_1")
+
+        identity.set(uid: nil, generation: 1)
+        await registry.identityChanged()
+
+        XCTAssertFalse(dismissals.isDismissed("order_1"))
+        XCTAssertFalse(transport.calls.contains(check(keys: ["order_1"])))
+    }
+
+    func testResetDropsTheHoldsBeforeLiveNotificationsStartThisLaunch() {
+        dismissals.setHold(LiveNotificationHold(liveNotificationId: "run-1", heldUntil: clock.value.addingTimeInterval(60)), for: "order_1")
+        let defaults = UserDefaults(suiteName: "LiveNotificationRegistryTests.reset")!
+
+        LiveNotificationRuntime.identitySigningOut(
+            accountUid: "user_42",
+            hasIdentityToken: false,
+            store: InMemoryRetirements(),
+            liveNotificationsUsed: true,
+            registeredTypes: [],
+            defaults: defaults,
+            dismissals: dismissals
+        )
+
+        XCTAssertFalse(dismissals.isDismissed("order_1"))
+    }
+
+    func testHoldsSurviveARelaunch() async {
+        identity.set(uid: "user_42", generation: 0)
+        transport.joinedRun = "run-1"
+        transport.joinDismissal = keyScoped()
+        _ = await registry.activityStarted(start(token: "aa"), stopObserving: {})
+        await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
+        dismissals.flush()
+
+        let relaunched = makeDismissalStore()
+
+        XCTAssertEqual(relaunched.activeHold(for: "order_1")?.liveNotificationId, "run-1")
+        XCTAssertTrue(relaunched.isDismissed("order_1"))
+    }
+
+    func testEachUserDismissalReachesEverySubscriber() async {
+        identity.set(uid: "user_42", generation: 0)
+        transport.joinedRun = "run-1"
+        var first = dismissals.dismissals().makeAsyncIterator()
+        var second = dismissals.dismissals().makeAsyncIterator()
+        _ = await registry.activityStarted(start(token: "aa"), stopObserving: {})
+        _ = await registry.activityStarted(start(id: "activity-2", key: "order_2", token: "bb", run: "run-2"), stopObserving: {})
+
+        await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
+        await registry.phaseChanged(activityId: "activity-2", to: .dismissed)
+
+        let expected: [DashXLiveNotificationDismissal?] = [
+            DashXLiveNotificationDismissal(notificationKey: "order_1", liveNotificationId: "run-1"),
+            DashXLiveNotificationDismissal(notificationKey: "order_2", liveNotificationId: "run-2"),
+        ]
+        var firstReceived: [DashXLiveNotificationDismissal?] = []
+        var secondReceived: [DashXLiveNotificationDismissal?] = []
+        for _ in expected {
+            firstReceived.append(await first.next())
+            secondReceived.append(await second.next())
+        }
+        XCTAssertEqual(firstReceived, expected)
+        XCTAssertEqual(secondReceived, expected)
+    }
+
+    func testDismissalTimestampsAreReadWithOrWithoutFractionalSeconds() {
+        XCTAssertEqual(
+            ApolloLiveNotificationTransport.date(fromTimestamp: "2026-12-14T10:00:00Z"),
+            Date(timeIntervalSince1970: 1_797_242_400)
+        )
+        XCTAssertEqual(
+            ApolloLiveNotificationTransport.date(fromTimestamp: "2026-12-14T10:00:00.123456+00:00")?.timeIntervalSince1970 ?? 0,
+            1_797_242_400.123,
+            accuracy: 0.001
+        )
     }
 
     private func waitForCalls(_ count: Int, file: StaticString = #filePath, line: UInt = #line) async throws {

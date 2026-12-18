@@ -21,7 +21,9 @@ extension DashXGql {
       appIdentifier: String,
       updateToken: GraphQLNullable<String> = nil,
       attributes: GraphQLNullable<JSON> = nil,
-      state: GraphQLNullable<JSON> = nil
+      state: GraphQLNullable<JSON> = nil,
+      dismissalScope: GraphQLNullable<GraphQLEnum<LiveNotificationDismissalScope>> = nil,
+      dismissalHoldSeconds: GraphQLNullable<Int> = nil
     ) {
       __data = InputDict([
         "accountUid": accountUid,
@@ -33,7 +35,9 @@ extension DashXGql {
         "appIdentifier": appIdentifier,
         "updateToken": updateToken,
         "attributes": attributes,
-        "state": state
+        "state": state,
+        "dismissalScope": dismissalScope,
+        "dismissalHoldSeconds": dismissalHoldSeconds
       ])
     }
 
@@ -85,6 +89,16 @@ extension DashXGql {
     var state: GraphQLNullable<JSON> {
       get { __data["state"] }
       set { __data["state"] = newValue }
+    }
+
+    var dismissalScope: GraphQLNullable<GraphQLEnum<LiveNotificationDismissalScope>> {
+      get { __data["dismissalScope"] }
+      set { __data["dismissalScope"] = newValue }
+    }
+
+    var dismissalHoldSeconds: GraphQLNullable<Int> {
+      get { __data["dismissalHoldSeconds"] }
+      set { __data["dismissalHoldSeconds"] = newValue }
     }
   }
 

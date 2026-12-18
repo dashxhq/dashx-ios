@@ -2,6 +2,28 @@
 
 All notable changes to `dashx-ios` are documented in this file. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **A dismissal can hide every run of a Live Notification key.**
+  `DashXLiveNotifications.register(_:notificationType:notificationKey:dismissalScope:dismissalHoldSeconds:)`
+  and `track(notificationKey:activity:notificationType:dismissalScope:dismissalHoldSeconds:)` take a
+  `DashXLiveNotificationDismissalScope`, `.run` by default, which DashX applies to a run it creates
+  when an activity the app started joins. When the user dismisses a card whose run is `.key`
+  scoped, the device holds the key: an activity of it the app starts, or one DashX started for the
+  dismissed run, is ended at once, until DashX ends the key, `dismissalHoldSeconds` (30 days when
+  nil) pass or the user signs out. An activity DashX says this device dismissed is ended as it
+  joins. The holds are kept across launches and checked with DashX when the app becomes active
+  and when the identity changes.
+- **`DashXLiveNotifications.isDismissed(notificationKey:)`** answers, synchronously, whether the
+  key is held, or its latest card was dismissed and none has started since.
+- **`DashXLiveNotifications.isHeld(notificationKey:)`** answers whether a `.key` dismissal holds
+  the key, so an app can skip requesting an activity the SDK would end at once.
+- **`DashXLiveNotifications.dismissals()`** streams each card the user dismisses, as a
+  `DashXLiveNotificationDismissal` with its `notificationKey` and `liveNotificationId`, to any
+  number of subscribers.
+
 ## [1.9.0] — 2026-12-12
 
 ### Added
