@@ -4,6 +4,8 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-12-21
+
 ### Added
 
 - **A dismissal can hide every run of a Live Notification key.**

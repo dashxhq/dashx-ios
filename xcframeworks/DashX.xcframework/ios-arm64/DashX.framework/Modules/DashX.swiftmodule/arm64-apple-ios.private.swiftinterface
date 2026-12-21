@@ -393,8 +393,12 @@ public protocol DashXConnectionStateListener : AnyObject {
 }
 @available(iOS 16.1, *)
 public enum DashXLiveNotifications {
-  public static func register<Attributes>(_ type: Attributes.Type, notificationType: Swift.String = String(describing: Attributes.self), notificationKey: Swift.KeyPath<Attributes, Swift.String>) where Attributes : ActivityKit.ActivityAttributes
-  public static func track<Attributes>(notificationKey: Swift.String, activity: ActivityKit.Activity<Attributes>, notificationType: Swift.String = String(describing: Attributes.self)) where Attributes : ActivityKit.ActivityAttributes
+  public static func register<Attributes>(_ type: Attributes.Type, notificationType: Swift.String = String(describing: Attributes.self), notificationKey: Swift.KeyPath<Attributes, Swift.String>, dismissalScope: DashX.DashXLiveNotificationDismissalScope = .run, dismissalHoldSeconds: Swift.Int? = nil) where Attributes : ActivityKit.ActivityAttributes
+  public static func track<Attributes>(notificationKey: Swift.String, activity: ActivityKit.Activity<Attributes>, notificationType: Swift.String = String(describing: Attributes.self), dismissalScope: DashX.DashXLiveNotificationDismissalScope = .run, dismissalHoldSeconds: Swift.Int? = nil) where Attributes : ActivityKit.ActivityAttributes
+  public static func isHeld(notificationKey: Swift.String) -> Swift.Bool
+  public static func isDismissed(notificationKey: Swift.String) -> Swift.Bool
+  public static func end<Attributes>(_ activity: ActivityKit.Activity<Attributes>, state: Attributes.ContentState? = nil, dismissalPolicy: ActivityKit.ActivityUIDismissalPolicy = .default) async where Attributes : ActivityKit.ActivityAttributes
+  public static func dismissals() -> _Concurrency.AsyncStream<DashX.DashXLiveNotificationDismissal>
 }
 @_hasMissingDesignatedInitializers public class DashXLog {
   public enum LogLevel : Swift.Int {
@@ -524,6 +528,21 @@ final public class DashXAsyncTokenProvider : DashX.DashXTokenProvider {
   final public func loadToken(forceRefresh: Swift.Bool, callback: any DashX.DashXTokenCallback)
   @objc deinit
 }
+public enum DashXLiveNotificationDismissalScope : Swift.Sendable, Swift.Equatable {
+  case run
+  case key
+  public static func == (a: DashX.DashXLiveNotificationDismissalScope, b: DashX.DashXLiveNotificationDismissalScope) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public struct DashXLiveNotificationDismissal : Swift.Sendable, Swift.Equatable {
+  public let notificationKey: Swift.String
+  public let liveNotificationId: Swift.String?
+  public init(notificationKey: Swift.String, liveNotificationId: Swift.String?)
+  public static func == (a: DashX.DashXLiveNotificationDismissal, b: DashX.DashXLiveNotificationDismissal) -> Swift.Bool
+}
 public enum MessageTrackingEvent {
   case delivered
   case dismissed
@@ -604,5 +623,6 @@ extension DashX.DashXLog.LogLevel : Swift.RawRepresentable {}
 extension DashX.DashXNotificationData.CodingKeys : Swift.Equatable {}
 extension DashX.DashXNotificationData.CodingKeys : Swift.Hashable {}
 extension DashX.DashXNotificationData.CodingKeys : Swift.RawRepresentable {}
+extension DashX.DashXLiveNotificationDismissalScope : Swift.Hashable {}
 extension DashX.MessageTrackingEvent : Swift.Equatable {}
 extension DashX.MessageTrackingEvent : Swift.Hashable {}
