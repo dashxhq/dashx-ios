@@ -48,11 +48,11 @@ Full setup, configuration, push notifications (including Notification Service Ex
 CocoaPods consumers pull a prebuilt XCFramework — source compilation (and any downstream Apollo module surprises) happens on our Mac at release time, not on consumers' machines. The pod is **not** published to the CocoaPods trunk; reference it from git by tag:
 
 ```ruby
-pod 'DashX/SDK', :git => 'https://github.com/dashxhq/dashx-ios.git', :tag => '1.9.0'
+pod 'DashX/SDK', :git => 'https://github.com/dashxhq/dashx-ios.git', :tag => '1.10.0'
 # For the Notification Service Extension target:
-pod 'DashX/NotificationServiceExtension', :git => 'https://github.com/dashxhq/dashx-ios.git', :tag => '1.9.0'
+pod 'DashX/NotificationServiceExtension', :git => 'https://github.com/dashxhq/dashx-ios.git', :tag => '1.10.0'
 # For Live Notifications, in both the app and the widget extension targets:
-pod 'DashX/WidgetAttributes', :git => 'https://github.com/dashxhq/dashx-ios.git', :tag => '1.9.0'
+pod 'DashX/WidgetAttributes', :git => 'https://github.com/dashxhq/dashx-ios.git', :tag => '1.10.0'
 ```
 
 Apollo is statically baked into `DashX.xcframework`; no separate `Apollo` pod dependency is declared.

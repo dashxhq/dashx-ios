@@ -715,6 +715,39 @@
       },
       {
         "kind": "Import",
+        "name": "ApolloAPI",
+        "printedName": "ApolloAPI",
+        "declKind": "Import",
+        "moduleName": "DashX",
+        "declAttributes": [
+          "ImplementationOnly",
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "ApolloAPI",
+        "printedName": "ApolloAPI",
+        "declKind": "Import",
+        "moduleName": "DashX",
+        "declAttributes": [
+          "ImplementationOnly",
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "ApolloAPI",
+        "printedName": "ApolloAPI",
+        "declKind": "Import",
+        "moduleName": "DashX",
+        "declAttributes": [
+          "ImplementationOnly",
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
         "name": "Foundation",
         "printedName": "Foundation",
         "declKind": "Import",
@@ -14899,7 +14932,7 @@
           {
             "kind": "Function",
             "name": "register",
-            "printedName": "register(_:notificationType:notificationKey:)",
+            "printedName": "register(_:notificationType:notificationKey:dismissalScope:dismissalHoldSeconds:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -14943,11 +14976,33 @@
                   }
                 ],
                 "usr": "s:s7KeyPathC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveNotificationDismissalScope",
+                "printedName": "DashX.DashXLiveNotificationDismissalScope",
+                "hasDefaultArg": true,
+                "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.Int?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
               }
             ],
             "declKind": "Func",
-            "usr": "s:5DashX0A18XLiveNotificationsO8register_16notificationType0E3Keyyxm_SSs0G4PathCyxSSGt11ActivityKit0I10AttributesRzlFZ",
-            "mangledName": "$s5DashX0A18XLiveNotificationsO8register_16notificationType0E3Keyyxm_SSs0G4PathCyxSSGt11ActivityKit0I10AttributesRzlFZ",
+            "usr": "s:5DashX0A18XLiveNotificationsO8register_16notificationType0E3Key14dismissalScope0H11HoldSecondsyxm_SSs0G4PathCyxSSGAA0ab21NotificationDismissalI0OSiSgt11ActivityKit0O10AttributesRzlFZ",
+            "mangledName": "$s5DashX0A18XLiveNotificationsO8register_16notificationType0E3Key14dismissalScope0H11HoldSecondsyxm_SSs0G4PathCyxSSGAA0ab21NotificationDismissalI0OSiSgt11ActivityKit0O10AttributesRzlFZ",
             "moduleName": "DashX",
             "genericSig": "<τ_0_0 where τ_0_0 : ActivityKit.ActivityAttributes>",
             "sugared_genericSig": "<Attributes where Attributes : ActivityKit.ActivityAttributes>",
@@ -14961,7 +15016,7 @@
           {
             "kind": "Function",
             "name": "track",
-            "printedName": "track(notificationKey:activity:notificationType:)",
+            "printedName": "track(notificationKey:activity:notificationType:dismissalScope:dismissalHoldSeconds:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -14993,14 +15048,183 @@
                 "printedName": "Swift.String",
                 "hasDefaultArg": true,
                 "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveNotificationDismissalScope",
+                "printedName": "DashX.DashXLiveNotificationDismissalScope",
+                "hasDefaultArg": true,
+                "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.Int?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
               }
             ],
             "declKind": "Func",
-            "usr": "s:5DashX0A18XLiveNotificationsO5track15notificationKey8activity0E4TypeySS_11ActivityKit0I0CyxGSStAH0I10AttributesRzlFZ",
-            "mangledName": "$s5DashX0A18XLiveNotificationsO5track15notificationKey8activity0E4TypeySS_11ActivityKit0I0CyxGSStAH0I10AttributesRzlFZ",
+            "usr": "s:5DashX0A18XLiveNotificationsO5track15notificationKey8activity0E4Type14dismissalScope0I11HoldSecondsySS_11ActivityKit0M0CyxGSSAA0ab21NotificationDismissalJ0OSiSgtAJ0M10AttributesRzlFZ",
+            "mangledName": "$s5DashX0A18XLiveNotificationsO5track15notificationKey8activity0E4Type14dismissalScope0I11HoldSecondsySS_11ActivityKit0M0CyxGSSAA0ab21NotificationDismissalJ0OSiSgtAJ0M10AttributesRzlFZ",
             "moduleName": "DashX",
             "genericSig": "<τ_0_0 where τ_0_0 : ActivityKit.ActivityAttributes>",
             "sugared_genericSig": "<Attributes where Attributes : ActivityKit.ActivityAttributes>",
+            "static": true,
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "isHeld",
+            "printedName": "isHeld(notificationKey:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A18XLiveNotificationsO6isHeld15notificationKeySbSS_tFZ",
+            "mangledName": "$s5DashX0A18XLiveNotificationsO6isHeld15notificationKeySbSS_tFZ",
+            "moduleName": "DashX",
+            "static": true,
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "isDismissed",
+            "printedName": "isDismissed(notificationKey:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A18XLiveNotificationsO11isDismissed15notificationKeySbSS_tFZ",
+            "mangledName": "$s5DashX0A18XLiveNotificationsO11isDismissed15notificationKeySbSS_tFZ",
+            "moduleName": "DashX",
+            "static": true,
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "end",
+            "printedName": "end(_:state:dismissalPolicy:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Activity",
+                "printedName": "ActivityKit.Activity<τ_0_0>",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "GenericTypeParam",
+                    "printedName": "τ_0_0"
+                  }
+                ],
+                "usr": "s:11ActivityKit0A0C"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "τ_0_0.ContentState?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DependentMember",
+                    "printedName": "τ_0_0.ContentState"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ActivityUIDismissalPolicy",
+                "printedName": "ActivityKit.ActivityUIDismissalPolicy",
+                "hasDefaultArg": true,
+                "usr": "s:11ActivityKit0A17UIDismissalPolicyV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A18XLiveNotificationsO3end_5state15dismissalPolicyy11ActivityKit0H0CyxG_12ContentStateQzSgAG0h11UIDismissalG0VtYaAG0H10AttributesRzlFZ",
+            "mangledName": "$s5DashX0A18XLiveNotificationsO3end_5state15dismissalPolicyy11ActivityKit0H0CyxG_12ContentStateQzSgAG0h11UIDismissalG0VtYaAG0H10AttributesRzlFZ",
+            "moduleName": "DashX",
+            "genericSig": "<τ_0_0 where τ_0_0 : ActivityKit.ActivityAttributes>",
+            "sugared_genericSig": "<Attributes where Attributes : ActivityKit.ActivityAttributes>",
+            "static": true,
+            "declAttributes": [
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "dismissals",
+            "printedName": "dismissals()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "AsyncStream",
+                "printedName": "_Concurrency.AsyncStream<DashX.DashXLiveNotificationDismissal>",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXLiveNotificationDismissal",
+                    "printedName": "DashX.DashXLiveNotificationDismissal",
+                    "usr": "s:5DashX0A26XLiveNotificationDismissalV"
+                  }
+                ],
+                "usr": "s:ScS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A18XLiveNotificationsO10dismissalsScSyAA0aB21NotificationDismissalVGyFZ",
+            "mangledName": "$s5DashX0A18XLiveNotificationsO10dismissalsScSyAA0aB21NotificationDismissalVGyFZ",
+            "moduleName": "DashX",
             "static": true,
             "declAttributes": [
               "AccessControl",
@@ -19271,6 +19495,500 @@
         "printedName": "Foundation",
         "declKind": "Import",
         "moduleName": "DashX"
+      },
+      {
+        "kind": "Import",
+        "name": "ApolloAPI",
+        "printedName": "ApolloAPI",
+        "declKind": "Import",
+        "moduleName": "DashX",
+        "declAttributes": [
+          "ImplementationOnly",
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "ApolloAPI",
+        "printedName": "ApolloAPI",
+        "declKind": "Import",
+        "moduleName": "DashX",
+        "declAttributes": [
+          "ImplementationOnly",
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "DashX"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "DashXLiveNotificationDismissalScope",
+        "printedName": "DashXLiveNotificationDismissalScope",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "run",
+            "printedName": "run",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(DashX.DashXLiveNotificationDismissalScope.Type) -> DashX.DashXLiveNotificationDismissalScope",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXLiveNotificationDismissalScope",
+                    "printedName": "DashX.DashXLiveNotificationDismissalScope",
+                    "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "DashX.DashXLiveNotificationDismissalScope.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXLiveNotificationDismissalScope",
+                        "printedName": "DashX.DashXLiveNotificationDismissalScope",
+                        "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO3runyA2CmF",
+            "mangledName": "$s5DashX0A31XLiveNotificationDismissalScopeO3runyA2CmF",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "RawDocComment"
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "key",
+            "printedName": "key",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(DashX.DashXLiveNotificationDismissalScope.Type) -> DashX.DashXLiveNotificationDismissalScope",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DashXLiveNotificationDismissalScope",
+                    "printedName": "DashX.DashXLiveNotificationDismissalScope",
+                    "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "DashX.DashXLiveNotificationDismissalScope.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "DashXLiveNotificationDismissalScope",
+                        "printedName": "DashX.DashXLiveNotificationDismissalScope",
+                        "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO3keyyA2CmF",
+            "mangledName": "$s5DashX0A31XLiveNotificationDismissalScopeO3keyyA2CmF",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "RawDocComment"
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "hashValue",
+            "printedName": "hashValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO9hashValueSivp",
+            "mangledName": "$s5DashX0A31XLiveNotificationDismissalScopeO9hashValueSivp",
+            "moduleName": "DashX",
+            "implicit": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO9hashValueSivg",
+                "mangledName": "$s5DashX0A31XLiveNotificationDismissalScopeO9hashValueSivg",
+                "moduleName": "DashX",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Function",
+            "name": "hash",
+            "printedName": "hash(into:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Hasher",
+                "printedName": "Swift.Hasher",
+                "paramValueOwnership": "InOut",
+                "usr": "s:s6HasherV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO4hash4intoys6HasherVz_tF",
+            "mangledName": "$s5DashX0A31XLiveNotificationDismissalScopeO4hash4intoys6HasherVz_tF",
+            "moduleName": "DashX",
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "==",
+            "printedName": "==(_:_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveNotificationDismissalScope",
+                "printedName": "DashX.DashXLiveNotificationDismissalScope",
+                "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveNotificationDismissalScope",
+                "printedName": "DashX.DashXLiveNotificationDismissalScope",
+                "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO2eeoiySbAC_ACtFZ",
+            "mangledName": "$s5DashX0A31XLiveNotificationDismissalScopeO2eeoiySbAC_ACtFZ",
+            "moduleName": "DashX",
+            "static": true,
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Enum",
+        "usr": "s:5DashX0A31XLiveNotificationDismissalScopeO",
+        "mangledName": "$s5DashX0A31XLiveNotificationDismissalScopeO",
+        "moduleName": "DashX",
+        "declAttributes": [
+          "AccessControl",
+          "RawDocComment"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "DashXLiveNotificationDismissal",
+        "printedName": "DashXLiveNotificationDismissal",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "notificationKey",
+            "printedName": "notificationKey",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A26XLiveNotificationDismissalV15notificationKeySSvp",
+            "mangledName": "$s5DashX0A26XLiveNotificationDismissalV15notificationKeySSvp",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A26XLiveNotificationDismissalV15notificationKeySSvg",
+                "mangledName": "$s5DashX0A26XLiveNotificationDismissalV15notificationKeySSvg",
+                "moduleName": "DashX",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "liveNotificationId",
+            "printedName": "liveNotificationId",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:5DashX0A26XLiveNotificationDismissalV04liveC2IdSSSgvp",
+            "mangledName": "$s5DashX0A26XLiveNotificationDismissalV04liveC2IdSSSgvp",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.String?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:5DashX0A26XLiveNotificationDismissalV04liveC2IdSSSgvg",
+                "mangledName": "$s5DashX0A26XLiveNotificationDismissalV04liveC2IdSSSgvg",
+                "moduleName": "DashX",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(notificationKey:liveNotificationId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveNotificationDismissal",
+                "printedName": "DashX.DashXLiveNotificationDismissal",
+                "usr": "s:5DashX0A26XLiveNotificationDismissalV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:5DashX0A26XLiveNotificationDismissalV15notificationKey04liveC2IdACSS_SSSgtcfc",
+            "mangledName": "$s5DashX0A26XLiveNotificationDismissalV15notificationKey04liveC2IdACSS_SSSgtcfc",
+            "moduleName": "DashX",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Function",
+            "name": "==",
+            "printedName": "==(_:_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveNotificationDismissal",
+                "printedName": "DashX.DashXLiveNotificationDismissal",
+                "usr": "s:5DashX0A26XLiveNotificationDismissalV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DashXLiveNotificationDismissal",
+                "printedName": "DashX.DashXLiveNotificationDismissal",
+                "usr": "s:5DashX0A26XLiveNotificationDismissalV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:5DashX0A26XLiveNotificationDismissalV2eeoiySbAC_ACtFZ",
+            "mangledName": "$s5DashX0A26XLiveNotificationDismissalV2eeoiySbAC_ACtFZ",
+            "moduleName": "DashX",
+            "static": true,
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Struct",
+        "usr": "s:5DashX0A26XLiveNotificationDismissalV",
+        "mangledName": "$s5DashX0A26XLiveNotificationDismissalV",
+        "moduleName": "DashX",
+        "declAttributes": [
+          "AccessControl",
+          "RawDocComment"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          }
+        ]
       },
       {
         "kind": "Import",
@@ -24279,6 +24997,34 @@
       "value": "true"
     },
     {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Queries\/CheckLiveNotificationDismissalsQuery.graphql.swift",
+      "kind": "StringLiteral",
+      "offset": 242,
+      "length": 33,
+      "value": "\"CheckLiveNotificationDismissals\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Queries\/CheckLiveNotificationDismissalsQuery.graphql.swift",
+      "kind": "StringLiteral",
+      "offset": 380,
+      "length": 206,
+      "value": "\"query CheckLiveNotificationDismissals($input: CheckLiveNotificationDismissalsInput!) { checkLiveNotificationDismissals(input: $input) { __typename dismissals { __typename notificationKey heldUntil } } }\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/CheckLiveNotificationDismissalsResponse.graphql.swift",
+      "kind": "StringLiteral",
+      "offset": 237,
+      "length": 41,
+      "value": "\"CheckLiveNotificationDismissalsResponse\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/CheckLiveNotificationDismissalsResponse.graphql.swift",
+      "kind": "Array",
+      "offset": 307,
+      "length": 2,
+      "value": "[]"
+    },
+    {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
       "offset": 349,
@@ -24296,300 +25042,300 @@
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
       "offset": 759,
-      "length": 7,
-      "value": "\"1.9.0\""
+      "length": 8,
+      "value": "\"1.10.0\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 824,
+      "offset": 825,
       "length": 29,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 840,
+      "offset": 841,
       "length": 1,
       "value": "\".account_uid\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 921,
+      "offset": 922,
       "length": 39,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 937,
+      "offset": 938,
       "length": 1,
       "value": "\".account_anonymous_uid\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1021,
+      "offset": 1022,
       "length": 32,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1037,
+      "offset": 1038,
       "length": 1,
       "value": "\".identity_token\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1110,
+      "offset": 1111,
       "length": 28,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1126,
+      "offset": 1127,
       "length": 1,
       "value": "\".apns_token\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1194,
+      "offset": 1195,
       "length": 27,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1210,
+      "offset": 1211,
       "length": 1,
       "value": "\".fcm_token\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1294,
+      "offset": 1295,
       "length": 44,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1310,
+      "offset": 1311,
       "length": 1,
       "value": "\".subscribed_library_version\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1614,
+      "offset": 1615,
       "length": 44,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1630,
+      "offset": 1631,
       "length": 1,
       "value": "\".subscribed_ad_info_version\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1710,
+      "offset": 1711,
       "length": 23,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1726,
+      "offset": 1727,
       "length": 1,
       "value": "\".build\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1787,
+      "offset": 1788,
       "length": 25,
       "value": "\"\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1803,
+      "offset": 1804,
       "length": 1,
       "value": "\".version\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1866,
+      "offset": 1867,
       "length": 23,
       "value": "\"Application Installed\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 1941,
+      "offset": 1942,
       "length": 21,
       "value": "\"Application Updated\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2013,
+      "offset": 2014,
       "length": 20,
       "value": "\"Application Opened\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2090,
+      "offset": 2091,
       "length": 26,
       "value": "\"Application Backgrounded\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2168,
+      "offset": 2169,
       "length": 21,
       "value": "\"Application Crashed\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2247,
+      "offset": 2248,
       "length": 9,
       "value": "\"$screen\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2399,
+      "offset": 2400,
       "length": 18,
       "value": "\"Deep Link Opened\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2584,
+      "offset": 2585,
       "length": 26,
       "value": "\"Push Notification Tapped\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2648,
+      "offset": 2649,
       "length": 14,
       "value": "\"Content-Type\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2715,
+      "offset": 2716,
       "length": 23,
       "value": "\"x-goog-meta-origin-id\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2791,
+      "offset": 2792,
       "length": 7,
       "value": "\"dashx\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2862,
+      "offset": 2863,
       "length": 20,
       "value": "\"DASHX_NOTIFICATION\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2943,
+      "offset": 2944,
       "length": 5,
       "value": "\"uid\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 2987,
+      "offset": 2988,
       "length": 14,
       "value": "\"anonymousUid\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 3032,
+      "offset": 3033,
       "length": 7,
       "value": "\"email\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 3070,
+      "offset": 3071,
       "length": 7,
       "value": "\"phone\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 3107,
+      "offset": 3108,
       "length": 6,
       "value": "\"name\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 3149,
+      "offset": 3150,
       "length": 11,
       "value": "\"firstName\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 3195,
+      "offset": 3196,
       "length": 10,
       "value": "\"lastName\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 3257,
+      "offset": 3258,
       "length": 5,
       "value": "\"GET\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 3279,
+      "offset": 3280,
       "length": 6,
       "value": "\"POST\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 3301,
+      "offset": 3302,
       "length": 5,
       "value": "\"PUT\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 3324,
+      "offset": 3325,
       "length": 7,
       "value": "\"PATCH\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/Constants.swift",
       "kind": "StringLiteral",
-      "offset": 3350,
+      "offset": 3351,
       "length": 8,
       "value": "\"DELETE\""
     },
@@ -25247,56 +25993,56 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "Array",
-      "offset": 6940,
+      "offset": 10174,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "BooleanLiteral",
-      "offset": 6973,
+      "offset": 10207,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "IntegerLiteral",
-      "offset": 7491,
+      "offset": 10725,
       "length": 14,
       "value": "10000000000"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "Array",
-      "offset": 7657,
+      "offset": 10891,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "StringLiteral",
-      "offset": 8025,
+      "offset": 11259,
       "length": 43,
       "value": "\"com.dashx.liveNotifications.signOutRecord\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "Array",
-      "offset": 8267,
+      "offset": 11501,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "StringLiteral",
-      "offset": 8412,
+      "offset": 11646,
       "length": 30,
       "value": "\"dashx.liveNotifications.used\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/DashXLiveNotifications.swift",
       "kind": "StringLiteral",
-      "offset": 12610,
+      "offset": 16398,
       "length": 48,
       "value": "\"dashx.liveNotifications.typesEndedSinceSignOut\""
     },
@@ -25651,6 +26397,104 @@
       "value": "\"mutation IdentifyAccount($input: IdentifyAccountInput!) { identifyAccount(input: $input) { __typename id } }\""
     },
     {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/LiveNotificationDismissalHold.graphql.swift",
+      "kind": "StringLiteral",
+      "offset": 227,
+      "length": 31,
+      "value": "\"LiveNotificationDismissalHold\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/LiveNotificationDismissalHold.graphql.swift",
+      "kind": "Array",
+      "offset": 287,
+      "length": 2,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationDismissalScope.graphql.swift",
+      "kind": "StringLiteral",
+      "offset": 215,
+      "length": 5,
+      "value": "\"RUN\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationDismissalScope.graphql.swift",
+      "kind": "StringLiteral",
+      "offset": 236,
+      "length": 5,
+      "value": "\"KEY\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationDismissalStore.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1008,
+      "length": 9,
+      "value": "2592000"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationDismissalStore.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2468,
+      "length": 1,
+      "value": "7"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationDismissalStore.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2472,
+      "length": 2,
+      "value": "24"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationDismissalStore.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2477,
+      "length": 2,
+      "value": "60"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationDismissalStore.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2482,
+      "length": 2,
+      "value": "60"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationDismissalStore.swift",
+      "kind": "Dictionary",
+      "offset": 2719,
+      "length": 3,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationDismissalStore.swift",
+      "kind": "Dictionary",
+      "offset": 2771,
+      "length": 3,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationDismissalStore.swift",
+      "kind": "StringLiteral",
+      "offset": 3154,
+      "length": 40,
+      "value": "\"com.dashx.liveNotifications.dismissals\""
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationDismissalStore.swift",
+      "kind": "Dictionary",
+      "offset": 3326,
+      "length": 3,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationDismissalStore.swift",
+      "kind": "StringLiteral",
+      "offset": 3414,
+      "length": 36,
+      "value": "\"dashx.liveNotifications.dismissals\""
+    },
+    {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Enums\/LiveNotificationEventKind.graphql.swift",
       "kind": "StringLiteral",
       "offset": 214,
@@ -25716,77 +26560,133 @@
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 6412,
+      "offset": 3133,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
+      "kind": "BooleanLiteral",
+      "offset": 5840,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
+      "kind": "BooleanLiteral",
+      "offset": 7396,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
+      "kind": "BooleanLiteral",
+      "offset": 7865,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "IntegerLiteral",
-      "offset": 7354,
+      "offset": 9006,
       "length": 1,
       "value": "5"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "IntegerLiteral",
-      "offset": 7436,
+      "offset": 9048,
+      "length": 3,
+      "value": "100"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
+      "kind": "IntegerLiteral",
+      "offset": 9132,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "Dictionary",
-      "offset": 7493,
+      "offset": 9189,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "Dictionary",
-      "offset": 7548,
+      "offset": 9244,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "Dictionary",
-      "offset": 7608,
+      "offset": 9304,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "Array",
-      "offset": 7660,
+      "offset": 9356,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
+      "kind": "Array",
+      "offset": 9474,
+      "length": 2,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
+      "kind": "Dictionary",
+      "offset": 9569,
+      "length": 3,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 7923,
+      "offset": 9833,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 8132,
+      "offset": 10042,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "BooleanLiteral",
-      "offset": 8166,
+      "offset": 10076,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
+      "kind": "BooleanLiteral",
+      "offset": 10152,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
+      "kind": "BooleanLiteral",
+      "offset": 10186,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/LiveNotifications\/LiveNotificationRegistry.swift",
       "kind": "IntegerLiteral",
-      "offset": 8526,
+      "offset": 10504,
       "length": 2,
       "value": "30"
     },
@@ -26543,8 +27443,8 @@
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Operations\/Mutations\/UpsertLiveNotificationSubscriptionMutation.graphql.swift",
       "kind": "StringLiteral",
       "offset": 392,
-      "length": 193,
-      "value": "\"mutation UpsertLiveNotificationSubscription($input: UpsertLiveNotificationSubscriptionInput!) { upsertLiveNotificationSubscription(input: $input) { __typename success liveNotificationId } }\""
+      "length": 249,
+      "value": "\"mutation UpsertLiveNotificationSubscription($input: UpsertLiveNotificationSubscriptionInput!) { upsertLiveNotificationSubscription(input: $input) { __typename success liveNotificationId dismissed dismissalScope dismissalHoldSeconds heldUntil } }\""
     },
     {
       "filePath": "\/Users\/gulshan\/Work\/dashx-ios\/Sources\/DashX\/GraphQL\/Schema\/Objects\/UpsertLiveNotificationSubscriptionResponse.graphql.swift",

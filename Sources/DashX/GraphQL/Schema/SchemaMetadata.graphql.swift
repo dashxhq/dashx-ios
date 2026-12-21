@@ -35,8 +35,10 @@ extension DashXGql {
       case "ChatConversationContext": return DashXGql.Objects.ChatConversationContext
       case "ChatConversationSummary": return DashXGql.Objects.ChatConversationSummary
       case "ChatConversationTopic": return DashXGql.Objects.ChatConversationTopic
+      case "CheckLiveNotificationDismissalsResponse": return DashXGql.Objects.CheckLiveNotificationDismissalsResponse
       case "Contact": return DashXGql.Objects.Contact
       case "FetchStoredPreferencesResponse": return DashXGql.Objects.FetchStoredPreferencesResponse
+      case "LiveNotificationDismissalHold": return DashXGql.Objects.LiveNotificationDismissalHold
       case "MarkInAppChatConversationReadResponse": return DashXGql.Objects.MarkInAppChatConversationReadResponse
       case "Message": return DashXGql.Objects.Message
       case "Mutation": return DashXGql.Objects.Mutation

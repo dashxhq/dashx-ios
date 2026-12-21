@@ -24,8 +24,9 @@ struct ApolloLiveNotificationTransport: LiveNotificationTransport {
         ), context: context)?.registerLiveNotificationPushToStartToken.accountUid
     }
 
-    func upsertSubscription(_ upsert: LiveNotificationSubscriptionUpsert) async throws -> String? {
-        try await perform(DashXGql.UpsertLiveNotificationSubscriptionMutation(
+    func upsertSubscription(_ upsert: LiveNotificationSubscriptionUpsert) async throws -> LiveNotificationJoin? {
+        let requestsKeyScope = upsert.dismissal.scope == .key
+        let answer = try await perform(DashXGql.UpsertLiveNotificationSubscriptionMutation(
             input: DashXGql.UpsertLiveNotificationSubscriptionInput(
                 accountUid: upsert.accountUid.map { .some($0) } ?? .null,
                 notificationKey: upsert.notificationKey,
@@ -36,9 +37,20 @@ struct ApolloLiveNotificationTransport: LiveNotificationTransport {
                 appIdentifier: upsert.device.appIdentifier,
                 updateToken: upsert.updateToken.map { .some($0) } ?? .null,
                 attributes: Self.jsonObject(upsert.attributes),
-                state: Self.jsonObject(upsert.state)
+                state: Self.jsonObject(upsert.state),
+                dismissalScope: requestsKeyScope ? .some(GraphQLEnum(DashXGql.LiveNotificationDismissalScope.key)) : .none,
+                dismissalHoldSeconds: upsert.dismissal.holdSeconds.map { .some($0) } ?? .none
             )
-        ))?.upsertLiveNotificationSubscription.liveNotificationId
+        ))?.upsertLiveNotificationSubscription
+        guard let answer else { return nil }
+        return LiveNotificationJoin(
+            liveNotificationId: answer.liveNotificationId,
+            dismissed: answer.dismissed,
+            dismissal: answer.dismissalScope == .key
+                ? LiveNotificationDismissalSettings(scope: .key, holdSeconds: answer.dismissalHoldSeconds)
+                : LiveNotificationDismissalSettings(),
+            heldUntil: answer.heldUntil.flatMap(Self.date(fromTimestamp:))
+        )
     }
 
     func trackEvent(_ event: LiveNotificationDeviceEvent) async throws {
@@ -57,6 +69,31 @@ struct ApolloLiveNotificationTransport: LiveNotificationTransport {
                 kind: GraphQLEnum(kind)
             )
         ))
+    }
+
+    func checkDismissals(_ check: LiveNotificationDismissalCheck) async throws -> [String: Date] {
+        let answer = try await fetch(DashXGql.CheckLiveNotificationDismissalsQuery(
+            input: DashXGql.CheckLiveNotificationDismissalsInput(
+                accountUid: check.accountUid.map { .some($0) } ?? .null,
+                platform: GraphQLEnum(DashXGql.LiveNotificationSubscriptionPlatform.ios),
+                deviceUid: check.device.deviceUid,
+                notificationKeys: check.notificationKeys
+            )
+        ))
+        var holds: [String: Date] = [:]
+        for dismissal in answer?.checkLiveNotificationDismissals.dismissals ?? [] {
+            guard let heldUntil = Self.date(fromTimestamp: dismissal.heldUntil) else { continue }
+            holds[dismissal.notificationKey] = heldUntil
+        }
+        return holds
+    }
+
+    static func date(fromTimestamp timestamp: String) -> Date? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = formatter.date(from: timestamp) { return date }
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.date(from: timestamp)
     }
 
     private static func jsonObject(_ data: Data?) -> GraphQLNullable<DashXGql.JSON> {
@@ -81,17 +118,28 @@ struct ApolloLiveNotificationTransport: LiveNotificationTransport {
     ) async throws -> Mutation.Data? {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Mutation.Data?, Error>) in
             Network.shared.apollo.perform(mutation: mutation, context: context) { result in
-                switch result {
-                case .success(let graphQLResult):
-                    if let errors = graphQLResult.errors, !errors.isEmpty {
-                        continuation.resume(throwing: LiveNotificationSendError(DashXGraphQLErrors(graphQLErrors: errors)))
-                    } else {
-                        continuation.resume(returning: graphQLResult.data)
-                    }
-                case .failure(let error):
-                    continuation.resume(throwing: LiveNotificationSendError.unavailable(error))
-                }
+                continuation.resume(with: Self.data(from: result))
             }
+        }
+    }
+
+    private func fetch<Query: GraphQLQuery>(_ query: Query) async throws -> Query.Data? {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Query.Data?, Error>) in
+            Network.shared.apollo.fetch(query: query, cachePolicy: .fetchIgnoringCacheCompletely) { result in
+                continuation.resume(with: Self.data(from: result))
+            }
+        }
+    }
+
+    private static func data<Data>(from result: Result<GraphQLResult<Data>, Error>) -> Result<Data?, Error> {
+        switch result {
+        case .success(let graphQLResult):
+            if let errors = graphQLResult.errors, !errors.isEmpty {
+                return .failure(LiveNotificationSendError(DashXGraphQLErrors(graphQLErrors: errors)))
+            }
+            return .success(graphQLResult.data)
+        case .failure(let error):
+            return .failure(LiveNotificationSendError.unavailable(error))
         }
     }
 }
