@@ -23,6 +23,15 @@ All notable changes to `dashx-ios` are documented in this file. Format loosely f
 - **`DashXLiveNotifications.dismissals()`** streams each card the user dismisses, as a
   `DashXLiveNotificationDismissal` with its `notificationKey` and `liveNotificationId`, to any
   number of subscribers.
+- **`DashXLiveNotifications.end(_:state:dismissalPolicy:)`** ends an activity from the app. Use it
+  instead of `Activity.end`.
+
+### Fixed
+
+- **A card the app ends at once is no longer reported as dismissed by the user.** ActivityKit
+  reports an activity ended with `.immediate` exactly as one the user swiped away, so the SDK
+  reported it as a dismissal, DashX stopped updating the run on that device, and a `.key`-scoped
+  run held its key. An end through `DashXLiveNotifications.end` is told apart.
 
 ## [1.9.0] — 2026-12-12
 

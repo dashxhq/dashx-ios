@@ -196,6 +196,8 @@ actor LiveNotificationRegistry {
         var dismissalRequest: LiveNotificationDismissalSettings
         /// The run's, once DashX answers a join.
         var runDismissal: LiveNotificationDismissalSettings?
+        /// ActivityKit reports a card the app ends at once as dismissed, just as one the user swipes away.
+        var endedByApp = false
     }
 
     /// A dismissal of a card whose run's scope DashX had yet to answer.
@@ -350,6 +352,8 @@ actor LiveNotificationRegistry {
         case .stale:
             activities[activityId]?.phase = phase
             queueEvent(.stale, for: activity, activityId: activityId)
+        case .dismissed where activity.endedByApp:
+            forget(activityId)
         case .dismissed:
             queueEvent(.dismissed, for: activity, activityId: activityId)
             userDismissed(activity, activityId: activityId)
@@ -359,6 +363,10 @@ actor LiveNotificationRegistry {
             forget(activityId)
         }
         await send()
+    }
+
+    func appWillEnd(activityId: String) {
+        activities[activityId]?.endedByApp = true
     }
 
     func identityChanged() async {

@@ -357,6 +357,19 @@ final class LiveNotificationRegistryTests: XCTestCase {
         XCTAssertEqual(stops.count, 2)
     }
 
+    func testACardTheAppEndsAtOnceIsNeitherReportedNorHeldAsDismissed() async {
+        identity.set(uid: "user_42", generation: 0)
+        let stops = StopCounter()
+        _ = await registry.activityStarted(start(token: "aa", run: "run-1"), stopObserving: stops.stop)
+
+        await registry.appWillEnd(activityId: "activity-1")
+        await registry.phaseChanged(activityId: "activity-1", to: .dismissed)
+
+        XCTAssertEqual(transport.calls, [upsert(uid: "user_42", token: "aa", run: "run-1")])
+        XCTAssertEqual(stops.count, 1)
+        XCTAssertFalse(dismissals.isDismissed("order_1"))
+    }
+
     func testACardDashXStartedReportsItsRunSoALateReportReachesThatRun() async {
         identity.set(uid: "user_42", generation: 0)
         _ = await registry.activityStarted(start(token: "aa", run: "run-1"), stopObserving: {})

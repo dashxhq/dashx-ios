@@ -115,6 +115,22 @@ public enum DashXLiveNotifications {
         LiveNotificationRuntime.dismissalStore.isDismissed(notificationKey)
     }
 
+    /// Ends an activity from the app. End activities here rather than with `Activity.end`:
+    /// ActivityKit reports a card ended with `.immediate` exactly as one the user swiped away, and
+    /// only an end through DashX is not reported, and held, as the user's dismissal.
+    public static func end<Attributes: ActivityAttributes>(
+        _ activity: Activity<Attributes>,
+        state: Attributes.ContentState? = nil,
+        dismissalPolicy: ActivityUIDismissalPolicy = .default
+    ) async {
+        await LiveNotificationRuntime.registry.appWillEnd(activityId: activity.id)
+        if #available(iOS 16.2, *) {
+            await activity.end(state.map { ActivityContent(state: $0, staleDate: nil) }, dismissalPolicy: dismissalPolicy)
+        } else {
+            await activity.end(using: state, dismissalPolicy: dismissalPolicy)
+        }
+    }
+
     /// Yields each card the user dismisses on this device, to every subscriber.
     public static func dismissals() -> AsyncStream<DashXLiveNotificationDismissal> {
         LiveNotificationRuntime.dismissalStore.dismissals()
@@ -168,11 +184,7 @@ public enum DashXLiveNotifications {
     }
 
     private static func endImmediately<Attributes>(_ activity: Activity<Attributes>) async {
-        if #available(iOS 16.2, *) {
-            await activity.end(nil, dismissalPolicy: .immediate)
-        } else {
-            await activity.end(using: nil, dismissalPolicy: .immediate)
-        }
+        await end(activity, dismissalPolicy: .immediate)
     }
 
     private static func currentState<Attributes>(of activity: Activity<Attributes>) -> Attributes.ContentState {
