@@ -19,16 +19,23 @@ public enum DashXLiveNotifications {
     ///     sends it as `notificationKey` in the attributes of every activity it starts, beside
     ///     `liveNotificationId`, its run: declare `liveNotificationId: String?` in the attributes so a
     ///     token or dismissal reported after a later run of the key started reaches the right one.
+    ///   - dismissalScope: For a run DashX creates when an activity the app started joins:
+    ///     `.key` keeps every run of the key off this device once the user dismisses one.
+    ///   - dismissalHoldSeconds: How long a `.key` dismissal lasts, from 1 second to 30 days;
+    ///     30 days when nil.
     public static func register<Attributes: ActivityAttributes>(
         _ type: Attributes.Type,
         notificationType: String = String(describing: Attributes.self),
-        notificationKey: KeyPath<Attributes, String>
+        notificationKey: KeyPath<Attributes, String>,
+        dismissalScope: DashXLiveNotificationDismissalScope = .run,
+        dismissalHoldSeconds: Int? = nil
     ) {
         guard LiveNotificationRuntime.claim(notificationType: notificationType) else {
             DashXLog.d(tag: "LiveNotifications", "\(notificationType) is already registered")
             return
         }
         let registry = LiveNotificationRuntime.registry
+        let dismissal = LiveNotificationDismissalSettings(scope: dismissalScope, holdSeconds: dismissalHoldSeconds)
 
         Task {
             // Noted before the sign-out record is read, so a sign-out on either side of the scan's
@@ -46,11 +53,20 @@ public enum DashXLiveNotifications {
                     notificationKey: activity.attributes[keyPath: notificationKey],
                     activity: activity,
                     notificationType: notificationType,
+                    dismissal: dismissal,
+                    choosesDismissal: false,
                     scanSession: scanSession
                 )
             }
             for await activity in Activity<Attributes>.activityUpdates {
-                track(notificationKey: activity.attributes[keyPath: notificationKey], activity: activity, notificationType: notificationType)
+                track(
+                    notificationKey: activity.attributes[keyPath: notificationKey],
+                    activity: activity,
+                    notificationType: notificationType,
+                    dismissal: dismissal,
+                    choosesDismissal: false,
+                    scanSession: nil
+                )
             }
         }
 
@@ -65,19 +81,67 @@ public enum DashXLiveNotifications {
 
     /// Reports one activity to DashX, for apps whose attributes do not hold its key. An activity
     /// this device started is recorded in DashX with its attributes and state, so the server can
-    /// update and end it.
+    /// update and end it. The dismissal settings apply to it over those of its type's
+    /// `register(_:notificationType:notificationKey:dismissalScope:dismissalHoldSeconds:)`.
+    ///
+    /// An activity of a key the user dismissed with `.key` scope is ended at once: check
+    /// `isHeld(notificationKey:)` before requesting one.
     public static func track<Attributes: ActivityAttributes>(
         notificationKey: String,
         activity: Activity<Attributes>,
-        notificationType: String = String(describing: Attributes.self)
+        notificationType: String = String(describing: Attributes.self),
+        dismissalScope: DashXLiveNotificationDismissalScope = .run,
+        dismissalHoldSeconds: Int? = nil
     ) {
-        track(notificationKey: notificationKey, activity: activity, notificationType: notificationType, scanSession: nil)
+        track(
+            notificationKey: notificationKey,
+            activity: activity,
+            notificationType: notificationType,
+            dismissal: LiveNotificationDismissalSettings(scope: dismissalScope, holdSeconds: dismissalHoldSeconds),
+            choosesDismissal: true,
+            scanSession: nil
+        )
+    }
+
+    /// Whether a `.key` dismissal holds the key on this device, so the app should not start an
+    /// activity for it: the SDK ends one that starts anyway.
+    public static func isHeld(notificationKey: String) -> Bool {
+        LiveNotificationRuntime.dismissalStore.activeHold(for: notificationKey) != nil
+    }
+
+    /// Whether the user dismissed the key's Live Notification on this device: while a `.key`
+    /// dismissal holds, or when the key's latest activity was dismissed and none has started since.
+    public static func isDismissed(notificationKey: String) -> Bool {
+        LiveNotificationRuntime.dismissalStore.isDismissed(notificationKey)
+    }
+
+    /// Ends an activity from the app. End activities here rather than with `Activity.end`:
+    /// ActivityKit reports a card ended with `.immediate` exactly as one the user swiped away, and
+    /// only an end through DashX is not reported, and held, as the user's dismissal.
+    public static func end<Attributes: ActivityAttributes>(
+        _ activity: Activity<Attributes>,
+        state: Attributes.ContentState? = nil,
+        dismissalPolicy: ActivityUIDismissalPolicy = .default
+    ) async {
+        await LiveNotificationRuntime.registry.appWillEnd(activityId: activity.id)
+        if #available(iOS 16.2, *) {
+            await activity.end(state.map { ActivityContent(state: $0, staleDate: nil) }, dismissalPolicy: dismissalPolicy)
+        } else {
+            await activity.end(using: state, dismissalPolicy: dismissalPolicy)
+        }
+    }
+
+    /// Yields each card the user dismisses on this device, to every subscriber.
+    public static func dismissals() -> AsyncStream<DashXLiveNotificationDismissal> {
+        LiveNotificationRuntime.dismissalStore.dismissals()
     }
 
     static func track<Attributes: ActivityAttributes>(
         notificationKey: String,
         activity: Activity<Attributes>,
         notificationType: String,
+        dismissal: LiveNotificationDismissalSettings,
+        choosesDismissal: Bool,
         scanSession: LiveNotificationScanSession?
     ) {
         let registry = LiveNotificationRuntime.registry
@@ -90,7 +154,9 @@ public enum DashXLiveNotifications {
             updateToken: activity.pushToken?.hexEncoded,
             attributes: try? encoder.encode(activity.attributes),
             state: try? encoder.encode(currentState(of: activity)),
-            scanSession: scanSession
+            scanSession: scanSession,
+            dismissal: dismissal,
+            choosesDismissal: choosesDismissal
         )
 
         Task {
@@ -118,11 +184,7 @@ public enum DashXLiveNotifications {
     }
 
     private static func endImmediately<Attributes>(_ activity: Activity<Attributes>) async {
-        if #available(iOS 16.2, *) {
-            await activity.end(nil, dismissalPolicy: .immediate)
-        } else {
-            await activity.end(using: nil, dismissalPolicy: .immediate)
-        }
+        await end(activity, dismissalPolicy: .immediate)
     }
 
     private static func currentState<Attributes>(of activity: Activity<Attributes>) -> Attributes.ContentState {
@@ -195,6 +257,8 @@ enum LiveNotificationRuntime {
     /// Set once the app connects Live Notifications, so a sign-out in a later launch knows to retire them.
     private static let usedKey = "dashx.liveNotifications.used"
 
+    static let dismissalStore = LiveNotificationDismissalStore()
+
     static var registry: LiveNotificationRegistry {
         lock.lock()
         if let existing = _registry {
@@ -204,6 +268,7 @@ enum LiveNotificationRuntime {
         let registry = LiveNotificationRegistry(
             transport: ApolloLiveNotificationTransport(),
             resolveDevice: currentDevice,
+            dismissalStore: dismissalStore,
             currentIdentity: {
                 let account = DashXClient.instance.account
                 return LiveNotificationIdentity(
@@ -219,6 +284,15 @@ enum LiveNotificationRuntime {
         // Outside `lock`: the write posts UserDefaults' change notification synchronously, and an
         // observer that updates the identity reaches `stateDidChange`, which takes it.
         UserDefaults.standard.set(true, forKey: usedKey)
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: nil
+        ) { _ in
+            lock.lock()
+            let current = _registry
+            lock.unlock()
+            guard let current else { return }
+            Task { await current.appBecameActive() }
+        }
         return registry
     }
 
@@ -237,9 +311,11 @@ enum LiveNotificationRuntime {
         store: LiveNotificationRetirementStore = UserDefaultsLiveNotificationRetirements(),
         liveNotificationsUsed: Bool = UserDefaults.standard.bool(forKey: usedKey),
         registeredTypes: Set<String>? = nil,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        dismissals: LiveNotificationDismissalStore = dismissalStore
     ) {
         guard liveNotificationsUsed, accountUid != nil || hasIdentityToken else { return }
+        dismissals.clear()
         // A type whose scan has begun ends the cards it finds itself; another type's cards, left on
         // screen by an earlier launch, are ended when its scan begins.
         signOutRecordQueue.async {

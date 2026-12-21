@@ -48,6 +48,7 @@
 		3E1F56F70762930738A19850 /* CampaignSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EC5E73BD272829414B31D9D /* CampaignSession.swift */; };
 		3FB64BA414E5243AF5B78FD8 /* SmokeHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F33AB789FB4E213C60674A /* SmokeHost.swift */; };
 		4012E674315C4E62BAC86707 /* FetchInAppChatConversationsQuery.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98C8A4FDDE81282CEE8F6D64 /* FetchInAppChatConversationsQuery.graphql.swift */; };
+		4221231AFAF48665342C523C /* LiveNotificationDismissalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 031C1FA38F53E1D3368B6A1F /* LiveNotificationDismissalStore.swift */; };
 		4277CF31FE0B56CC85E7EEA0 /* DashX.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 61E1D214DE07D7230206B1C6 /* DashX.framework */; };
 		430FCCC6B3AFD99885CA2DFF /* DashXLiveNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113BC89357A47C9811D24753 /* DashXLiveNotifications.swift */; };
 		44FA355C4F341BCCDC7145A0 /* ChatConversationSummary.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7779083E397471E7B8D095AA /* ChatConversationSummary.graphql.swift */; };
@@ -59,6 +60,7 @@
 		532EC2D9BF08BB7BB1A55A3B /* TrackEventMutation.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61C2F3A3C628455C709D0DE /* TrackEventMutation.graphql.swift */; };
 		5429538D329B45943163AD11 /* SummarizeInAppChatMessagesResponse.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B6EF2FB40EEF016AFFA10CB /* SummarizeInAppChatMessagesResponse.graphql.swift */; };
 		54ECDD2293C6F30B7F5DEC07 /* SearchRecordsQuery.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 774808CBBDBDB50693030F64 /* SearchRecordsQuery.graphql.swift */; };
+		55E119C227810879B8B872BE /* CheckLiveNotificationDismissalsInput.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47D8F69043FEDA0DEC4558A7 /* CheckLiveNotificationDismissalsInput.graphql.swift */; };
 		56EA16442E6B6AA31098BE5A /* SaveStoredPreferencesResponse.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2063694A9273759F84A0C3ED /* SaveStoredPreferencesResponse.graphql.swift */; };
 		56F8F3BA3C0DD669F890A0E0 /* DashXDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 204A2D14249C25871E9BBBBA /* DashXDataTests.swift */; };
 		5A379A85FE3CC992BBACCD31 /* DashXDefaultActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 289A6276A180F22888D28AD5 /* DashXDefaultActivityAttributes.swift */; };
@@ -72,6 +74,7 @@
 		697CC55A4786C3C446EB288B /* AdvertisingMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF37A7FD8F4CEA4820C01CC9 /* AdvertisingMonitor.swift */; };
 		6A7745BC9F77775D04677D2D /* ModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4969845F44F23610A6B667 /* ModelsTests.swift */; };
 		6F5B3FDB88309D92D0A99D3B /* DashXChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB36D82DAE07CFB8FDEF7FD0 /* DashXChat.swift */; };
+		732AB7FE0A344379EBE813B7 /* CheckLiveNotificationDismissalsResponse.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8305CEFF2FA46B4B10B30EF6 /* CheckLiveNotificationDismissalsResponse.graphql.swift */; };
 		73703E00ED231AB7B30C0C26 /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3370AED59CAAF59E3D77EE8B /* Utils.swift */; };
 		74CE1BE92360A0D4255E370F /* ApolloAPI in Frameworks */ = {isa = PBXBuildFile; productRef = 7ACD41EDD9EF462B03348AEE /* ApolloAPI */; };
 		7A46F169A3F5C7499884E99A /* DashXWidgetAttributes.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C2ECD3C1ABECA258314C823E /* DashXWidgetAttributes.framework */; };
@@ -83,6 +86,7 @@
 		81916F9F8BAF2FAFDC1F90EE /* UpsertLiveNotificationSubscriptionResponse.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50465570D7A4F1FC40096560 /* UpsertLiveNotificationSubscriptionResponse.graphql.swift */; };
 		85D5303AF9C18C8B3C469B18 /* Decimal.swift in Sources */ = {isa = PBXBuildFile; fileRef = C132373BA08A940D481F5EBA /* Decimal.swift */; };
 		86E4D02D097CE71D310A500D /* ChatConversationSummaryFragment.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 764D643E010C8F750126CE74 /* ChatConversationSummaryFragment.graphql.swift */; };
+		86FDBD7EE63556CA2FC49C3F /* LiveNotificationDismissalScope.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C659F6A84266BE20B98F04 /* LiveNotificationDismissalScope.graphql.swift */; };
 		8B06C33C5E4ACF6386A72914 /* UtilsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4EA69FF1D7C8C5E39B5438A /* UtilsTests.swift */; };
 		8DF892DF18906798BCEEDDC0 /* SummarizeInAppChatUnreadQuery.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4054E2218F3AB2F10E38E2DF /* SummarizeInAppChatUnreadQuery.graphql.swift */; };
 		8E25FE302D189062015BBC5F /* UpsertLiveNotificationSubscriptionInput.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0A9730BBE62313CBB3C6B5 /* UpsertLiveNotificationSubscriptionInput.graphql.swift */; };
@@ -99,6 +103,7 @@
 		A1CCFED6D06CC415919CFB60 /* SystemContextOsInput.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = C493552F8F396B4105FD38D2 /* SystemContextOsInput.graphql.swift */; };
 		A280F089AA8EBD338B606923 /* Mutation.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 201875DED5AA8BAAE1B54E7C /* Mutation.graphql.swift */; };
 		A29A0FF8DC26743F6668A47A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 360CDECD8F13B0C644CB699A /* PrivacyInfo.xcprivacy */; };
+		A32314D7E868C403BD1B0CCB /* LiveNotificationDismissalHold.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = D63989A139C53FE98B1B09D7 /* LiveNotificationDismissalHold.graphql.swift */; };
 		A4B10D5B61EE7810D9D710D9 /* TrackMessageResponse.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052C2F0E0C20906696BFBDE1 /* TrackMessageResponse.graphql.swift */; };
 		AD04042C92C6BB79585CD01E /* DashXDateFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BE36AF47F28934B30640115 /* DashXDateFormatter.swift */; };
 		AD121B1B98F9B291AC5D0477 /* DashXLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B71ED0B46107DDE5BD91326 /* DashXLog.swift */; };
@@ -134,6 +139,7 @@
 		CD0237D85D281AEC0CAA4C58 /* SystemContextDeviceInput.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77F7035A50265F45B507BBB /* SystemContextDeviceInput.graphql.swift */; };
 		D00E318C7E3AF31FE31B4084 /* UnsubscribeContactInput.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 917DBFD0D399EB8A0CCC3ED5 /* UnsubscribeContactInput.graphql.swift */; };
 		D1753A2BE2FB306353A7C1B3 /* SystemContextPageInput.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = F83289C2C6293463C98E342B /* SystemContextPageInput.graphql.swift */; };
+		D5B3D5CAC6366CE3695E73D5 /* CheckLiveNotificationDismissalsQuery.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = F12FD86E9A8D89C1B8BCDA88 /* CheckLiveNotificationDismissalsQuery.graphql.swift */; };
 		D6DBC5DF04BF6F484E613072 /* ChatMessageFragment.graphql.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A7B5DD2A01F9003B4B3AA4F /* ChatMessageFragment.graphql.swift */; };
 		D8626273658E0CF0302F43A4 /* DashXClient+Realtime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F17217D7B3AC5E37CCB215F /* DashXClient+Realtime.swift */; };
 		DAF3E7E244F2A91CDD25FDEB /* TokenProviderRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F48667A23AAFF65BC1594E4 /* TokenProviderRecoveryTests.swift */; };
@@ -260,6 +266,7 @@
 
 /* Begin PBXFileReference section */
 		01267ED6350A0CC2A9347B25 /* ContactKind.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactKind.graphql.swift; sourceTree = "<group>"; };
+		031C1FA38F53E1D3368B6A1F /* LiveNotificationDismissalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveNotificationDismissalStore.swift; sourceTree = "<group>"; };
 		052C2F0E0C20906696BFBDE1 /* TrackMessageResponse.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackMessageResponse.graphql.swift; sourceTree = "<group>"; };
 		079E3711AA369781B4B9B5A7 /* AuthRetryInterceptorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRetryInterceptorTests.swift; sourceTree = "<group>"; };
 		08FD057E7ECA854B7E52B7B0 /* LiveNotificationRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveNotificationRegistry.swift; sourceTree = "<group>"; };
@@ -290,6 +297,7 @@
 		253A411C4E6010A53EBDBD3D /* EventQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventQueueTests.swift; sourceTree = "<group>"; };
 		26B71AFF92B3B97C44DC6D06 /* SummarizeInAppChatConversationsResponse.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummarizeInAppChatConversationsResponse.graphql.swift; sourceTree = "<group>"; };
 		289A6276A180F22888D28AD5 /* DashXDefaultActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashXDefaultActivityAttributes.swift; sourceTree = "<group>"; };
+		28C659F6A84266BE20B98F04 /* LiveNotificationDismissalScope.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveNotificationDismissalScope.graphql.swift; sourceTree = "<group>"; };
 		29763997318D7EDF3BADD1F9 /* Contact.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contact.graphql.swift; sourceTree = "<group>"; };
 		2B16FDB2C8F9591DC0317688 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		2B19D7E30F18B449E78A45D9 /* Timestamp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Timestamp.swift; sourceTree = "<group>"; };
@@ -316,6 +324,7 @@
 		430BA586091221E2B2517536 /* SubscribeContactInput.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscribeContactInput.graphql.swift; sourceTree = "<group>"; };
 		4610DCAE227CF4FCC18CEB9A /* SystemContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemContext.swift; sourceTree = "<group>"; };
 		474ED3CA3891FD4C1CE81B3E /* UpsertLiveNotificationSubscriptionMutation.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpsertLiveNotificationSubscriptionMutation.graphql.swift; sourceTree = "<group>"; };
+		47D8F69043FEDA0DEC4558A7 /* CheckLiveNotificationDismissalsInput.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckLiveNotificationDismissalsInput.graphql.swift; sourceTree = "<group>"; };
 		4A40013892E54C7F1AF176CC /* FetchInAppChatConversationQuery.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FetchInAppChatConversationQuery.graphql.swift; sourceTree = "<group>"; };
 		4B61DB55AD04B42081872D28 /* FetchStoredPreferencesQuery.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FetchStoredPreferencesQuery.graphql.swift; sourceTree = "<group>"; };
 		4BE36AF47F28934B30640115 /* DashXDateFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashXDateFormatter.swift; sourceTree = "<group>"; };
@@ -351,6 +360,7 @@
 		7C476C862D474E6BAE4C08C2 /* ChatSessionGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSessionGuardTests.swift; sourceTree = "<group>"; };
 		7CEBCEBEFCEF16059765705E /* EventQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventQueue.swift; sourceTree = "<group>"; };
 		81521A2D53F5399A98A24919 /* SystemContextLibraryInput.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemContextLibraryInput.graphql.swift; sourceTree = "<group>"; };
+		8305CEFF2FA46B4B10B30EF6 /* CheckLiveNotificationDismissalsResponse.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckLiveNotificationDismissalsResponse.graphql.swift; sourceTree = "<group>"; };
 		837FE9BBF8D9890564B776FB /* DashXConnectionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashXConnectionState.swift; sourceTree = "<group>"; };
 		86D29D8274DC0C62C1209EC4 /* UnsubscribeContactResponse.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnsubscribeContactResponse.graphql.swift; sourceTree = "<group>"; };
 		87537B3BCC7C5CF8872E1FC9 /* IdentifyAccountMutation.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentifyAccountMutation.graphql.swift; sourceTree = "<group>"; };
@@ -396,6 +406,7 @@
 		CD75A8A531DEC809767C8171 /* SendInAppChatMessageMutation.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendInAppChatMessageMutation.graphql.swift; sourceTree = "<group>"; };
 		D045C590AEB908C8AC52CC93 /* UnsubscribeContactMutation.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnsubscribeContactMutation.graphql.swift; sourceTree = "<group>"; };
 		D4EA69FF1D7C8C5E39B5438A /* UtilsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UtilsTests.swift; sourceTree = "<group>"; };
+		D63989A139C53FE98B1B09D7 /* LiveNotificationDismissalHold.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveNotificationDismissalHold.graphql.swift; sourceTree = "<group>"; };
 		D6B11F11D8B276D44417093C /* SystemContextLocationInput.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemContextLocationInput.graphql.swift; sourceTree = "<group>"; };
 		DB36D82DAE07CFB8FDEF7FD0 /* DashXChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashXChat.swift; sourceTree = "<group>"; };
 		DC06EF3F16C15FF6862EA8C6 /* DashXClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashXClient.swift; sourceTree = "<group>"; };
@@ -406,6 +417,7 @@
 		E9DA201FC3C90CD9C27CA0A5 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		ED707184539A7B20614CFD40 /* SystemContextScreenInput.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemContextScreenInput.graphql.swift; sourceTree = "<group>"; };
 		EF37A7FD8F4CEA4820C01CC9 /* AdvertisingMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvertisingMonitor.swift; sourceTree = "<group>"; };
+		F12FD86E9A8D89C1B8BCDA88 /* CheckLiveNotificationDismissalsQuery.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckLiveNotificationDismissalsQuery.graphql.swift; sourceTree = "<group>"; };
 		F1DA991D24F92FD5429BFD93 /* TrackLiveNotificationEventMutation.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackLiveNotificationEventMutation.graphql.swift; sourceTree = "<group>"; };
 		F37C28258E747A250B410164 /* ErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorTests.swift; sourceTree = "<group>"; };
 		F39166E63C915E69FD14D908 /* TrackLiveNotificationEventInput.graphql.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackLiveNotificationEventInput.graphql.swift; sourceTree = "<group>"; };
@@ -512,8 +524,10 @@
 				C451572BD1FF81D8E10C815E /* ChatConversationContext.graphql.swift */,
 				7779083E397471E7B8D095AA /* ChatConversationSummary.graphql.swift */,
 				0E2667DB27A439CE140422AE /* ChatConversationTopic.graphql.swift */,
+				8305CEFF2FA46B4B10B30EF6 /* CheckLiveNotificationDismissalsResponse.graphql.swift */,
 				29763997318D7EDF3BADD1F9 /* Contact.graphql.swift */,
 				398878A5D955FC46C8E9F36F /* FetchStoredPreferencesResponse.graphql.swift */,
+				D63989A139C53FE98B1B09D7 /* LiveNotificationDismissalHold.graphql.swift */,
 				14B4E5ACC15BF361CD58EE8F /* MarkInAppChatConversationReadResponse.graphql.swift */,
 				C31798431E6BDF7ACA74936B /* Message.graphql.swift */,
 				201875DED5AA8BAAE1B54E7C /* Mutation.graphql.swift */,
@@ -568,6 +582,7 @@
 		5134D8A86298AEC64E85F487 /* InputObjects */ = {
 			isa = PBXGroup;
 			children = (
+				47D8F69043FEDA0DEC4558A7 /* CheckLiveNotificationDismissalsInput.graphql.swift */,
 				1251A1DD23E52CA6D8E171F5 /* FetchRecordInput.graphql.swift */,
 				1BE80A398F424FA7FC72FDE9 /* FetchStoredPreferencesInput.graphql.swift */,
 				6160B03B879C8D64C064C5D9 /* IdentifyAccountInput.graphql.swift */,
@@ -643,6 +658,7 @@
 			children = (
 				A159C65CFB8AC4892DBBC44D /* AssetUploadStatus.graphql.swift */,
 				01267ED6350A0CC2A9347B25 /* ContactKind.graphql.swift */,
+				28C659F6A84266BE20B98F04 /* LiveNotificationDismissalScope.graphql.swift */,
 				9F07B2AB429A9A95DB69FB75 /* LiveNotificationEventKind.graphql.swift */,
 				E65523AF2FE8B5C6C0D037FD /* LiveNotificationSubscriptionPlatform.graphql.swift */,
 				FA4F0274729BF55DCD2F3A1B /* TrackMessageStatus.graphql.swift */,
@@ -731,6 +747,7 @@
 			isa = PBXGroup;
 			children = (
 				599D3A5D17B8BB53147D93E9 /* AssetQuery.graphql.swift */,
+				F12FD86E9A8D89C1B8BCDA88 /* CheckLiveNotificationDismissalsQuery.graphql.swift */,
 				4A40013892E54C7F1AF176CC /* FetchInAppChatConversationQuery.graphql.swift */,
 				98C8A4FDDE81282CEE8F6D64 /* FetchInAppChatConversationsQuery.graphql.swift */,
 				3BC6037E8F06E46FD6D76148 /* FetchInAppChatMessagesQuery.graphql.swift */,
@@ -848,6 +865,7 @@
 			children = (
 				98C59848863FA0889D1BD83B /* ApolloLiveNotificationTransport.swift */,
 				113BC89357A47C9811D24753 /* DashXLiveNotifications.swift */,
+				031C1FA38F53E1D3368B6A1F /* LiveNotificationDismissalStore.swift */,
 				08FD057E7ECA854B7E52B7B0 /* LiveNotificationRegistry.swift */,
 			);
 			path = LiveNotifications;
@@ -1125,6 +1143,9 @@
 				BACB009E886EF10755506CF8 /* ChatConversationTopic.graphql.swift in Sources */,
 				D6DBC5DF04BF6F484E613072 /* ChatMessageFragment.graphql.swift in Sources */,
 				0637C4D2BB08EA5B30698B5A /* ChatOperations.swift in Sources */,
+				55E119C227810879B8B872BE /* CheckLiveNotificationDismissalsInput.graphql.swift in Sources */,
+				D5B3D5CAC6366CE3695E73D5 /* CheckLiveNotificationDismissalsQuery.graphql.swift in Sources */,
+				732AB7FE0A344379EBE813B7 /* CheckLiveNotificationDismissalsResponse.graphql.swift in Sources */,
 				12EA69F51B88BAD49A971278 /* Constants.swift in Sources */,
 				37393808A1CD0C422AA3BB62 /* Contact.graphql.swift in Sources */,
 				67901E0B60E5B04A1396A3D0 /* ContactKind.graphql.swift in Sources */,
@@ -1159,6 +1180,9 @@
 				FC632BF1F67D92DE8A8206F9 /* IdentifyAccountInput.graphql.swift in Sources */,
 				AFD4F846005EDA81D5CFD9C2 /* IdentifyAccountMutation.graphql.swift in Sources */,
 				F1AB50478B9A7E6ED2546D52 /* JSON.swift in Sources */,
+				A32314D7E868C403BD1B0CCB /* LiveNotificationDismissalHold.graphql.swift in Sources */,
+				86FDBD7EE63556CA2FC49C3F /* LiveNotificationDismissalScope.graphql.swift in Sources */,
+				4221231AFAF48665342C523C /* LiveNotificationDismissalStore.swift in Sources */,
 				2736466CDE18A11E93E63E47 /* LiveNotificationEventKind.graphql.swift in Sources */,
 				2843A198936159891ACD419C /* LiveNotificationRegistry.swift in Sources */,
 				9D7270DC6156804F144191C3 /* LiveNotificationSubscriptionPlatform.graphql.swift in Sources */,
@@ -1433,7 +1457,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.9.0;
+				MARKETING_VERSION = 1.10.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_SWIFT_FLAGS = "$(inherited) -package-name DashX";
@@ -1747,7 +1771,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.9.0;
+				MARKETING_VERSION = 1.10.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
